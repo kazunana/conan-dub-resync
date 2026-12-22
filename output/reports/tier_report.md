@@ -1,9 +1,11 @@
 # 柯南全集三档质量分类校对总表（tier_report.md）
 
-> 更新时间：`2026-12-22T16:58:14.723281+00:00` | 已处理 **`372`** 集： **Tier A（优）`339`** / **Tier B（建议抽检）`33`** / **Tier C（异常阻断）`0`**
+> 更新时间：`2026-12-22T17:10:55.650578+00:00` | 已处理 **`378`** 集： **Tier A（优）`344`** / **Tier B（建议抽检）`33`** / **Tier C（异常阻断）`1`**
 
-## 1. Tier C — 异常阻断 / 待 MBP 排查（0 集）
-_暂无_
+## 1. Tier C — 异常阻断 / 待 MBP 排查（1 集）
+| B日集号 | A源 | 标题 | 状态 | 方案 | 有效率 | 回环(ms) | L1→最终直检(ms) | 备注 |
+| :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
+| EP0489 | `[534, 535]` | 法庭的对决Ⅲ检察官是目击者（1小时特别版） | `retry_or_review` | `l1_baseline` | 89.5% | 1.8 | +37 → **+37** | /dur_A - dur_B/ = 351.7s > 350s (suspected mapping mismatch); shift divergence span=367.6s > 345s |
 
 ## 2. Tier B — 已上传但建议抽检（33 集）
 | B日集号 | A源 | 标题 | 状态 | 方案 | 有效率 | 回环(ms) | L1→最终直检(ms) | 备注 |
@@ -42,7 +44,7 @@ _暂无_
 | EP0218 | `[234]` | 目暮尘封的秘密（下集） | `cleaned` | `l1_baseline` | 47.0% | 29.7 | +32 → **+32** | valid_rate=47.0% < 50% |
 | EP0437 | `[475]` | 上户彩与新一 四年前的约定 | `cleaned` | `l1_baseline` | 97.0% | 0.4 | +208 → **+208** | direct B台↔B日 acoustic lag=+208ms (possible A台 vs A日 source offset!); direct B台↔B日 drift=+253ms across episode |
 
-## 3. Tier A — 自动达标（339 集）
+## 3. Tier A — 自动达标（344 集）
 | B日集号 | A源 | 标题 | 状态 | 方案 | 有效率 | 回环(ms) | L1→最终直检(ms) | 备注 |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
 | EP0001 | `[1]` | 云霄飞车杀人事件 | `cleaned` | `alg2_dsp_dp (24→23.976)` | 99.6% | 0.0 | -120 → **-4** | All deterministic & acoustic sync gates passed |
@@ -378,10 +380,15 @@ _暂无_
 | EP0480 | `[523]` | 黄色的不在场证明 | `cleaned` | `l1_baseline` | 92.1% | 0.3 | -15 → **-15** | All deterministic & acoustic sync gates passed |
 | EP0481 | `[524]` | 山妖婆婆的利刃（上集） | `cleaned` | `l1_baseline` | 95.3% | 0.2 | -1 → **-1** | All deterministic & acoustic sync gates passed |
 | EP0482 | `[525]` | 山妖婆婆的利刃（下集） | `cleaned` | `l1_baseline` | 93.5% | 0.3 | +39 → **+39** | All deterministic & acoustic sync gates passed |
-| EP0483 | `[526]` | 消失的警察先生 | `uploaded` | `l1_baseline` | 99.9% | 0.2 | -25 → **-25** | All deterministic & acoustic sync gates passed |
-| EP0484 | `[527]` | 黑色相片的下落（上集） | `uploaded` | `l1_baseline` | 99.8% | 0.5 | +13 → **+13** | All deterministic & acoustic sync gates passed |
-| EP0485 | `[528]` | 黑色相片的下落（下集） | `uploaded` | `alg2_dsp_dp` | 99.9% | 0.1 | +64 → **+1** | All deterministic & acoustic sync gates passed |
-| EP0486 | `[529]` | 从右向左的招财猫 | `uploaded` | `l1_baseline` | 99.4% | 0.2 | +50 → **+50** | All deterministic & acoustic sync gates passed |
-| EP0487 | `[530, 531]` | 总局刑警恋爱物语8左手的无名指（1小时特别版） | `uploaded` | `alg2_dsp_dp` | 92.5% | 0.2 | +72 → **-1** | All deterministic & acoustic sync gates passed |
-| EP0488 | `[532, 533]` | 电视台的恶魔（1小时特别版） | `uploaded` | `alg2_dsp_dp` | 93.0% | 0.7 | +75 → **+1** | All deterministic & acoustic sync gates passed |
+| EP0483 | `[526]` | 消失的警察先生 | `cleaned` | `l1_baseline` | 99.9% | 0.2 | -25 → **-25** | All deterministic & acoustic sync gates passed |
+| EP0484 | `[527]` | 黑色相片的下落（上集） | `cleaned` | `l1_baseline` | 99.8% | 0.5 | +13 → **+13** | All deterministic & acoustic sync gates passed |
+| EP0485 | `[528]` | 黑色相片的下落（下集） | `cleaned` | `alg2_dsp_dp` | 99.9% | 0.1 | +64 → **+1** | All deterministic & acoustic sync gates passed |
+| EP0486 | `[529]` | 从右向左的招财猫 | `cleaned` | `l1_baseline` | 99.4% | 0.2 | +50 → **+50** | All deterministic & acoustic sync gates passed |
+| EP0487 | `[530, 531]` | 总局刑警恋爱物语8左手的无名指（1小时特别版） | `cleaned` | `alg2_dsp_dp` | 92.5% | 0.2 | +72 → **-1** | All deterministic & acoustic sync gates passed |
+| EP0488 | `[532, 533]` | 电视台的恶魔（1小时特别版） | `cleaned` | `alg2_dsp_dp` | 93.0% | 0.7 | +75 → **+1** | All deterministic & acoustic sync gates passed |
+| EP0490 | `[536, 537]` | 服部平次VS工藤新一滑雪场的推理对决（1小时特别版） | `uploaded` | `l1_baseline` | 93.0% | 0.2 | +43 → **+43** | All deterministic & acoustic sync gates passed |
+| EP0491 | `[538]` | 红与黑的碰撞（开端） | `uploaded` | `l1_baseline` | 99.8% | 0.1 | +53 → **+53** | All deterministic & acoustic sync gates passed |
+| EP0492 | `[539]` | 红与黑的碰撞（血缘） | `uploaded` | `l1_baseline` | 99.9% | 0.2 | +39 → **+39** | All deterministic & acoustic sync gates passed |
+| EP0493 | `[540]` | 红与黑的碰撞（惨叫） | `uploaded` | `l1_baseline` | 99.9% | 0.5 | +11 → **+11** | All deterministic & acoustic sync gates passed |
+| EP0494 | `[541]` | 红与黑的碰撞（冥土） | `uploaded` | `alg2_dsp_dp` | 99.9% | 0.4 | +62 → **-0** | All deterministic & acoustic sync gates passed |
 
