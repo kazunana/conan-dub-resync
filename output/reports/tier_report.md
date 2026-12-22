@@ -1,6 +1,6 @@
 # 柯南全集三档质量分类校对总表（tier_report.md）
 
-> 更新时间：`2026-12-22T17:54:47.102049+00:00` | 已处理 **`408`** 集： **Tier A（优）`374`** / **Tier B（建议抽检）`33`** / **Tier C（异常阻断）`1`**
+> 更新时间：`2026-12-22T18:02:36.729664+00:00` | 已处理 **`414`** 集： **Tier A（优）`380`** / **Tier B（建议抽检）`33`** / **Tier C（异常阻断）`1`**
 
 ## 1. Tier C — 异常阻断 / 待 MBP 排查（1 集）
 | B日集号 | A源 | 标题 | 状态 | 方案 | 有效率 | 回环(ms) | L1→最终直检(ms) | 备注 |
@@ -44,7 +44,7 @@
 | EP0218 | `[234]` | 目暮尘封的秘密（下集） | `cleaned` | `l1_baseline` | 47.0% | 29.7 | +32 → **+32** | valid_rate=47.0% < 50% |
 | EP0437 | `[475]` | 上户彩与新一 四年前的约定 | `cleaned` | `l1_baseline` | 97.0% | 0.4 | +208 → **+208** | direct B台↔B日 acoustic lag=+208ms (possible A台 vs A日 source offset!); direct B台↔B日 drift=+253ms across episode |
 
-## 3. Tier A — 自动达标（374 集）
+## 3. Tier A — 自动达标（380 集）
 | B日集号 | A源 | 标题 | 状态 | 方案 | 有效率 | 回环(ms) | L1→最终直检(ms) | 备注 |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
 | EP0001 | `[1]` | 云霄飞车杀人事件 | `cleaned` | `alg2_dsp_dp (24→23.976)` | 99.6% | 0.0 | -120 → **-4** | All deterministic & acoustic sync gates passed |
@@ -415,10 +415,16 @@
 | EP0516 | `[564, 565]` | 风林火山 迷宫的铠甲武士（1小时特别版） | `cleaned` | `l1_baseline` | 99.0% | 0.3 | +23 → **+23** | All deterministic & acoustic sync gates passed |
 | EP0517 | `[566]` | 风林火山 阴影与雷光的对决 | `cleaned` | `l1_baseline` | 97.1% | 0.2 | -10 → **-10** | All deterministic & acoustic sync gates passed |
 | EP0518 | `[567]` | 明治维新神秘之旅（探索篇） | `cleaned` | `l1_baseline` | 97.9% | 0.3 | +32 → **+32** | All deterministic & acoustic sync gates passed |
-| EP0519 | `[568]` | 明治维新神秘之旅（解读篇） | `uploaded` | `l1_baseline` | 97.5% | 0.2 | +30 → **+30** | All deterministic & acoustic sync gates passed |
-| EP0520 | `[569]` | 红酒的告发 | `uploaded` | `l1_baseline` | 99.8% | 0.3 | +23 → **+23** | All deterministic & acoustic sync gates passed |
-| EP0521 | `[570, 571]` | 杀人犯，工藤新一（1小时特别版） | `uploaded` | `l1_baseline` | 99.0% | 0.3 | +26 → **+26** | All deterministic & acoustic sync gates passed |
-| EP0522 | `[572, 573]` | 新一的真实身份和小兰的眼泪（1小时特别版） | `uploaded` | `l1_baseline` | 99.2% | 0.2 | +29 → **+29** | All deterministic & acoustic sync gates passed |
-| EP0523 | `[574]` | 真正想知道的事 | `uploaded` | `l1_baseline` | 97.9% | 0.2 | +59 → **+59** | All deterministic & acoustic sync gates passed |
-| EP0524 | `[575]` | 憎恨的蓝色火花（上集） | `uploaded` | `alg2_dsp_dp` | 97.9% | 0.4 | +75 → **+1** | All deterministic & acoustic sync gates passed |
+| EP0519 | `[568]` | 明治维新神秘之旅（解读篇） | `cleaned` | `l1_baseline` | 97.5% | 0.2 | +30 → **+30** | All deterministic & acoustic sync gates passed |
+| EP0520 | `[569]` | 红酒的告发 | `cleaned` | `l1_baseline` | 99.8% | 0.3 | +23 → **+23** | All deterministic & acoustic sync gates passed |
+| EP0521 | `[570, 571]` | 杀人犯，工藤新一（1小时特别版） | `cleaned` | `l1_baseline` | 99.0% | 0.3 | +26 → **+26** | All deterministic & acoustic sync gates passed |
+| EP0522 | `[572, 573]` | 新一的真实身份和小兰的眼泪（1小时特别版） | `cleaned` | `l1_baseline` | 99.2% | 0.2 | +29 → **+29** | All deterministic & acoustic sync gates passed |
+| EP0523 | `[574]` | 真正想知道的事 | `cleaned` | `l1_baseline` | 97.9% | 0.2 | +59 → **+59** | All deterministic & acoustic sync gates passed |
+| EP0524 | `[575]` | 憎恨的蓝色火花（上集） | `cleaned` | `alg2_dsp_dp` | 97.9% | 0.4 | +75 → **+1** | All deterministic & acoustic sync gates passed |
+| EP0525 | `[576]` | 憎恨的蓝色火花（下集） | `uploaded` | `l1_baseline` | 96.2% | 0.2 | +29 → **+29** | All deterministic & acoustic sync gates passed |
+| EP0526 | `[577]` | 真凶送来的包裹 | `uploaded` | `l1_baseline` | 97.2% | 0.3 | +41 → **+41** | All deterministic & acoustic sync gates passed |
+| EP0527 | `[578]` | 面具下隐藏的恶意 | `uploaded` | `l1_baseline` | 97.3% | 0.4 | +50 → **+50** | All deterministic & acoustic sync gates passed |
+| EP0528 | `[579]` | 以柔克谜（上集） | `uploaded` | `l1_baseline` | 97.9% | 0.3 | +29 → **+29** | All deterministic & acoustic sync gates passed |
+| EP0529 | `[580]` | 以柔克谜（下集） | `uploaded` | `l1_baseline` | 98.9% | 0.3 | +39 → **+39** | All deterministic & acoustic sync gates passed |
+| EP0530 | `[581]` | 都市传说的真相（上集） | `uploaded` | `l1_baseline` | 97.0% | 0.3 | +26 → **+26** | All deterministic & acoustic sync gates passed |
 
