@@ -1,6 +1,6 @@
 # 柯南全集三档质量分类校对总表（tier_report.md）
 
-> 更新时间：`2026-12-22T16:47:09.228093+00:00` | 已处理 **`366`** 集： **Tier A（优）`333`** / **Tier B（建议抽检）`33`** / **Tier C（异常阻断）`0`**
+> 更新时间：`2026-12-22T16:58:14.723281+00:00` | 已处理 **`372`** 集： **Tier A（优）`339`** / **Tier B（建议抽检）`33`** / **Tier C（异常阻断）`0`**
 
 ## 1. Tier C — 异常阻断 / 待 MBP 排查（0 集）
 _暂无_
@@ -42,7 +42,7 @@ _暂无_
 | EP0218 | `[234]` | 目暮尘封的秘密（下集） | `cleaned` | `l1_baseline` | 47.0% | 29.7 | +32 → **+32** | valid_rate=47.0% < 50% |
 | EP0437 | `[475]` | 上户彩与新一 四年前的约定 | `cleaned` | `l1_baseline` | 97.0% | 0.4 | +208 → **+208** | direct B台↔B日 acoustic lag=+208ms (possible A台 vs A日 source offset!); direct B台↔B日 drift=+253ms across episode |
 
-## 3. Tier A — 自动达标（333 集）
+## 3. Tier A — 自动达标（339 集）
 | B日集号 | A源 | 标题 | 状态 | 方案 | 有效率 | 回环(ms) | L1→最终直检(ms) | 备注 |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
 | EP0001 | `[1]` | 云霄飞车杀人事件 | `cleaned` | `alg2_dsp_dp (24→23.976)` | 99.6% | 0.0 | -120 → **-4** | All deterministic & acoustic sync gates passed |
@@ -372,10 +372,16 @@ _暂无_
 | EP0474 | `[514]` | 妃英理律师之恋 | `cleaned` | `l1_baseline` | 94.1% | 0.3 | -41 → **-41** | All deterministic & acoustic sync gates passed |
 | EP0475 | `[515]` | 恶运大奖 | `cleaned` | `l1_baseline` | 94.8% | 0.3 | -43 → **-43** | All deterministic & acoustic sync gates passed |
 | EP0476 | `[516]` | 元太的必杀球（上集） | `cleaned` | `l1_baseline` | 96.4% | 0.5 | +14 → **+14** | All deterministic & acoustic sync gates passed |
-| EP0477 | `[517]` | 元太的必杀球（下集） | `uploaded` | `l1_baseline` | 94.4% | 0.1 | +0 → **+0** | All deterministic & acoustic sync gates passed |
-| EP0478 | `[518]` | 真实的30分钟 | `uploaded` | `l1_baseline` | 93.8% | 0.0 | -21 → **-21** | All deterministic & acoustic sync gates passed |
-| EP0479 | `[519, 520, 521, 522]` | 与服部平次共度的3天（2小时特别版） | `uploaded` | `l1_baseline` | 93.8% | 0.2 | +10 → **+10** | All deterministic & acoustic sync gates passed |
-| EP0480 | `[523]` | 黄色的不在场证明 | `uploaded` | `l1_baseline` | 92.1% | 0.3 | -15 → **-15** | All deterministic & acoustic sync gates passed |
-| EP0481 | `[524]` | 山妖婆婆的利刃（上集） | `uploaded` | `l1_baseline` | 95.3% | 0.2 | -1 → **-1** | All deterministic & acoustic sync gates passed |
-| EP0482 | `[525]` | 山妖婆婆的利刃（下集） | `uploaded` | `l1_baseline` | 93.5% | 0.3 | +39 → **+39** | All deterministic & acoustic sync gates passed |
+| EP0477 | `[517]` | 元太的必杀球（下集） | `cleaned` | `l1_baseline` | 94.4% | 0.1 | +0 → **+0** | All deterministic & acoustic sync gates passed |
+| EP0478 | `[518]` | 真实的30分钟 | `cleaned` | `l1_baseline` | 93.8% | 0.0 | -21 → **-21** | All deterministic & acoustic sync gates passed |
+| EP0479 | `[519, 520, 521, 522]` | 与服部平次共度的3天（2小时特别版） | `cleaned` | `l1_baseline` | 93.8% | 0.2 | +10 → **+10** | All deterministic & acoustic sync gates passed |
+| EP0480 | `[523]` | 黄色的不在场证明 | `cleaned` | `l1_baseline` | 92.1% | 0.3 | -15 → **-15** | All deterministic & acoustic sync gates passed |
+| EP0481 | `[524]` | 山妖婆婆的利刃（上集） | `cleaned` | `l1_baseline` | 95.3% | 0.2 | -1 → **-1** | All deterministic & acoustic sync gates passed |
+| EP0482 | `[525]` | 山妖婆婆的利刃（下集） | `cleaned` | `l1_baseline` | 93.5% | 0.3 | +39 → **+39** | All deterministic & acoustic sync gates passed |
+| EP0483 | `[526]` | 消失的警察先生 | `uploaded` | `l1_baseline` | 99.9% | 0.2 | -25 → **-25** | All deterministic & acoustic sync gates passed |
+| EP0484 | `[527]` | 黑色相片的下落（上集） | `uploaded` | `l1_baseline` | 99.8% | 0.5 | +13 → **+13** | All deterministic & acoustic sync gates passed |
+| EP0485 | `[528]` | 黑色相片的下落（下集） | `uploaded` | `alg2_dsp_dp` | 99.9% | 0.1 | +64 → **+1** | All deterministic & acoustic sync gates passed |
+| EP0486 | `[529]` | 从右向左的招财猫 | `uploaded` | `l1_baseline` | 99.4% | 0.2 | +50 → **+50** | All deterministic & acoustic sync gates passed |
+| EP0487 | `[530, 531]` | 总局刑警恋爱物语8左手的无名指（1小时特别版） | `uploaded` | `alg2_dsp_dp` | 92.5% | 0.2 | +72 → **-1** | All deterministic & acoustic sync gates passed |
+| EP0488 | `[532, 533]` | 电视台的恶魔（1小时特别版） | `uploaded` | `alg2_dsp_dp` | 93.0% | 0.7 | +75 → **+1** | All deterministic & acoustic sync gates passed |
 
