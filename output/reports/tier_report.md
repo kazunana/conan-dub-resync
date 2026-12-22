@@ -1,6 +1,6 @@
 # 柯南全集三档质量分类校对总表（tier_report.md）
 
-> 更新时间：`2026-12-22T17:28:12.983123+00:00` | 已处理 **`390`** 集： **Tier A（优）`356`** / **Tier B（建议抽检）`33`** / **Tier C（异常阻断）`1`**
+> 更新时间：`2026-12-22T17:34:43.395074+00:00` | 已处理 **`396`** 集： **Tier A（优）`362`** / **Tier B（建议抽检）`33`** / **Tier C（异常阻断）`1`**
 
 ## 1. Tier C — 异常阻断 / 待 MBP 排查（1 集）
 | B日集号 | A源 | 标题 | 状态 | 方案 | 有效率 | 回环(ms) | L1→最终直检(ms) | 备注 |
@@ -44,7 +44,7 @@
 | EP0218 | `[234]` | 目暮尘封的秘密（下集） | `cleaned` | `l1_baseline` | 47.0% | 29.7 | +32 → **+32** | valid_rate=47.0% < 50% |
 | EP0437 | `[475]` | 上户彩与新一 四年前的约定 | `cleaned` | `l1_baseline` | 97.0% | 0.4 | +208 → **+208** | direct B台↔B日 acoustic lag=+208ms (possible A台 vs A日 source offset!); direct B台↔B日 drift=+253ms across episode |
 
-## 3. Tier A — 自动达标（356 集）
+## 3. Tier A — 自动达标（362 集）
 | B日集号 | A源 | 标题 | 状态 | 方案 | 有效率 | 回环(ms) | L1→最终直检(ms) | 备注 |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
 | EP0001 | `[1]` | 云霄飞车杀人事件 | `cleaned` | `alg2_dsp_dp (24→23.976)` | 99.6% | 0.0 | -120 → **-4** | All deterministic & acoustic sync gates passed |
@@ -397,10 +397,16 @@
 | EP0498 | `[545]` | 红与黑的碰撞（搅乱） | `cleaned` | `l1_baseline` | 99.9% | 0.4 | +21 → **+21** | All deterministic & acoustic sync gates passed |
 | EP0499 | `[546]` | 红与黑的碰撞（伪装） | `cleaned` | `l1_baseline` | 99.9% | 0.2 | +33 → **+33** | All deterministic & acoustic sync gates passed |
 | EP0500 | `[547]` | 红与黑的碰撞（遗言） | `cleaned` | `l1_baseline` | 98.5% | 0.2 | -0 → **-0** | All deterministic & acoustic sync gates passed |
-| EP0501 | `[548]` | 红与黑的碰撞（嫌疑） | `uploaded` | `l1_baseline` | 99.9% | 0.2 | +12 → **+12** | All deterministic & acoustic sync gates passed |
-| EP0502 | `[549]` | 红与黑的碰撞（清白） | `uploaded` | `alg2_dsp_dp` | 99.6% | 0.2 | +91 → **+3** | All deterministic & acoustic sync gates passed |
-| EP0503 | `[550]` | 红与黑的碰撞（决死） | `uploaded` | `l1_baseline` | 98.2% | 0.3 | +32 → **+32** | All deterministic & acoustic sync gates passed |
-| EP0504 | `[551]` | 红与黑的碰撞（殉职） | `uploaded` | `l1_baseline` | 99.8% | 0.2 | -32 → **-32** | All deterministic & acoustic sync gates passed |
-| EP0505 | `[552]` | 律师妃英理的证词（上集） | `uploaded` | `l1_baseline` | 97.0% | 0.4 | +32 → **+32** | All deterministic & acoustic sync gates passed |
-| EP0506 | `[553]` | 律师妃英理的证词（下集） | `uploaded` | `l1_baseline` | 95.9% | 0.1 | +30 → **+30** | All deterministic & acoustic sync gates passed |
+| EP0501 | `[548]` | 红与黑的碰撞（嫌疑） | `cleaned` | `l1_baseline` | 99.9% | 0.2 | +12 → **+12** | All deterministic & acoustic sync gates passed |
+| EP0502 | `[549]` | 红与黑的碰撞（清白） | `cleaned` | `alg2_dsp_dp` | 99.6% | 0.2 | +91 → **+3** | All deterministic & acoustic sync gates passed |
+| EP0503 | `[550]` | 红与黑的碰撞（决死） | `cleaned` | `l1_baseline` | 98.2% | 0.3 | +32 → **+32** | All deterministic & acoustic sync gates passed |
+| EP0504 | `[551]` | 红与黑的碰撞（殉职） | `cleaned` | `l1_baseline` | 99.8% | 0.2 | -32 → **-32** | All deterministic & acoustic sync gates passed |
+| EP0505 | `[552]` | 律师妃英理的证词（上集） | `cleaned` | `l1_baseline` | 97.0% | 0.4 | +32 → **+32** | All deterministic & acoustic sync gates passed |
+| EP0506 | `[553]` | 律师妃英理的证词（下集） | `cleaned` | `l1_baseline` | 95.9% | 0.1 | +30 → **+30** | All deterministic & acoustic sync gates passed |
+| EP0507 | `[554]` | 卡拉OK包厢的死角（上集） | `uploaded` | `l1_baseline` | 97.0% | 0.2 | +26 → **+26** | All deterministic & acoustic sync gates passed |
+| EP0508 | `[555]` | 卡拉OK包厢的死角（下集） | `uploaded` | `l1_baseline` | 97.0% | 0.2 | +26 → **+26** | All deterministic & acoustic sync gates passed |
+| EP0509 | `[556]` | 红白黄色和侦探团 | `uploaded` | `l1_baseline` | 97.0% | 0.3 | +30 → **+30** | All deterministic & acoustic sync gates passed |
+| EP0510 | `[557]` | 柯南VS双重暗号之谜 | `uploaded` | `l1_baseline` | 97.0% | 0.2 | +28 → **+28** | All deterministic & acoustic sync gates passed |
+| EP0511 | `[558]` | 推理对决！新一VS冲矢昴 | `uploaded` | `l1_baseline` | 97.0% | 0.5 | +29 → **+29** | All deterministic & acoustic sync gates passed |
+| EP0512 | `[559]` | 破碎的占星天宫图 | `uploaded` | `l1_baseline` | 97.0% | 0.2 | +24 → **+24** | All deterministic & acoustic sync gates passed |
 
