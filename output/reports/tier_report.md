@@ -1,6 +1,6 @@
 # 柯南全集三档质量分类校对总表（tier_report.md）
 
-> 更新时间：`2026-12-22T16:05:20.088975+00:00` | 已处理 **`342`** 集： **Tier A（优）`309`** / **Tier B（建议抽检）`33`** / **Tier C（异常阻断）`0`**
+> 更新时间：`2026-12-22T16:16:16.471948+00:00` | 已处理 **`348`** 集： **Tier A（优）`315`** / **Tier B（建议抽检）`33`** / **Tier C（异常阻断）`0`**
 
 ## 1. Tier C — 异常阻断 / 待 MBP 排查（0 集）
 _暂无_
@@ -42,7 +42,7 @@ _暂无_
 | EP0218 | `[234]` | 目暮尘封的秘密（下集） | `cleaned` | `l1_baseline` | 47.0% | 29.7 | +32 → **+32** | valid_rate=47.0% < 50% |
 | EP0437 | `[475]` | 上户彩与新一 四年前的约定 | `cleaned` | `l1_baseline` | 97.0% | 0.4 | +208 → **+208** | direct B台↔B日 acoustic lag=+208ms (possible A台 vs A日 source offset!); direct B台↔B日 drift=+253ms across episode |
 
-## 3. Tier A — 自动达标（309 集）
+## 3. Tier A — 自动达标（315 集）
 | B日集号 | A源 | 标题 | 状态 | 方案 | 有效率 | 回环(ms) | L1→最终直检(ms) | 备注 |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
 | EP0001 | `[1]` | 云霄飞车杀人事件 | `cleaned` | `alg2_dsp_dp (24→23.976)` | 99.6% | 0.0 | -120 → **-4** | All deterministic & acoustic sync gates passed |
@@ -348,10 +348,16 @@ _暂无_
 | EP0450 | `[489]` | 诡计VS魔术（上集） | `cleaned` | `alg2_dsp_dp` | 96.3% | 0.3 | +293 → **+0** | All deterministic & acoustic sync gates passed |
 | EP0451 | `[490]` | 诡计VS魔术（下集） | `cleaned` | `l1_baseline` | 99.0% | 0.1 | +12 → **+12** | All deterministic & acoustic sync gates passed |
 | EP0452 | `[491, 492]` | 金毗罗剧场魅影（1小时特别版） | `cleaned` | `l1_baseline` | 97.7% | 0.4 | +30 → **+30** | All deterministic & acoustic sync gates passed |
-| EP0453 | `[493]` | 因缘与友情的试映会 | `uploaded` | `l1_baseline` | 96.9% | 0.1 | +29 → **+29** | All deterministic & acoustic sync gates passed |
-| EP0454 | `[494]` | 颠倒的结局（上集） | `uploaded` | `l1_baseline` | 97.0% | 0.2 | -0 → **-0** | All deterministic & acoustic sync gates passed |
-| EP0455 | `[495]` | 颠倒的结局（下集） | `uploaded` | `l1_baseline` | 96.8% | 0.5 | +27 → **+27** | All deterministic & acoustic sync gates passed |
-| EP0456 | `[496]` | 我心所爱的推理 | `uploaded` | `l1_baseline` | 97.0% | 0.5 | +41 → **+41** | All deterministic & acoustic sync gates passed |
-| EP0457 | `[497]` | 园子的红色手帕（上集） | `uploaded` | `l1_baseline` | 97.7% | 0.1 | +31 → **+31** | All deterministic & acoustic sync gates passed |
-| EP0458 | `[498]` | 园子的红色手帕（下集） | `uploaded` | `l1_baseline` | 96.9% | 0.3 | +32 → **+32** | All deterministic & acoustic sync gates passed |
+| EP0453 | `[493]` | 因缘与友情的试映会 | `cleaned` | `l1_baseline` | 96.9% | 0.1 | +29 → **+29** | All deterministic & acoustic sync gates passed |
+| EP0454 | `[494]` | 颠倒的结局（上集） | `cleaned` | `l1_baseline` | 97.0% | 0.2 | -0 → **-0** | All deterministic & acoustic sync gates passed |
+| EP0455 | `[495]` | 颠倒的结局（下集） | `cleaned` | `l1_baseline` | 96.8% | 0.5 | +27 → **+27** | All deterministic & acoustic sync gates passed |
+| EP0456 | `[496]` | 我心所爱的推理 | `cleaned` | `l1_baseline` | 97.0% | 0.5 | +41 → **+41** | All deterministic & acoustic sync gates passed |
+| EP0457 | `[497]` | 园子的红色手帕（上集） | `cleaned` | `l1_baseline` | 97.7% | 0.1 | +31 → **+31** | All deterministic & acoustic sync gates passed |
+| EP0458 | `[498]` | 园子的红色手帕（下集） | `cleaned` | `l1_baseline` | 96.9% | 0.3 | +32 → **+32** | All deterministic & acoustic sync gates passed |
+| EP0459 | `[499]` | 怪人 循规蹈矩的男子 | `uploaded` | `l1_baseline` | 97.0% | 0.3 | +16 → **+16** | All deterministic & acoustic sync gates passed |
+| EP0460 | `[500]` | 1年B班大作战！ | `uploaded` | `l1_baseline` | 95.7% | 0.4 | +2 → **+2** | All deterministic & acoustic sync gates passed |
+| EP0461 | `[501]` | 消失的一页 | `uploaded` | `l1_baseline` | 94.2% | 0.3 | -7 → **-7** | All deterministic & acoustic sync gates passed |
+| EP0462 | `[502]` | 黑暗组织之影 小小目击者 | `uploaded` | `l1_baseline` | 88.3% | 0.5 | +18 → **+18** | All deterministic & acoustic sync gates passed |
+| EP0463 | `[503]` | 黑暗组织之影 奇妙的照明 | `uploaded` | `l1_baseline` | 93.8% | 0.4 | +30 → **+30** | All deterministic & acoustic sync gates passed |
+| EP0464 | `[504]` | 黑暗组织之影 神秘的高额报酬 | `uploaded` | `l1_baseline` | 96.6% | 0.5 | +37 → **+37** | All deterministic & acoustic sync gates passed |
 
