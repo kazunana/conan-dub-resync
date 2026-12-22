@@ -1,11 +1,12 @@
 # 柯南全集三档质量分类校对总表（tier_report.md）
 
-> 更新时间：`2026-12-22T19:22:17.574843+00:00` | 已处理 **`480`** 集： **Tier A（优）`446`** / **Tier B（建议抽检）`33`** / **Tier C（异常阻断）`1`**
+> 更新时间：`2026-12-22T19:29:32.777775+00:00` | 已处理 **`486`** 集： **Tier A（优）`451`** / **Tier B（建议抽检）`33`** / **Tier C（异常阻断）`2`**
 
-## 1. Tier C — 异常阻断 / 待 MBP 排查（1 集）
+## 1. Tier C — 异常阻断 / 待 MBP 排查（2 集）
 | B日集号 | A源 | 标题 | 状态 | 方案 | 有效率 | 回环(ms) | L1→最终直检(ms) | 备注 |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
 | EP0489 | `[534, 535]` | 法庭的对决Ⅲ检察官是目击者（1小时特别版） | `needs_mbp` | `l1_baseline` | 88.9% | 1.8 | +37 → **+37** | /dur_A - dur_B/ = 351.7s > 350s (suspected mapping mismatch); shift divergence span=367.6s > 345s |
+| EP0602 | `[653]` | 隐藏在网球场的恶魔 | `retry_or_review` | `l1_baseline` | 94.8% | 0.1 | +66 → **+66** | /dur_A - dur_B/ = 61.2s > 60s (suspected mapping mismatch) |
 
 ## 2. Tier B — 已上传但建议抽检（33 集）
 | B日集号 | A源 | 标题 | 状态 | 方案 | 有效率 | 回环(ms) | L1→最终直检(ms) | 备注 |
@@ -44,7 +45,7 @@
 | EP0218 | `[234]` | 目暮尘封的秘密（下集） | `cleaned` | `l1_baseline` | 47.0% | 29.7 | +32 → **+32** | valid_rate=47.0% < 50% |
 | EP0437 | `[475]` | 上户彩与新一 四年前的约定 | `cleaned` | `l1_baseline` | 97.0% | 0.4 | +208 → **+208** | direct B台↔B日 acoustic lag=+208ms (possible A台 vs A日 source offset!); direct B台↔B日 drift=+253ms across episode |
 
-## 3. Tier A — 自动达标（446 集）
+## 3. Tier A — 自动达标（451 集）
 | B日集号 | A源 | 标题 | 状态 | 方案 | 有效率 | 回环(ms) | L1→最终直检(ms) | 备注 |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
 | EP0001 | `[1]` | 云霄飞车杀人事件 | `cleaned` | `alg2_dsp_dp (24→23.976)` | 99.6% | 0.0 | -120 → **-4** | All deterministic & acoustic sync gates passed |
@@ -487,10 +488,15 @@
 | EP0588 | `[639]` | 屋顶农园的陷阱 | `cleaned` | `l1_baseline` | 97.0% | 0.1 | +24 → **+24** | All deterministic & acoustic sync gates passed |
 | EP0589 | `[640]` | 最糟糕的生日（上集） | `cleaned` | `l1_baseline` | 97.0% | 0.2 | +32 → **+32** | All deterministic & acoustic sync gates passed |
 | EP0590 | `[641]` | 最糟糕的生日（下集） | `cleaned` | `l1_baseline` | 98.0% | 0.2 | +39 → **+39** | All deterministic & acoustic sync gates passed |
-| EP0591 | `[642]` | 拥有水族馆的家 | `uploaded` | `l1_baseline` | 96.0% | 0.3 | +52 → **+52** | All deterministic & acoustic sync gates passed |
-| EP0592 | `[643]` | 猴子与熊手的追捕令（上集） | `uploaded` | `l1_baseline` | 97.0% | 0.2 | +53 → **+53** | All deterministic & acoustic sync gates passed |
-| EP0593 | `[644]` | 猴子与熊手的追捕令（下集） | `uploaded` | `l1_baseline` | 96.9% | 0.0 | +50 → **+50** | All deterministic & acoustic sync gates passed |
-| EP0594 | `[645]` | 广岛宫岛的七大不可思议之旅（宫岛篇） | `uploaded` | `l1_baseline` | 97.0% | 0.0 | +26 → **+26** | All deterministic & acoustic sync gates passed |
-| EP0595 | `[646]` | 广岛宫岛的七大不可思议之旅（广岛篇） | `uploaded` | `l1_baseline` | 96.9% | 0.5 | +18 → **+18** | All deterministic & acoustic sync gates passed |
-| EP0596 | `[647]` | 坠楼的不在场证明 | `uploaded` | `l1_baseline` | 97.0% | 0.1 | +9 → **+9** | All deterministic & acoustic sync gates passed |
+| EP0591 | `[642]` | 拥有水族馆的家 | `cleaned` | `l1_baseline` | 96.0% | 0.3 | +52 → **+52** | All deterministic & acoustic sync gates passed |
+| EP0592 | `[643]` | 猴子与熊手的追捕令（上集） | `cleaned` | `l1_baseline` | 97.0% | 0.2 | +53 → **+53** | All deterministic & acoustic sync gates passed |
+| EP0593 | `[644]` | 猴子与熊手的追捕令（下集） | `cleaned` | `l1_baseline` | 96.9% | 0.0 | +50 → **+50** | All deterministic & acoustic sync gates passed |
+| EP0594 | `[645]` | 广岛宫岛的七大不可思议之旅（宫岛篇） | `cleaned` | `l1_baseline` | 97.0% | 0.0 | +26 → **+26** | All deterministic & acoustic sync gates passed |
+| EP0595 | `[646]` | 广岛宫岛的七大不可思议之旅（广岛篇） | `cleaned` | `l1_baseline` | 96.9% | 0.5 | +18 → **+18** | All deterministic & acoustic sync gates passed |
+| EP0596 | `[647]` | 坠楼的不在场证明 | `cleaned` | `l1_baseline` | 97.0% | 0.1 | +9 → **+9** | All deterministic & acoustic sync gates passed |
+| EP0597 | `[648]` | 蒸气密室的剧本（上集） | `uploaded` | `l1_baseline` | 97.0% | 0.3 | +28 → **+28** | All deterministic & acoustic sync gates passed |
+| EP0598 | `[649]` | 蒸气密室的剧本（下集） | `uploaded` | `l1_baseline` | 96.9% | 0.2 | +15 → **+15** | All deterministic & acoustic sync gates passed |
+| EP0599 | `[650]` | 正义的使者 | `uploaded` | `l1_baseline` | 96.9% | 0.4 | +8 → **+8** | All deterministic & acoustic sync gates passed |
+| EP0600 | `[651]` | 河童之梦（上集） | `uploaded` | `l1_baseline` | 97.0% | 0.2 | +38 → **+38** | All deterministic & acoustic sync gates passed |
+| EP0601 | `[652]` | 河童之梦（下集） | `uploaded` | `l1_baseline` | 96.9% | 0.4 | +50 → **+50** | All deterministic & acoustic sync gates passed |
 
