@@ -1,6 +1,6 @@
 # 柯南全集三档质量分类校对总表（tier_report.md）
 
-> 更新时间：`2026-12-22T19:37:24.177621+00:00` | 已处理 **`492`** 集： **Tier A（优）`457`** / **Tier B（建议抽检）`33`** / **Tier C（异常阻断）`2`**
+> 更新时间：`2026-12-22T19:44:44.965425+00:00` | 已处理 **`498`** 集： **Tier A（优）`463`** / **Tier B（建议抽检）`33`** / **Tier C（异常阻断）`2`**
 
 ## 1. Tier C — 异常阻断 / 待 MBP 排查（2 集）
 | B日集号 | A源 | 标题 | 状态 | 方案 | 有效率 | 回环(ms) | L1→最终直检(ms) | 备注 |
@@ -45,7 +45,7 @@
 | EP0218 | `[234]` | 目暮尘封的秘密（下集） | `cleaned` | `l1_baseline` | 47.0% | 29.7 | +32 → **+32** | valid_rate=47.0% < 50% |
 | EP0437 | `[475]` | 上户彩与新一 四年前的约定 | `cleaned` | `l1_baseline` | 97.0% | 0.4 | +208 → **+208** | direct B台↔B日 acoustic lag=+208ms (possible A台 vs A日 source offset!); direct B台↔B日 drift=+253ms across episode |
 
-## 3. Tier A — 自动达标（457 集）
+## 3. Tier A — 自动达标（463 集）
 | B日集号 | A源 | 标题 | 状态 | 方案 | 有效率 | 回环(ms) | L1→最终直检(ms) | 备注 |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
 | EP0001 | `[1]` | 云霄飞车杀人事件 | `cleaned` | `alg2_dsp_dp (24→23.976)` | 99.6% | 0.0 | -120 → **-4** | All deterministic & acoustic sync gates passed |
@@ -499,10 +499,16 @@
 | EP0599 | `[650]` | 正义的使者 | `cleaned` | `l1_baseline` | 96.9% | 0.4 | +8 → **+8** | All deterministic & acoustic sync gates passed |
 | EP0600 | `[651]` | 河童之梦（上集） | `cleaned` | `l1_baseline` | 97.0% | 0.2 | +38 → **+38** | All deterministic & acoustic sync gates passed |
 | EP0601 | `[652]` | 河童之梦（下集） | `cleaned` | `l1_baseline` | 96.9% | 0.4 | +50 → **+50** | All deterministic & acoustic sync gates passed |
-| EP0603 | `[654]` | 降灵会W密室事件（第一个密室） | `uploaded` | `l1_baseline` | 97.5% | 0.3 | +24 → **+24** | All deterministic & acoustic sync gates passed |
-| EP0604 | `[655]` | 降灵会W密室事件（第二个密室） | `uploaded` | `l1_baseline` | 97.9% | 0.2 | +12 → **+12** | All deterministic & acoustic sync gates passed |
-| EP0605 | `[656]` | 降灵会W密室事件（密室开放） | `uploaded` | `l1_baseline` | 97.0% | 0.2 | -7 → **-7** | All deterministic & acoustic sync gates passed |
-| EP0606 | `[657]` | 法庭的对决Ⅳ | `uploaded` | `l1_baseline` | 97.9% | 0.2 | +48 → **+48** | All deterministic & acoustic sync gates passed |
-| EP0607 | `[658]` | 法庭的对决Ⅳ | `uploaded` | `l1_baseline` | 97.0% | 0.2 | +20 → **+20** | All deterministic & acoustic sync gates passed |
-| EP0608 | `[659]` | 背叛的白色情人节（上集） | `uploaded` | `l1_baseline` | 97.8% | 0.2 | +8 → **+8** | All deterministic & acoustic sync gates passed |
+| EP0603 | `[654]` | 降灵会W密室事件（第一个密室） | `cleaned` | `l1_baseline` | 97.5% | 0.3 | +24 → **+24** | All deterministic & acoustic sync gates passed |
+| EP0604 | `[655]` | 降灵会W密室事件（第二个密室） | `cleaned` | `l1_baseline` | 97.9% | 0.2 | +12 → **+12** | All deterministic & acoustic sync gates passed |
+| EP0605 | `[656]` | 降灵会W密室事件（密室开放） | `cleaned` | `l1_baseline` | 97.0% | 0.2 | -7 → **-7** | All deterministic & acoustic sync gates passed |
+| EP0606 | `[657]` | 法庭的对决Ⅳ | `cleaned` | `l1_baseline` | 97.9% | 0.2 | +48 → **+48** | All deterministic & acoustic sync gates passed |
+| EP0607 | `[658]` | 法庭的对决Ⅳ | `cleaned` | `l1_baseline` | 97.0% | 0.2 | +20 → **+20** | All deterministic & acoustic sync gates passed |
+| EP0608 | `[659]` | 背叛的白色情人节（上集） | `cleaned` | `l1_baseline` | 97.8% | 0.2 | +8 → **+8** | All deterministic & acoustic sync gates passed |
+| EP0609 | `[660]` | 背叛的白色情人节（下集） | `uploaded` | `l1_baseline` | 95.9% | 0.3 | -40 → **-40** | All deterministic & acoustic sync gates passed |
+| EP0610 | `[661]` | 被害者是Kudou Shinichi | `uploaded` | `l1_baseline` | 97.9% | 0.2 | -21 → **-21** | All deterministic & acoustic sync gates passed |
+| EP0611 | `[662]` | 犬伏城 炎之魔犬（鬼火之章） | `uploaded` | `l1_baseline` | 97.9% | 0.2 | -49 → **-49** | All deterministic & acoustic sync gates passed |
+| EP0612 | `[663]` | 犬伏城 炎之魔犬（足迹之章） | `uploaded` | `alg2_dsp_dp` | 97.8% | 0.3 | -79 → **+1** | All deterministic & acoustic sync gates passed |
+| EP0613 | `[664]` | 犬伏城 炎之魔犬（公主之章） | `uploaded` | `alg2_dsp_dp` | 96.9% | 0.1 | -98 → **+1** | All deterministic & acoustic sync gates passed |
+| EP0614 | `[665]` | 日记奏出的秘密（上集） | `uploaded` | `alg2_dsp_dp` | 97.9% | 0.4 | -107 → **+13** | All deterministic & acoustic sync gates passed |
 
