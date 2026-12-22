@@ -1,6 +1,6 @@
 # 柯南全集三档质量分类校对总表（tier_report.md）
 
-> 更新时间：`2026-12-22T17:16:06.821227+00:00` | 已处理 **`378`** 集： **Tier A（优）`344`** / **Tier B（建议抽检）`33`** / **Tier C（异常阻断）`1`**
+> 更新时间：`2026-12-22T17:22:16.122894+00:00` | 已处理 **`384`** 集： **Tier A（优）`350`** / **Tier B（建议抽检）`33`** / **Tier C（异常阻断）`1`**
 
 ## 1. Tier C — 异常阻断 / 待 MBP 排查（1 集）
 | B日集号 | A源 | 标题 | 状态 | 方案 | 有效率 | 回环(ms) | L1→最终直检(ms) | 备注 |
@@ -44,7 +44,7 @@
 | EP0218 | `[234]` | 目暮尘封的秘密（下集） | `cleaned` | `l1_baseline` | 47.0% | 29.7 | +32 → **+32** | valid_rate=47.0% < 50% |
 | EP0437 | `[475]` | 上户彩与新一 四年前的约定 | `cleaned` | `l1_baseline` | 97.0% | 0.4 | +208 → **+208** | direct B台↔B日 acoustic lag=+208ms (possible A台 vs A日 source offset!); direct B台↔B日 drift=+253ms across episode |
 
-## 3. Tier A — 自动达标（344 集）
+## 3. Tier A — 自动达标（350 集）
 | B日集号 | A源 | 标题 | 状态 | 方案 | 有效率 | 回环(ms) | L1→最终直检(ms) | 备注 |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
 | EP0001 | `[1]` | 云霄飞车杀人事件 | `cleaned` | `alg2_dsp_dp (24→23.976)` | 99.6% | 0.0 | -120 → **-4** | All deterministic & acoustic sync gates passed |
@@ -391,4 +391,10 @@
 | EP0492 | `[539]` | 红与黑的碰撞（血缘） | `cleaned` | `l1_baseline` | 99.9% | 0.2 | +39 → **+39** | All deterministic & acoustic sync gates passed |
 | EP0493 | `[540]` | 红与黑的碰撞（惨叫） | `cleaned` | `l1_baseline` | 99.9% | 0.5 | +11 → **+11** | All deterministic & acoustic sync gates passed |
 | EP0494 | `[541]` | 红与黑的碰撞（冥土） | `cleaned` | `alg2_dsp_dp` | 99.9% | 0.4 | +62 → **-0** | All deterministic & acoustic sync gates passed |
+| EP0495 | `[542]` | 红与黑的碰撞（昏睡） | `uploaded` | `l1_baseline` | 99.9% | 0.0 | +28 → **+28** | All deterministic & acoustic sync gates passed |
+| EP0496 | `[543]` | 红与黑的碰撞（侵入） | `uploaded` | `l1_baseline` | 99.1% | 0.5 | -20 → **-20** | All deterministic & acoustic sync gates passed |
+| EP0497 | `[544]` | 红与黑的碰撞（觉醒） | `uploaded` | `l1_baseline` | 99.9% | 0.1 | -13 → **-13** | All deterministic & acoustic sync gates passed |
+| EP0498 | `[545]` | 红与黑的碰撞（搅乱） | `uploaded` | `l1_baseline` | 99.9% | 0.4 | +21 → **+21** | All deterministic & acoustic sync gates passed |
+| EP0499 | `[546]` | 红与黑的碰撞（伪装） | `uploaded` | `l1_baseline` | 99.9% | 0.2 | +33 → **+33** | All deterministic & acoustic sync gates passed |
+| EP0500 | `[547]` | 红与黑的碰撞（遗言） | `uploaded` | `l1_baseline` | 98.5% | 0.2 | -0 → **-0** | All deterministic & acoustic sync gates passed |
 
