@@ -1,6 +1,6 @@
 # 柯南全集三档质量分类校对总表（tier_report.md）
 
-> 更新时间：`2026-12-22T19:57:44.693411+00:00` | 已处理 **`510`** 集： **Tier A（优）`475`** / **Tier B（建议抽检）`33`** / **Tier C（异常阻断）`2`**
+> 更新时间：`2026-12-22T20:04:48.140656+00:00` | 已处理 **`516`** 集： **Tier A（优）`481`** / **Tier B（建议抽检）`33`** / **Tier C（异常阻断）`2`**
 
 ## 1. Tier C — 异常阻断 / 待 MBP 排查（2 集）
 | B日集号 | A源 | 标题 | 状态 | 方案 | 有效率 | 回环(ms) | L1→最终直检(ms) | 备注 |
@@ -45,7 +45,7 @@
 | EP0218 | `[234]` | 目暮尘封的秘密（下集） | `cleaned` | `l1_baseline` | 47.0% | 29.7 | +32 → **+32** | valid_rate=47.0% < 50% |
 | EP0437 | `[475]` | 上户彩与新一 四年前的约定 | `cleaned` | `l1_baseline` | 97.0% | 0.4 | +208 → **+208** | direct B台↔B日 acoustic lag=+208ms (possible A台 vs A日 source offset!); direct B台↔B日 drift=+253ms across episode |
 
-## 3. Tier A — 自动达标（475 集）
+## 3. Tier A — 自动达标（481 集）
 | B日集号 | A源 | 标题 | 状态 | 方案 | 有效率 | 回环(ms) | L1→最终直检(ms) | 备注 |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
 | EP0001 | `[1]` | 云霄飞车杀人事件 | `cleaned` | `alg2_dsp_dp (24→23.976)` | 99.6% | 0.0 | -120 → **-4** | All deterministic & acoustic sync gates passed |
@@ -517,10 +517,16 @@
 | EP0618 | `[669]` | 福尔摩斯默示录（撒旦） | `cleaned` | `l1_baseline` | 97.9% | 32.9 | +30 → **+30** | All deterministic & acoustic sync gates passed |
 | EP0619 | `[670]` | 福尔摩斯默示录（Code break） | `cleaned` | `l1_baseline` | 97.9% | 0.4 | +39 → **+39** | All deterministic & acoustic sync gates passed |
 | EP0620 | `[671]` | 福尔摩斯默示录（草地女王） | `cleaned` | `l1_baseline` | 97.9% | 0.2 | +52 → **+52** | All deterministic & acoustic sync gates passed |
-| EP0621 | `[672]` | 福尔摩斯默示录（0 is Start） | `uploaded` | `l1_baseline` | 96.9% | 0.2 | +22 → **+22** | All deterministic & acoustic sync gates passed |
-| EP0622 | `[673]` | 紧急事件252（上集） | `uploaded` | `l1_baseline` | 97.9% | 0.0 | +28 → **+28** | All deterministic & acoustic sync gates passed |
-| EP0623 | `[674]` | 紧急事件252（下集） | `uploaded` | `l1_baseline` | 97.0% | 0.2 | +27 → **+27** | All deterministic & acoustic sync gates passed |
-| EP0624 | `[675]` | 初恋的录影信 | `uploaded` | `l1_baseline` | 97.0% | 0.2 | +47 → **+47** | All deterministic & acoustic sync gates passed |
-| EP0625 | `[676]` | 手术室惊魂（上集） | `uploaded` | `l1_baseline` | 97.8% | 0.1 | +61 → **+61** | All deterministic & acoustic sync gates passed |
-| EP0626 | `[677]` | 手术室惊魂（下集） | `uploaded` | `alg2_dsp_dp` | 99.5% | 0.2 | +67 → **+2** | All deterministic & acoustic sync gates passed |
+| EP0621 | `[672]` | 福尔摩斯默示录（0 is Start） | `cleaned` | `l1_baseline` | 96.9% | 0.2 | +22 → **+22** | All deterministic & acoustic sync gates passed |
+| EP0622 | `[673]` | 紧急事件252（上集） | `cleaned` | `l1_baseline` | 97.9% | 0.0 | +28 → **+28** | All deterministic & acoustic sync gates passed |
+| EP0623 | `[674]` | 紧急事件252（下集） | `cleaned` | `l1_baseline` | 97.0% | 0.2 | +27 → **+27** | All deterministic & acoustic sync gates passed |
+| EP0624 | `[675]` | 初恋的录影信 | `cleaned` | `l1_baseline` | 97.0% | 0.2 | +47 → **+47** | All deterministic & acoustic sync gates passed |
+| EP0625 | `[676]` | 手术室惊魂（上集） | `cleaned` | `l1_baseline` | 97.8% | 0.1 | +61 → **+61** | All deterministic & acoustic sync gates passed |
+| EP0626 | `[677]` | 手术室惊魂（下集） | `cleaned` | `alg2_dsp_dp` | 99.5% | 0.2 | +67 → **+2** | All deterministic & acoustic sync gates passed |
+| EP0627 | `[678]` | 柯南与基德的龙马宝物攻防战（上集） | `uploaded` | `l1_baseline` | 97.9% | 0.3 | -16 → **-16** | All deterministic & acoustic sync gates passed |
+| EP0628 | `[679]` | 柯南与基德的龙马宝物攻防战（下集） | `uploaded` | `l1_baseline` | 96.7% | 0.2 | +22 → **+22** | All deterministic & acoustic sync gates passed |
+| EP0629 | `[680]` | 宣传片拍摄事件（上集） | `uploaded` | `l1_baseline` | 97.0% | 0.4 | +54 → **+54** | All deterministic & acoustic sync gates passed |
+| EP0630 | `[681]` | 宣传片拍摄事件（下集） | `uploaded` | `l1_baseline` | 97.0% | 0.0 | +26 → **+26** | All deterministic & acoustic sync gates passed |
+| EP0631 | `[682]` | 花钟见证的真相 | `uploaded` | `l1_baseline` | 99.4% | 0.2 | +45 → **+45** | All deterministic & acoustic sync gates passed |
+| EP0632 | `[683]` | 时间守护者之剑（上集） | `uploaded` | `l1_baseline` | 96.9% | 0.2 | +72 → **+72** | All deterministic & acoustic sync gates passed |
 
