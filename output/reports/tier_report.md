@@ -1,6 +1,6 @@
 # 柯南全集三档质量分类校对总表（tier_report.md）
 
-> 更新时间：`2026-12-22T14:34:23.132415+00:00` | 已处理 **`300`** 集： **Tier A（优）`268`** / **Tier B（建议抽检）`32`** / **Tier C（异常阻断）`0`**
+> 更新时间：`2026-12-22T14:47:59.103425+00:00` | 已处理 **`306`** 集： **Tier A（优）`274`** / **Tier B（建议抽检）`32`** / **Tier C（异常阻断）`0`**
 
 ## 1. Tier C — 异常阻断 / 待 MBP 排查（0 集）
 _暂无_
@@ -41,7 +41,7 @@ _暂无_
 | EP0207 | `[222]` | 无与伦比的名推理 | `cleaned` | `l1_baseline` | 43.7% | 52.3 | -25 → **-25** | valid_rate=43.7% < 50%; round-trip median lag=52.3ms > 40ms |
 | EP0218 | `[234]` | 目暮尘封的秘密（下集） | `cleaned` | `l1_baseline` | 47.0% | 29.7 | +32 → **+32** | valid_rate=47.0% < 50% |
 
-## 3. Tier A — 自动达标（268 集）
+## 3. Tier A — 自动达标（274 集）
 | B日集号 | A源 | 标题 | 状态 | 方案 | 有效率 | 回环(ms) | L1→最终直检(ms) | 备注 |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
 | EP0001 | `[1]` | 云霄飞车杀人事件 | `cleaned` | `alg2_dsp_dp (24→23.976)` | 99.6% | 0.0 | -120 → **-4** | All deterministic & acoustic sync gates passed |
@@ -306,10 +306,16 @@ _暂无_
 | EP0408 | `[442]` | 柯南平次的推理魔术（解决篇） | `cleaned` | `alg2_dsp_dp` | 96.9% | 0.2 | +62 → **+16** | All deterministic & acoustic sync gates passed |
 | EP0409 | `[443]` | 舞台剧和绑架案同步进行（上集） | `cleaned` | `l1_baseline` | 97.4% | 0.2 | -1 → **-1** | All deterministic & acoustic sync gates passed |
 | EP0410 | `[444]` | 舞台剧和绑架案同步进行（下集） | `cleaned` | `l1_baseline` | 97.0% | 0.2 | -1 → **-1** | All deterministic & acoustic sync gates passed |
-| EP0411 | `[445]` | 神社鸟居惊人暗号（上集） | `uploaded` | `l1_baseline` | 97.9% | 0.2 | -8 → **-8** | All deterministic & acoustic sync gates passed |
-| EP0412 | `[446]` | 神社鸟居惊人暗号（下集） | `uploaded` | `l1_baseline` | 96.9% | 0.3 | -8 → **-8** | All deterministic & acoustic sync gates passed |
-| EP0413 | `[447]` | 二分之一的完美犯罪之谜 | `uploaded` | `l1_baseline` | 96.6% | 0.1 | -7 → **-7** | All deterministic & acoustic sync gates passed |
-| EP0414 | `[448]` | 追踪青鸟的侦探团 | `uploaded` | `l1_baseline` | 96.5% | 0.2 | -7 → **-7** | All deterministic & acoustic sync gates passed |
-| EP0415 | `[449]` | 佛灭日出现的恶灵（事件篇） | `uploaded` | `l1_baseline` | 97.5% | 0.1 | -7 → **-7** | All deterministic & acoustic sync gates passed |
-| EP0416 | `[450]` | 佛灭日出现的恶灵（疑惑篇） | `uploaded` | `l1_baseline` | 97.9% | 0.2 | -8 → **-8** | All deterministic & acoustic sync gates passed |
+| EP0411 | `[445]` | 神社鸟居惊人暗号（上集） | `cleaned` | `l1_baseline` | 97.9% | 0.2 | -8 → **-8** | All deterministic & acoustic sync gates passed |
+| EP0412 | `[446]` | 神社鸟居惊人暗号（下集） | `cleaned` | `l1_baseline` | 96.9% | 0.3 | -8 → **-8** | All deterministic & acoustic sync gates passed |
+| EP0413 | `[447]` | 二分之一的完美犯罪之谜 | `cleaned` | `l1_baseline` | 96.6% | 0.1 | -7 → **-7** | All deterministic & acoustic sync gates passed |
+| EP0414 | `[448]` | 追踪青鸟的侦探团 | `cleaned` | `l1_baseline` | 96.5% | 0.2 | -7 → **-7** | All deterministic & acoustic sync gates passed |
+| EP0415 | `[449]` | 佛灭日出现的恶灵（事件篇） | `cleaned` | `l1_baseline` | 97.5% | 0.1 | -7 → **-7** | All deterministic & acoustic sync gates passed |
+| EP0416 | `[450]` | 佛灭日出现的恶灵（疑惑篇） | `cleaned` | `l1_baseline` | 97.9% | 0.2 | -8 → **-8** | All deterministic & acoustic sync gates passed |
+| EP0417 | `[451]` | 佛灭日出现的恶灵（解决篇） | `uploaded` | `l1_baseline` | 97.0% | 0.0 | -8 → **-8** | All deterministic & acoustic sync gates passed |
+| EP0418 | `[452]` | 米花町阁楼之家 | `uploaded` | `l1_baseline` | 96.9% | 0.5 | -8 → **-8** | All deterministic & acoustic sync gates passed |
+| EP0419 | `[453]` | 八岐大蛇之剑（上集） | `uploaded` | `l1_baseline` | 96.9% | 0.3 | -4 → **-4** | All deterministic & acoustic sync gates passed |
+| EP0420 | `[454]` | 八岐大蛇之剑（下集） | `uploaded` | `l1_baseline` | 97.0% | 0.2 | -4 → **-4** | All deterministic & acoustic sync gates passed |
+| EP0421 | `[455]` | 银杏色的初恋（上集） | `uploaded` | `l1_baseline` | 96.8% | 0.4 | -7 → **-7** | All deterministic & acoustic sync gates passed |
+| EP0422 | `[456]` | 银杏色的初恋（下集） | `uploaded` | `alg2_dsp_dp` | 96.0% | 0.2 | -38 → **+1** | All deterministic & acoustic sync gates passed |
 
