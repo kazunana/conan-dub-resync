@@ -1,6 +1,6 @@
 # 柯南全集三档质量分类校对总表（tier_report.md）
 
-> 更新时间：`2026-12-22T16:27:14.271822+00:00` | 已处理 **`354`** 集： **Tier A（优）`321`** / **Tier B（建议抽检）`33`** / **Tier C（异常阻断）`0`**
+> 更新时间：`2026-12-22T16:34:56.819588+00:00` | 已处理 **`360`** 集： **Tier A（优）`327`** / **Tier B（建议抽检）`33`** / **Tier C（异常阻断）`0`**
 
 ## 1. Tier C — 异常阻断 / 待 MBP 排查（0 集）
 _暂无_
@@ -42,7 +42,7 @@ _暂无_
 | EP0218 | `[234]` | 目暮尘封的秘密（下集） | `cleaned` | `l1_baseline` | 47.0% | 29.7 | +32 → **+32** | valid_rate=47.0% < 50% |
 | EP0437 | `[475]` | 上户彩与新一 四年前的约定 | `cleaned` | `l1_baseline` | 97.0% | 0.4 | +208 → **+208** | direct B台↔B日 acoustic lag=+208ms (possible A台 vs A日 source offset!); direct B台↔B日 drift=+253ms across episode |
 
-## 3. Tier A — 自动达标（321 集）
+## 3. Tier A — 自动达标（327 集）
 | B日集号 | A源 | 标题 | 状态 | 方案 | 有效率 | 回环(ms) | L1→最终直检(ms) | 备注 |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
 | EP0001 | `[1]` | 云霄飞车杀人事件 | `cleaned` | `alg2_dsp_dp (24→23.976)` | 99.6% | 0.0 | -120 → **-4** | All deterministic & acoustic sync gates passed |
@@ -360,10 +360,16 @@ _暂无_
 | EP0462 | `[502]` | 黑暗组织之影 小小目击者 | `cleaned` | `l1_baseline` | 88.3% | 0.5 | +18 → **+18** | All deterministic & acoustic sync gates passed |
 | EP0463 | `[503]` | 黑暗组织之影 奇妙的照明 | `cleaned` | `l1_baseline` | 93.8% | 0.4 | +30 → **+30** | All deterministic & acoustic sync gates passed |
 | EP0464 | `[504]` | 黑暗组织之影 神秘的高额报酬 | `cleaned` | `l1_baseline` | 96.6% | 0.5 | +37 → **+37** | All deterministic & acoustic sync gates passed |
-| EP0465 | `[505]` | 黑暗组织之影 珍珠流星 | `uploaded` | `l1_baseline` | 93.8% | 0.4 | +31 → **+31** | All deterministic & acoustic sync gates passed |
-| EP0466 | `[506]` | 打不破的雪人（上集） | `uploaded` | `l1_baseline` | 95.9% | 9.3 | +44 → **+44** | All deterministic & acoustic sync gates passed |
-| EP0467 | `[507]` | 打不破的雪人（下集） | `uploaded` | `alg2_dsp_dp` | 94.9% | 0.1 | +52 → **-1** | All deterministic & acoustic sync gates passed |
-| EP0468 | `[508]` | 池塘边的离奇事件 | `uploaded` | `l1_baseline` | 89.5% | 0.6 | +36 → **+36** | All deterministic & acoustic sync gates passed |
-| EP0469 | `[509]` | 怪盗基德与四幅名画（上集） | `uploaded` | `l1_baseline` | 92.5% | 0.4 | +42 → **+42** | All deterministic & acoustic sync gates passed |
-| EP0470 | `[510]` | 怪盗基德与四幅名画（下集） | `uploaded` | `l1_baseline` | 89.9% | 0.4 | - → **-** | All deterministic & acoustic sync gates passed |
+| EP0465 | `[505]` | 黑暗组织之影 珍珠流星 | `cleaned` | `l1_baseline` | 93.8% | 0.4 | +31 → **+31** | All deterministic & acoustic sync gates passed |
+| EP0466 | `[506]` | 打不破的雪人（上集） | `cleaned` | `l1_baseline` | 95.9% | 9.3 | +44 → **+44** | All deterministic & acoustic sync gates passed |
+| EP0467 | `[507]` | 打不破的雪人（下集） | `cleaned` | `alg2_dsp_dp` | 94.9% | 0.1 | +52 → **-1** | All deterministic & acoustic sync gates passed |
+| EP0468 | `[508]` | 池塘边的离奇事件 | `cleaned` | `l1_baseline` | 89.5% | 0.6 | +36 → **+36** | All deterministic & acoustic sync gates passed |
+| EP0469 | `[509]` | 怪盗基德与四幅名画（上集） | `cleaned` | `l1_baseline` | 92.5% | 0.4 | +42 → **+42** | All deterministic & acoustic sync gates passed |
+| EP0470 | `[510]` | 怪盗基德与四幅名画（下集） | `cleaned` | `l1_baseline` | 89.9% | 0.4 | - → **-** | All deterministic & acoustic sync gates passed |
+| EP0471 | `[511]` | 失控的租赁汽车 | `uploaded` | `l1_baseline` | 92.2% | 0.3 | -2 → **-2** | All deterministic & acoustic sync gates passed |
+| EP0472 | `[512]` | 工藤新一少年冒险（上集） | `uploaded` | `l1_baseline` | 89.8% | 0.2 | +19 → **+19** | All deterministic & acoustic sync gates passed |
+| EP0473 | `[513]` | 工藤新一少年冒险（下集） | `uploaded` | `alg2_dsp_dp` | 95.5% | 0.3 | +20 → **-0** | All deterministic & acoustic sync gates passed |
+| EP0474 | `[514]` | 妃英理律师之恋 | `uploaded` | `l1_baseline` | 94.1% | 0.3 | -41 → **-41** | All deterministic & acoustic sync gates passed |
+| EP0475 | `[515]` | 恶运大奖 | `uploaded` | `l1_baseline` | 94.8% | 0.3 | -43 → **-43** | All deterministic & acoustic sync gates passed |
+| EP0476 | `[516]` | 元太的必杀球（上集） | `uploaded` | `l1_baseline` | 96.4% | 0.5 | +14 → **+14** | All deterministic & acoustic sync gates passed |
 
