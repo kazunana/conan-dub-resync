@@ -1,6 +1,6 @@
 # 柯南全集三档质量分类校对总表（tier_report.md）
 
-> 更新时间：`2026-12-22T18:46:34.272763+00:00` | 已处理 **`450`** 集： **Tier A（优）`416`** / **Tier B（建议抽检）`33`** / **Tier C（异常阻断）`1`**
+> 更新时间：`2026-12-22T18:55:00.130997+00:00` | 已处理 **`456`** 集： **Tier A（优）`422`** / **Tier B（建议抽检）`33`** / **Tier C（异常阻断）`1`**
 
 ## 1. Tier C — 异常阻断 / 待 MBP 排查（1 集）
 | B日集号 | A源 | 标题 | 状态 | 方案 | 有效率 | 回环(ms) | L1→最终直检(ms) | 备注 |
@@ -44,7 +44,7 @@
 | EP0218 | `[234]` | 目暮尘封的秘密（下集） | `cleaned` | `l1_baseline` | 47.0% | 29.7 | +32 → **+32** | valid_rate=47.0% < 50% |
 | EP0437 | `[475]` | 上户彩与新一 四年前的约定 | `cleaned` | `l1_baseline` | 97.0% | 0.4 | +208 → **+208** | direct B台↔B日 acoustic lag=+208ms (possible A台 vs A日 source offset!); direct B台↔B日 drift=+253ms across episode |
 
-## 3. Tier A — 自动达标（416 集）
+## 3. Tier A — 自动达标（422 集）
 | B日集号 | A源 | 标题 | 状态 | 方案 | 有效率 | 回环(ms) | L1→最终直检(ms) | 备注 |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
 | EP0001 | `[1]` | 云霄飞车杀人事件 | `cleaned` | `alg2_dsp_dp (24→23.976)` | 99.6% | 0.0 | -120 → **-4** | All deterministic & acoustic sync gates passed |
@@ -457,10 +457,16 @@
 | EP0558 | `[609]` | 死亡之馆 赤壁（三顾之礼） | `cleaned` | `l1_baseline` | 97.9% | 0.2 | +27 → **+27** | All deterministic & acoustic sync gates passed |
 | EP0559 | `[610]` | 死亡之馆 赤壁（掌中之物） | `cleaned` | `l1_baseline` | 97.9% | 0.3 | +28 → **+28** | All deterministic & acoustic sync gates passed |
 | EP0560 | `[611]` | 死亡之馆 赤壁（逝者孔明） | `cleaned` | `l1_baseline` | 97.9% | 0.2 | +30 → **+30** | All deterministic & acoustic sync gates passed |
-| EP0561 | `[612]` | 死亡之馆 赤壁（空城计） | `uploaded` | `l1_baseline` | 98.3% | 0.2 | +37 → **+37** | All deterministic & acoustic sync gates passed |
-| EP0562 | `[613]` | 彩虹色的绑架 | `uploaded` | `l1_baseline` | 97.0% | 0.0 | +31 → **+31** | All deterministic & acoustic sync gates passed |
-| EP0563 | `[614]` | 侦探团VS抢匪团（骚动） | `uploaded` | `l1_baseline` | 97.9% | 0.2 | +36 → **+36** | All deterministic & acoustic sync gates passed |
-| EP0564 | `[615]` | 侦探团VS抢匪团（沉默） | `uploaded` | `l1_baseline` | 96.1% | 0.3 | +59 → **+59** | All deterministic & acoustic sync gates passed |
-| EP0565 | `[616]` | 看不见的目击者 | `uploaded` | `l1_baseline` | 99.5% | 0.3 | +51 → **+51** | All deterministic & acoustic sync gates passed |
-| EP0566 | `[617]` | 搭档是圣诞老人 | `uploaded` | `alg2_dsp_dp` | 96.9% | 0.2 | +72 → **+1** | All deterministic & acoustic sync gates passed |
+| EP0561 | `[612]` | 死亡之馆 赤壁（空城计） | `cleaned` | `l1_baseline` | 98.3% | 0.2 | +37 → **+37** | All deterministic & acoustic sync gates passed |
+| EP0562 | `[613]` | 彩虹色的绑架 | `cleaned` | `l1_baseline` | 97.0% | 0.0 | +31 → **+31** | All deterministic & acoustic sync gates passed |
+| EP0563 | `[614]` | 侦探团VS抢匪团（骚动） | `cleaned` | `l1_baseline` | 97.9% | 0.2 | +36 → **+36** | All deterministic & acoustic sync gates passed |
+| EP0564 | `[615]` | 侦探团VS抢匪团（沉默） | `cleaned` | `l1_baseline` | 96.1% | 0.3 | +59 → **+59** | All deterministic & acoustic sync gates passed |
+| EP0565 | `[616]` | 看不见的目击者 | `cleaned` | `l1_baseline` | 99.5% | 0.3 | +51 → **+51** | All deterministic & acoustic sync gates passed |
+| EP0566 | `[617]` | 搭档是圣诞老人 | `cleaned` | `alg2_dsp_dp` | 96.9% | 0.2 | +72 → **+1** | All deterministic & acoustic sync gates passed |
+| EP0567 | `[618]` | 露天温泉从天而降的杀意 | `uploaded` | `l1_baseline` | 97.1% | 0.3 | +26 → **+26** | All deterministic & acoustic sync gates passed |
+| EP0568 | `[619]` | 白鸟警官 樱花的回忆（上集） | `uploaded` | `l1_baseline` | 94.7% | 0.2 | +20 → **+20** | All deterministic & acoustic sync gates passed |
+| EP0569 | `[620]` | 白鸟警官 樱花的回忆（下集） | `uploaded` | `l1_baseline` | 96.9% | 0.4 | +15 → **+15** | All deterministic & acoustic sync gates passed |
+| EP0570 | `[621]` | 证实几率为零的犯罪 | `uploaded` | `l1_baseline` | 99.5% | 0.3 | +25 → **+25** | All deterministic & acoustic sync gates passed |
+| EP0571 | `[622]` | 妖怪仓库的寻宝战争（上集） | `uploaded` | `l1_baseline` | 97.8% | 0.2 | +29 → **+29** | All deterministic & acoustic sync gates passed |
+| EP0572 | `[623]` | 妖怪仓库的寻宝战争（下集） | `uploaded` | `alg2_dsp_dp` | 96.8% | 0.3 | -69 → **+0** | All deterministic & acoustic sync gates passed |
 
