@@ -1,6 +1,6 @@
 # 柯南对齐质量复核清单（needs_review.md）
 
-> 更新时间：`2026-12-22T17:13:18.201438+00:00`  |  总计 `378` 集：Tier A `344` / Tier B `33` / Tier C `1`
+> 更新时间：`2026-12-22T17:16:06.637618+00:00`  |  总计 `378` 集：Tier A `344` / Tier B `33` / Tier C `1`
 
 | B日集号 | A源集号 | 标题 | 等级 | 有效率 | 时长差 | 回环延迟(A日→B日) | 直检延迟(B台↔B日) | 异常说明 |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
@@ -37,4 +37,4 @@
 | EP0207 | [222] | 无与伦比的名推理 | **Tier B** | 43.7% | 0.000s | 52.33ms | -25ms | valid_rate=43.7% < 50%；round-trip median lag=52.3ms > 40ms |
 | EP0218 | [234] | 目暮尘封的秘密（下集） | **Tier B** | 47.0% | 0.000s | 29.67ms | +32ms | valid_rate=47.0% < 50% |
 | EP0437 | [475] | 上户彩与新一 四年前的约定 | **Tier B** | 97.0% | 0.000s | 0.42ms | +208ms | direct B台↔B日 acoustic lag=+208ms (possible A台 vs A日 source offset!)；direct B台↔B日 drift=+253ms across episode |
-| EP0489 | [534, 535] | 法庭的对决Ⅲ检察官是目击者（1小时特别版） | **Tier C** | 89.5% | 0.000s | 1.75ms | +37ms | |dur_A - dur_B| = 351.7s > 350s (suspected mapping mismatch)；shift divergence span=367.6s > 345s |
+| EP0489 | [534, 535] | 法庭的对决Ⅲ检察官是目击者（1小时特别版） | **Tier C** | 88.9% | 0.000s | 1.75ms | +37ms | |dur_A - dur_B| = 351.7s > 350s (suspected mapping mismatch)；shift divergence span=367.6s > 345s |
