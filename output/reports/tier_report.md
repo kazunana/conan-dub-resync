@@ -1,6 +1,6 @@
 # 柯南全集三档质量分类校对总表（tier_report.md）
 
-> 更新时间：`2026-12-22T17:10:55.650578+00:00` | 已处理 **`378`** 集： **Tier A（优）`344`** / **Tier B（建议抽检）`33`** / **Tier C（异常阻断）`1`**
+> 更新时间：`2026-12-22T17:13:18.320872+00:00` | 已处理 **`378`** 集： **Tier A（优）`344`** / **Tier B（建议抽检）`33`** / **Tier C（异常阻断）`1`**
 
 ## 1. Tier C — 异常阻断 / 待 MBP 排查（1 集）
 | B日集号 | A源 | 标题 | 状态 | 方案 | 有效率 | 回环(ms) | L1→最终直检(ms) | 备注 |
@@ -386,9 +386,9 @@
 | EP0486 | `[529]` | 从右向左的招财猫 | `cleaned` | `l1_baseline` | 99.4% | 0.2 | +50 → **+50** | All deterministic & acoustic sync gates passed |
 | EP0487 | `[530, 531]` | 总局刑警恋爱物语8左手的无名指（1小时特别版） | `cleaned` | `alg2_dsp_dp` | 92.5% | 0.2 | +72 → **-1** | All deterministic & acoustic sync gates passed |
 | EP0488 | `[532, 533]` | 电视台的恶魔（1小时特别版） | `cleaned` | `alg2_dsp_dp` | 93.0% | 0.7 | +75 → **+1** | All deterministic & acoustic sync gates passed |
-| EP0490 | `[536, 537]` | 服部平次VS工藤新一滑雪场的推理对决（1小时特别版） | `uploaded` | `l1_baseline` | 93.0% | 0.2 | +43 → **+43** | All deterministic & acoustic sync gates passed |
-| EP0491 | `[538]` | 红与黑的碰撞（开端） | `uploaded` | `l1_baseline` | 99.8% | 0.1 | +53 → **+53** | All deterministic & acoustic sync gates passed |
-| EP0492 | `[539]` | 红与黑的碰撞（血缘） | `uploaded` | `l1_baseline` | 99.9% | 0.2 | +39 → **+39** | All deterministic & acoustic sync gates passed |
-| EP0493 | `[540]` | 红与黑的碰撞（惨叫） | `uploaded` | `l1_baseline` | 99.9% | 0.5 | +11 → **+11** | All deterministic & acoustic sync gates passed |
-| EP0494 | `[541]` | 红与黑的碰撞（冥土） | `uploaded` | `alg2_dsp_dp` | 99.9% | 0.4 | +62 → **-0** | All deterministic & acoustic sync gates passed |
+| EP0490 | `[536, 537]` | 服部平次VS工藤新一滑雪场的推理对决（1小时特别版） | `cleaned` | `l1_baseline` | 93.0% | 0.2 | +43 → **+43** | All deterministic & acoustic sync gates passed |
+| EP0491 | `[538]` | 红与黑的碰撞（开端） | `cleaned` | `l1_baseline` | 99.8% | 0.1 | +53 → **+53** | All deterministic & acoustic sync gates passed |
+| EP0492 | `[539]` | 红与黑的碰撞（血缘） | `cleaned` | `l1_baseline` | 99.9% | 0.2 | +39 → **+39** | All deterministic & acoustic sync gates passed |
+| EP0493 | `[540]` | 红与黑的碰撞（惨叫） | `cleaned` | `l1_baseline` | 99.9% | 0.5 | +11 → **+11** | All deterministic & acoustic sync gates passed |
+| EP0494 | `[541]` | 红与黑的碰撞（冥土） | `cleaned` | `alg2_dsp_dp` | 99.9% | 0.4 | +62 → **-0** | All deterministic & acoustic sync gates passed |
 
