@@ -1,6 +1,6 @@
 # 柯南全集三档质量分类校对总表（tier_report.md）
 
-> 更新时间：`2026-12-22T18:30:01.672532+00:00` | 已处理 **`438`** 集： **Tier A（优）`404`** / **Tier B（建议抽检）`33`** / **Tier C（异常阻断）`1`**
+> 更新时间：`2026-12-22T18:38:39.759010+00:00` | 已处理 **`444`** 集： **Tier A（优）`410`** / **Tier B（建议抽检）`33`** / **Tier C（异常阻断）`1`**
 
 ## 1. Tier C — 异常阻断 / 待 MBP 排查（1 集）
 | B日集号 | A源 | 标题 | 状态 | 方案 | 有效率 | 回环(ms) | L1→最终直检(ms) | 备注 |
@@ -44,7 +44,7 @@
 | EP0218 | `[234]` | 目暮尘封的秘密（下集） | `cleaned` | `l1_baseline` | 47.0% | 29.7 | +32 → **+32** | valid_rate=47.0% < 50% |
 | EP0437 | `[475]` | 上户彩与新一 四年前的约定 | `cleaned` | `l1_baseline` | 97.0% | 0.4 | +208 → **+208** | direct B台↔B日 acoustic lag=+208ms (possible A台 vs A日 source offset!); direct B台↔B日 drift=+253ms across episode |
 
-## 3. Tier A — 自动达标（404 集）
+## 3. Tier A — 自动达标（410 集）
 | B日集号 | A源 | 标题 | 状态 | 方案 | 有效率 | 回环(ms) | L1→最终直检(ms) | 备注 |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
 | EP0001 | `[1]` | 云霄飞车杀人事件 | `cleaned` | `alg2_dsp_dp (24→23.976)` | 99.6% | 0.0 | -120 → **-4** | All deterministic & acoustic sync gates passed |
@@ -445,10 +445,16 @@
 | EP0546 | `[597]` | 雾中惨叫的魔女（下集） | `cleaned` | `l1_baseline` | 96.8% | 0.2 | +29 → **+29** | All deterministic & acoustic sync gates passed |
 | EP0547 | `[598]` | 和绑架犯在一起的两天（第一天） | `cleaned` | `l1_baseline` | 97.9% | 0.2 | +6 → **+6** | All deterministic & acoustic sync gates passed |
 | EP0548 | `[599]` | 和绑架犯在一起的两天（第二天） | `cleaned` | `l1_baseline` | 97.0% | 0.4 | -11 → **-11** | All deterministic & acoustic sync gates passed |
-| EP0549 | `[600]` | 回转寿司之谜（上集） | `uploaded` | `l1_baseline` | 97.9% | 0.1 | +33 → **+33** | All deterministic & acoustic sync gates passed |
-| EP0550 | `[601]` | 回转寿司之谜（下集） | `uploaded` | `l1_baseline` | 100.0% | 0.3 | +33 → **+33** | All deterministic & acoustic sync gates passed |
-| EP0551 | `[602]` | 凶手是元太的父亲（上集） | `uploaded` | `l1_baseline` | 97.9% | 0.2 | +38 → **+38** | All deterministic & acoustic sync gates passed |
-| EP0552 | `[603]` | 凶手是元太的父亲（下集） | `uploaded` | `l1_baseline` | 96.0% | 0.2 | +28 → **+28** | All deterministic & acoustic sync gates passed |
-| EP0553 | `[604]` | THE侦讯室 | `uploaded` | `l1_baseline` | 96.2% | 0.2 | +52 → **+52** | All deterministic & acoustic sync gates passed |
-| EP0554 | `[605]` | 鹳的探索之旅（小兰搜索篇） | `uploaded` | `l1_baseline` | 99.9% | 0.2 | +23 → **+23** | All deterministic & acoustic sync gates passed |
+| EP0549 | `[600]` | 回转寿司之谜（上集） | `cleaned` | `l1_baseline` | 97.9% | 0.1 | +33 → **+33** | All deterministic & acoustic sync gates passed |
+| EP0550 | `[601]` | 回转寿司之谜（下集） | `cleaned` | `l1_baseline` | 100.0% | 0.3 | +33 → **+33** | All deterministic & acoustic sync gates passed |
+| EP0551 | `[602]` | 凶手是元太的父亲（上集） | `cleaned` | `l1_baseline` | 97.9% | 0.2 | +38 → **+38** | All deterministic & acoustic sync gates passed |
+| EP0552 | `[603]` | 凶手是元太的父亲（下集） | `cleaned` | `l1_baseline` | 96.0% | 0.2 | +28 → **+28** | All deterministic & acoustic sync gates passed |
+| EP0553 | `[604]` | THE侦讯室 | `cleaned` | `l1_baseline` | 96.2% | 0.2 | +52 → **+52** | All deterministic & acoustic sync gates passed |
+| EP0554 | `[605]` | 鹳的探索之旅（小兰搜索篇） | `cleaned` | `l1_baseline` | 99.9% | 0.2 | +23 → **+23** | All deterministic & acoustic sync gates passed |
+| EP0555 | `[606]` | 鹳的探索之旅（追踪阳菜篇） | `uploaded` | `alg2_dsp_dp` | 97.0% | 0.1 | +100 → **+0** | All deterministic & acoustic sync gates passed |
+| EP0556 | `[607]` | 恐怖的十字路口 | `uploaded` | `alg2_dsp_dp` | 97.0% | 0.3 | +138 → **-1** | All deterministic & acoustic sync gates passed |
+| EP0557 | `[608]` | 危险的二人组 | `uploaded` | `alg2_dsp_dp` | 96.9% | 0.3 | +151 → **+0** | All deterministic & acoustic sync gates passed |
+| EP0558 | `[609]` | 死亡之馆 赤壁（三顾之礼） | `uploaded` | `l1_baseline` | 97.9% | 0.2 | +27 → **+27** | All deterministic & acoustic sync gates passed |
+| EP0559 | `[610]` | 死亡之馆 赤壁（掌中之物） | `uploaded` | `l1_baseline` | 97.9% | 0.3 | +28 → **+28** | All deterministic & acoustic sync gates passed |
+| EP0560 | `[611]` | 死亡之馆 赤壁（逝者孔明） | `uploaded` | `l1_baseline` | 97.9% | 0.2 | +30 → **+30** | All deterministic & acoustic sync gates passed |
 
