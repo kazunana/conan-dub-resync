@@ -1,6 +1,6 @@
 # 柯南全集三档质量分类校对总表（tier_report.md）
 
-> 更新时间：`2026-12-22T14:01:19.071581+00:00` | 已处理 **`288`** 集： **Tier A（优）`256`** / **Tier B（建议抽检）`32`** / **Tier C（异常阻断）`0`**
+> 更新时间：`2026-12-22T14:18:29.207915+00:00` | 已处理 **`294`** 集： **Tier A（优）`262`** / **Tier B（建议抽检）`32`** / **Tier C（异常阻断）`0`**
 
 ## 1. Tier C — 异常阻断 / 待 MBP 排查（0 集）
 _暂无_
@@ -41,7 +41,7 @@ _暂无_
 | EP0207 | `[222]` | 无与伦比的名推理 | `cleaned` | `l1_baseline` | 43.7% | 52.3 | -25 → **-25** | valid_rate=43.7% < 50%; round-trip median lag=52.3ms > 40ms |
 | EP0218 | `[234]` | 目暮尘封的秘密（下集） | `cleaned` | `l1_baseline` | 47.0% | 29.7 | +32 → **+32** | valid_rate=47.0% < 50% |
 
-## 3. Tier A — 自动达标（256 集）
+## 3. Tier A — 自动达标（262 集）
 | B日集号 | A源 | 标题 | 状态 | 方案 | 有效率 | 回环(ms) | L1→最终直检(ms) | 备注 |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
 | EP0001 | `[1]` | 云霄飞车杀人事件 | `cleaned` | `alg2_dsp_dp (24→23.976)` | 99.6% | 0.0 | -120 → **-4** | All deterministic & acoustic sync gates passed |
@@ -85,7 +85,7 @@ _暂无_
 | EP0126 | `[133]` | 旅行戏团杀人事件（上集） | `cleaned` | `l1_baseline` | 77.7% | 28.8 | +45 → **+45** | All deterministic & acoustic sync gates passed |
 | EP0127 | `[134]` | 旅行戏团杀人事件（下集） | `cleaned` | `l1_baseline` | 62.9% | 26.2 | -16 → **-16** | All deterministic & acoustic sync gates passed |
 | EP0128 | `[135]` | 黑暗组织十亿元抢劫事件 | `cleaned` | `l1_baseline` | 57.0% | 31.4 | +31 → **+31** | All deterministic & acoustic sync gates passed |
-| EP0129 | `[136, 137, 138, 139]` | 来自黑暗组织的女子 | `uploaded` | `alg2_dsp_dp` | 70.7% | 28.8 | +88 → **+22** | All deterministic & acoustic sync gates passed |
+| EP0129 | `[136, 137, 138, 139]` | 来自黑暗组织的女子 | `cleaned` | `alg2_dsp_dp` | 70.7% | 28.8 | +88 → **+22** | All deterministic & acoustic sync gates passed |
 | EP0130 | `[140]` | 竞技场无差别胁迫事件（上集） | `cleaned` | `alg2_dsp_dp` | 64.5% | 24.8 | +154 → **-2** | All deterministic & acoustic sync gates passed |
 | EP0132 | `[142]` | 魔术爱好者杀人事件（事件篇） | `cleaned` | `alg2_dsp_dp` | 98.0% | 35.7 | -7 → **+5** | All deterministic & acoustic sync gates passed |
 | EP0133 | `[143]` | 魔术爱好者杀人事件（疑惑篇） | `cleaned` | `alg2_dsp_dp` | 54.3% | 27.8 | +123 → **+1** | All deterministic & acoustic sync gates passed |
@@ -158,7 +158,7 @@ _暂无_
 | EP0215 | `[231]` | 复仇海湾（上集） | `cleaned` | `alg2_dsp_dp` | 76.4% | 31.2 | +88 → **+8** | All deterministic & acoustic sync gates passed |
 | EP0216 | `[232]` | 复仇海湾（下集） | `cleaned` | `alg2_dsp_dp` | 76.9% | 32.0 | +110 → **+41** | All deterministic & acoustic sync gates passed |
 | EP0217 | `[233]` | 目暮尘封的秘密（上集） | `cleaned` | `l1_baseline` | 75.1% | 25.5 | +40 → **+40** | All deterministic & acoustic sync gates passed |
-| EP0263 | `[282, 283, 284, 285]` | 大阪双重谜案浪花剑客与太阁之城（2小时特别版） | `uploaded` | `alg2_dsp_dp` | 88.5% | 0.2 | +66 → **-0** | All deterministic & acoustic sync gates passed |
+| EP0263 | `[282, 283, 284, 285]` | 大阪双重谜案浪花剑客与太阁之城（2小时特别版） | `cleaned` | `alg2_dsp_dp` | 88.5% | 0.2 | +66 → **-0** | All deterministic & acoustic sync gates passed |
 | EP0264 | `[286]` | 法庭的对决 妃VS小五郎（上集） | `cleaned` | `l1_baseline` | 59.0% | 1.3 | +28 → **+28** | All deterministic & acoustic sync gates passed |
 | EP0265 | `[287]` | 法庭的对决 妃VS小五郎（下集） | `cleaned` | `alg2_dsp_dp` | 59.8% | 1.4 | +129 → **+1** | All deterministic & acoustic sync gates passed |
 | EP0266 | `[288]` | 情人节的真相（事件篇） | `cleaned` | `l1_baseline` | 83.2% | 0.8 | +1 → **+1** | All deterministic & acoustic sync gates passed |
@@ -298,6 +298,12 @@ _暂无_
 | EP0400 | `[434]` | 心存疑惑的小兰 | `cleaned` | `l1_baseline` | 96.9% | 0.1 | -18 → **-18** | All deterministic & acoustic sync gates passed |
 | EP0401 | `[435]` | 珠宝强盗现行犯（上集） | `cleaned` | `alg2_dsp_dp` | 97.9% | 0.1 | -53 → **-2** | All deterministic & acoustic sync gates passed |
 | EP0402 | `[436]` | 珠宝强盗现行犯（下集） | `cleaned` | `l1_baseline` | 96.5% | 0.1 | -27 → **-27** | All deterministic & acoustic sync gates passed |
-| EP0403 | `[437]` | 不可思议的天使之馆（上集） | `uploaded` | `l1_baseline` | 97.3% | 0.1 | -16 → **-16** | All deterministic & acoustic sync gates passed |
-| EP0404 | `[438]` | 不可思议的天使之馆（下集） | `uploaded` | `l1_baseline` | 96.9% | 0.3 | -2 → **-2** | All deterministic & acoustic sync gates passed |
+| EP0403 | `[437]` | 不可思议的天使之馆（上集） | `cleaned` | `l1_baseline` | 97.3% | 0.1 | -16 → **-16** | All deterministic & acoustic sync gates passed |
+| EP0404 | `[438]` | 不可思议的天使之馆（下集） | `cleaned` | `l1_baseline` | 96.9% | 0.3 | -2 → **-2** | All deterministic & acoustic sync gates passed |
+| EP0405 | `[439]` | 去叫救护车的男子 | `uploaded` | `l1_baseline` | 96.9% | 0.1 | -1 → **-1** | All deterministic & acoustic sync gates passed |
+| EP0406 | `[440]` | 柯南平次的推理魔术（机关篇） | `uploaded` | `l1_baseline` | 97.9% | 0.5 | -1 → **-1** | All deterministic & acoustic sync gates passed |
+| EP0407 | `[441]` | 柯南平次的推理魔术（宅第篇） | `uploaded` | `l1_baseline` | 97.9% | 0.0 | +9 → **+9** | All deterministic & acoustic sync gates passed |
+| EP0408 | `[442]` | 柯南平次的推理魔术（解决篇） | `uploaded` | `alg2_dsp_dp` | 96.9% | 0.2 | +62 → **+16** | All deterministic & acoustic sync gates passed |
+| EP0409 | `[443]` | 舞台剧和绑架案同步进行（上集） | `uploaded` | `l1_baseline` | 97.4% | 0.2 | -1 → **-1** | All deterministic & acoustic sync gates passed |
+| EP0410 | `[444]` | 舞台剧和绑架案同步进行（下集） | `uploaded` | `l1_baseline` | 97.0% | 0.2 | -1 → **-1** | All deterministic & acoustic sync gates passed |
 
