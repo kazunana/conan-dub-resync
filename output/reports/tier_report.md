@@ -1,6 +1,6 @@
 # 柯南全集三档质量分类校对总表（tier_report.md）
 
-> 更新时间：`2026-12-22T15:11:48.847837+00:00` | 已处理 **`312`** 集： **Tier A（优）`280`** / **Tier B（建议抽检）`32`** / **Tier C（异常阻断）`0`**
+> 更新时间：`2026-12-22T15:22:53.811557+00:00` | 已处理 **`318`** 集： **Tier A（优）`286`** / **Tier B（建议抽检）`32`** / **Tier C（异常阻断）`0`**
 
 ## 1. Tier C — 异常阻断 / 待 MBP 排查（0 集）
 _暂无_
@@ -41,7 +41,7 @@ _暂无_
 | EP0207 | `[222]` | 无与伦比的名推理 | `cleaned` | `l1_baseline` | 43.7% | 52.3 | -25 → **-25** | valid_rate=43.7% < 50%; round-trip median lag=52.3ms > 40ms |
 | EP0218 | `[234]` | 目暮尘封的秘密（下集） | `cleaned` | `l1_baseline` | 47.0% | 29.7 | +32 → **+32** | valid_rate=47.0% < 50% |
 
-## 3. Tier A — 自动达标（280 集）
+## 3. Tier A — 自动达标（286 集）
 | B日集号 | A源 | 标题 | 状态 | 方案 | 有效率 | 回环(ms) | L1→最终直检(ms) | 备注 |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
 | EP0001 | `[1]` | 云霄飞车杀人事件 | `cleaned` | `alg2_dsp_dp (24→23.976)` | 99.6% | 0.0 | -120 → **-4** | All deterministic & acoustic sync gates passed |
@@ -318,10 +318,16 @@ _暂无_
 | EP0420 | `[454]` | 八岐大蛇之剑（下集） | `cleaned` | `l1_baseline` | 97.0% | 0.2 | -4 → **-4** | All deterministic & acoustic sync gates passed |
 | EP0421 | `[455]` | 银杏色的初恋（上集） | `cleaned` | `l1_baseline` | 96.8% | 0.4 | -7 → **-7** | All deterministic & acoustic sync gates passed |
 | EP0422 | `[456]` | 银杏色的初恋（下集） | `cleaned` | `alg2_dsp_dp` | 96.0% | 0.2 | -38 → **+1** | All deterministic & acoustic sync gates passed |
-| EP0423 | `[457]` | 侦探团与毛毛虫四兄弟 | `uploaded` | `l1_baseline` | 96.1% | 0.4 | -5 → **-5** | All deterministic & acoustic sync gates passed |
-| EP0424 | `[458]` | 小丑传来的相片邮件 | `uploaded` | `l1_baseline` | 97.0% | 0.1 | -5 → **-5** | All deterministic & acoustic sync gates passed |
-| EP0425 | `[459, 460, 461, 462, 463]` | 黑色冲击！组织之手逼近的瞬间（2.5小时特别版） | `uploaded` | `alg2_dsp_dp` | 97.9% | 0.2 | -67 → **-1** | All deterministic & acoustic sync gates passed |
-| EP0426 | `[464]` | 给小兰的情书 | `uploaded` | `l1_baseline` | 96.8% | 0.2 | +22 → **+22** | All deterministic & acoustic sync gates passed |
-| EP0427 | `[465]` | 超秘密的上学路（上集） | `uploaded` | `l1_baseline` | 96.0% | 0.2 | +19 → **+19** | All deterministic & acoustic sync gates passed |
-| EP0428 | `[466]` | 超秘密的上学路（下集） | `uploaded` | `l1_baseline` | 96.8% | 0.5 | +44 → **+44** | All deterministic & acoustic sync gates passed |
+| EP0423 | `[457]` | 侦探团与毛毛虫四兄弟 | `cleaned` | `l1_baseline` | 96.1% | 0.4 | -5 → **-5** | All deterministic & acoustic sync gates passed |
+| EP0424 | `[458]` | 小丑传来的相片邮件 | `cleaned` | `l1_baseline` | 97.0% | 0.1 | -5 → **-5** | All deterministic & acoustic sync gates passed |
+| EP0425 | `[459, 460, 461, 462, 463]` | 黑色冲击！组织之手逼近的瞬间（2.5小时特别版） | `cleaned` | `alg2_dsp_dp` | 97.9% | 0.2 | -67 → **-1** | All deterministic & acoustic sync gates passed |
+| EP0426 | `[464]` | 给小兰的情书 | `cleaned` | `l1_baseline` | 96.8% | 0.2 | +22 → **+22** | All deterministic & acoustic sync gates passed |
+| EP0427 | `[465]` | 超秘密的上学路（上集） | `cleaned` | `l1_baseline` | 96.0% | 0.2 | +19 → **+19** | All deterministic & acoustic sync gates passed |
+| EP0428 | `[466]` | 超秘密的上学路（下集） | `cleaned` | `l1_baseline` | 96.8% | 0.5 | +44 → **+44** | All deterministic & acoustic sync gates passed |
+| EP0429 | `[467]` | 再也回不去的两人（上集） | `uploaded` | `alg2_dsp_dp` | 95.3% | 0.5 | +100 → **+2** | All deterministic & acoustic sync gates passed |
+| EP0430 | `[468]` | 再也回不去的两人（下集） | `uploaded` | `l1_baseline` | 96.7% | 0.2 | +27 → **+27** | All deterministic & acoustic sync gates passed |
+| EP0431 | `[469]` | 总局刑警恋爱物语7（上集） | `uploaded` | `l1_baseline` | 97.0% | 0.2 | +55 → **+55** | All deterministic & acoustic sync gates passed |
+| EP0432 | `[470]` | 总局刑警恋爱物语7（下集） | `uploaded` | `alg2_dsp_dp` | 96.9% | 0.3 | +99 → **-1** | All deterministic & acoustic sync gates passed |
+| EP0433 | `[471]` | 柯南怪小孩 | `uploaded` | `alg2_dsp_dp` | 93.1% | 0.2 | +123 → **+6** | All deterministic & acoustic sync gates passed |
+| EP0434 | `[472]` | 名犬克尔立大功 | `uploaded` | `l1_baseline` | 96.5% | 0.2 | +24 → **+24** | All deterministic & acoustic sync gates passed |
 
