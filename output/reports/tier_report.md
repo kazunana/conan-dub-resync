@@ -1,6 +1,6 @@
 # 柯南全集三档质量分类校对总表（tier_report.md）
 
-> 更新时间：`2026-12-22T22:19:01.386593+00:00` | 已处理 **`529`** 集： **Tier A（优）`494`** / **Tier B（建议抽检）`33`** / **Tier C（异常阻断）`2`**
+> 更新时间：`2026-12-22T22:29:02.574948+00:00` | 已处理 **`530`** 集： **Tier A（优）`495`** / **Tier B（建议抽检）`33`** / **Tier C（异常阻断）`2`**
 
 ## 1. Tier C — 异常阻断 / 待 MBP 排查（2 集）
 | B日集号 | A源 | 标题 | 状态 | 方案 | 有效率 | 回环(ms) | L1→最终直检(ms) | 备注 |
@@ -45,7 +45,7 @@
 | EP0218 | `[234]` | 目暮尘封的秘密（下集） | `cleaned` | `l1_baseline` | 47.0% | 29.7 | +32 → **+32** | valid_rate=47.0% < 50% |
 | EP0437 | `[475]` | 上户彩与新一 四年前的约定 | `cleaned` | `l1_baseline` | 97.0% | 0.4 | +208 → **+208** | direct B台↔B日 acoustic lag=+208ms (possible A台 vs A日 source offset!); direct B台↔B日 drift=+253ms across episode |
 
-## 3. Tier A — 自动达标（494 集）
+## 3. Tier A — 自动达标（495 集）
 | B日集号 | A源 | 标题 | 状态 | 方案 | 有效率 | 回环(ms) | L1→最终直检(ms) | 备注 |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
 | EP0001 | `[1]` | 云霄飞车杀人事件 | `cleaned` | `alg2_dsp_dp (24→23.976)` | 99.6% | 0.0 | -120 → **-4** | All deterministic & acoustic sync gates passed |
@@ -96,7 +96,8 @@
 | EP0061 | `[63]` | 幽灵船杀人事件（上集） | `cleaned` | `l1_baseline` | 80.4% | 24.9 | +23 → **+23** | All deterministic & acoustic sync gates passed |
 | EP0062 | `[64]` | 幽灵船杀人事件（下集） | `cleaned` | `l1_baseline` | 84.1% | 33.2 | -28 → **-28** | All deterministic & acoustic sync gates passed |
 | EP0063 | `[65]` | 大怪兽哥梅拉杀人事件 | `cleaned` | `l1_baseline` | 82.6% | 32.4 | +35 → **+35** | All deterministic & acoustic sync gates passed |
-| EP0064 | `[66]` | 第三个指纹杀人事件 | `uploaded` | `alg2_dsp_dp` | 80.5% | 27.2 | -244 → **-5** | All deterministic & acoustic sync gates passed |
+| EP0064 | `[66]` | 第三个指纹杀人事件 | `cleaned` | `alg2_dsp_dp` | 80.5% | 27.2 | -244 → **-5** | All deterministic & acoustic sync gates passed |
+| EP0065 | `[67]` | 螃蟹与鲸鱼绑架事件 | `uploaded` | `l1_baseline` | 70.5% | 33.1 | +6 → **+6** | All deterministic & acoustic sync gates passed |
 | EP0124 | `[131]` | 谜之狙击者杀人事件（上集） | `cleaned` | `alg2_dsp_dp` | 72.4% | 30.8 | -151 → **+18** | All deterministic & acoustic sync gates passed |
 | EP0125 | `[132]` | 谜之狙击者杀人事件（下集） | `cleaned` | `l1_baseline` | 71.8% | 34.5 | +17 → **+17** | All deterministic & acoustic sync gates passed |
 | EP0126 | `[133]` | 旅行戏团杀人事件（上集） | `cleaned` | `l1_baseline` | 77.7% | 28.8 | +45 → **+45** | All deterministic & acoustic sync gates passed |
