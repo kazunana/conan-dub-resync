@@ -1,0 +1,1249 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Conan AV Sync Studio — 柯南台配音画同步校音台</title>
+<style>
+  :root {
+    --bg: #0b0e14;
+    --panel: #131822;
+    --panel2: #1a2130;
+    --border: #263145;
+    --text: #e6edf7;
+    --muted: #8b9bb4;
+    --cyan: #22d3ee;
+    --coral: #fb923c;
+    --green: #10b981;
+    --amber: #f59e0b;
+    --rose: #f43f5e;
+    --indigo: #818cf8;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; height: 100%; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", "Segoe UI", sans-serif;
+    font-size: 13px; overflow: hidden;
+  }
+  .app { display: grid; grid-template-columns: 290px 1fr; height: 100vh; }
+
+  /* Sidebar */
+  .sidebar {
+    background: var(--panel); border-right: 1px solid var(--border);
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  .brand {
+    padding: 14px 16px; border-bottom: 1px solid var(--border);
+    background: linear-gradient(135deg, #131c2e 0%, #101520 100%);
+  }
+  .brand h1 { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: 0.3px; display: flex; align-items: center; gap: 8px; }
+  .brand .sub { color: var(--muted); font-size: 11px; margin-top: 4px; }
+  .ep-list { flex: 1; overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+  .ep-card {
+    background: var(--panel2); border: 1px solid transparent; border-radius: 8px;
+    padding: 10px 12px; cursor: pointer; transition: all 0.14s ease;
+  }
+  .ep-card:hover { border-color: #3a4c6e; background: #1f293b; }
+  .ep-card.active { border-color: var(--cyan); background: #162436; box-shadow: 0 0 0 1px rgba(34,211,238,0.25); }
+  .ep-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .ep-code { font-weight: 700; font-size: 13px; color: #fff; }
+  .ep-title { color: #c7d4e8; font-size: 12px; margin: 4px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ep-meta { display: flex; flex-wrap: wrap; gap: 6px; font-size: 11px; color: var(--muted); }
+  .badge {
+    display: inline-flex; align-items: center; padding: 1px 6px; border-radius: 99px;
+    font-size: 10px; font-weight: 700; letter-spacing: 0.3px;
+  }
+  .tier-A { background: rgba(16,185,129,0.18); color: #34d399; border: 1px solid rgba(16,185,129,0.4); }
+  .tier-B { background: rgba(245,158,11,0.18); color: #fbbf24; border: 1px solid rgba(245,158,11,0.4); }
+  .tier-C { background: rgba(244,63,94,0.18); color: #fb7185; border: 1px solid rgba(244,63,94,0.4); }
+  .rev-PASS { background: rgba(16,185,129,0.25); color: #6ee7b7; }
+  .rev-WARN { background: rgba(245,158,11,0.25); color: #fcd34d; }
+  .rev-FAIL { background: rgba(244,63,94,0.25); color: #fda4af; }
+
+  /* Main Stage */
+  .main { display: flex; flex-direction: column; overflow-y: auto; padding: 12px 16px; gap: 10px; }
+  .header-bar {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px;
+  }
+  .header-title { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+  .header-stats { display: flex; gap: 12px; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
+  .header-stats b { color: var(--text); }
+
+  /* Video + Overlays */
+  .stage-grid { display: grid; grid-template-columns: 1fr 310px; gap: 12px; align-items: start; }
+  @media (max-width: 1180px) { .stage-grid { grid-template-columns: 1fr; } }
+
+  .player-wrap {
+    position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000;
+    border-radius: 10px; overflow: hidden; border: 1px solid var(--border);
+  }
+  video { width: 100%; height: 100%; display: block; object-fit: contain; background: #000; }
+  #danmakuCanvas {
+    position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 4;
+  }
+  .sub-overlay {
+    position: absolute; left: 5%; right: 5%; bottom: 5%; text-align: center;
+    pointer-events: none; z-index: 5;
+    font-size: clamp(16px, 2.2vw, 28px); font-weight: 700; line-height: 1.3;
+    color: #fff;
+    text-shadow: -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 2px 2px 0 #000, 0 3px 8px rgba(0,0,0,0.9);
+    white-space: pre-line;
+  }
+  .ref-sub-overlay {
+    position: absolute; left: 5%; right: 5%; bottom: 16%; text-align: center;
+    pointer-events: none; z-index: 5;
+    font-size: clamp(12px, 1.5vw, 19px); font-weight: 600; line-height: 1.25;
+    color: #67e8f9; opacity: 0.92;
+    text-shadow: -1.5px -1.5px 0 #000, 1.5px -1.5px 0 #000, -1.5px 1.5px 0 #000, 1.5px 1.5px 0 #000;
+    white-space: pre-line;
+  }
+  .sub-feed {
+    max-height: 148px; overflow-y: auto; display: flex; flex-direction: column; gap: 3px;
+    font-size: 11px; margin-top: 6px;
+  }
+  .sub-feed-item {
+    display: flex; gap: 8px; padding: 4px 6px; border-radius: 5px;
+    background: var(--panel2); cursor: pointer; border: 1px solid transparent;
+  }
+  .sub-feed-item:hover { border-color: #3a4c6e; }
+  .sub-feed-item.now { border-color: var(--coral); background: rgba(251,146,60,0.16); color: #fff; font-weight: 600; }
+  .sub-feed-ts { color: var(--cyan); font-family: ui-monospace, monospace; white-space: nowrap; }
+  .hud-top {
+    position: absolute; top: 10px; left: 10px; right: 10px; display: flex;
+    justify-content: space-between; align-items: center; pointer-events: none; z-index: 6;
+  }
+  .hud-pill {
+    background: rgba(11,14,20,0.78); backdrop-filter: blur(6px);
+    border: 1px solid rgba(255,255,255,0.14); border-radius: 6px;
+    padding: 4px 10px; font-size: 12px; font-weight: 600; display: inline-flex; gap: 8px; align-items: center;
+  }
+  .loading-veil {
+    position: absolute; inset: 0; background: rgba(10,13,20,0.84); z-index: 10;
+    display: none; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+  }
+  .loading-veil.show { display: flex; }
+  .spinner {
+    width: 34px; height: 34px; border: 3px solid rgba(34,211,238,0.2);
+    border-top-color: var(--cyan); border-radius: 50%; animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Controls Deck */
+  .deck {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px 12px; display: flex; flex-direction: column; gap: 10px; margin-top: 8px;
+  }
+  .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  button, select, input[type="text"] {
+    background: var(--panel2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 6px; padding: 6px 10px; font-size: 12px; cursor: pointer;
+    font-family: inherit;
+  }
+  button:hover { border-color: #4b6188; background: #232d42; }
+  button.primary { background: #164e63; border-color: var(--cyan); color: #ecfeff; font-weight: 600; }
+  button.mode-btn.active-tw { background: rgba(251,146,60,0.22); border-color: var(--coral); color: #fed7aa; font-weight: 700; }
+  button.mode-btn.active-jp { background: rgba(34,211,238,0.22); border-color: var(--cyan); color: #cffafe; font-weight: 700; }
+  button.mode-btn.active-mix { background: rgba(129,140,248,0.25); border-color: var(--indigo); color: #e0e7ff; font-weight: 700; }
+  button.mode-btn.active-split { background: rgba(16,185,129,0.22); border-color: var(--green); color: #d1fae5; font-weight: 700; }
+  .kbd {
+    font-size: 10px; background: rgba(255,255,255,0.1); padding: 1px 4px; border-radius: 3px;
+    margin-left: 4px; color: var(--muted); font-family: ui-monospace, monospace;
+  }
+  .slider-wrap { display: flex; align-items: center; gap: 8px; flex: 1 1 100%; min-width: 0; flex-wrap: nowrap; }
+  .slider-wrap button, .slider-wrap span { flex-shrink: 0; }
+  input[type="range"] { accent-color: var(--coral); cursor: pointer; flex: 1 1 120px; min-width: 80px; }
+
+  /* Waveforms & Full Timeline */
+  .canvas-box {
+    background: #0d111a; border: 1px solid var(--border); border-radius: 8px;
+    padding: 6px 8px; position: relative;
+  }
+  .canvas-label {
+    display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-bottom: 4px;
+  }
+  canvas.chart { width: 100%; display: block; cursor: crosshair; border-radius: 4px; }
+
+  /* Checkpoints & Review Side Column */
+  .side-col { display: flex; flex-direction: column; gap: 10px; }
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 12px;
+  }
+  .card h3 { margin: 0 0 8px 0; font-size: 13px; color: #dbeafe; display: flex; justify-content: space-between; align-items: center; }
+  .cp-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+  .cp-btn {
+    padding: 5px 8px; font-size: 11px; border-radius: 6px; background: var(--panel2);
+    border: 1px solid var(--border); color: var(--text); text-align: left;
+  }
+  .cp-btn.active { border-color: var(--cyan); background: #163042; color: #fff; }
+  .cp-btn.tag-cut { border-color: rgba(245,158,11,0.45); }
+  .cp-btn.tag-seam { border-color: rgba(129,140,248,0.55); }
+  .cp-btn.tag-warn { border-color: rgba(244,63,94,0.6); }
+
+  .review-btns { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-bottom: 8px; }
+  .btn-pass { border-color: rgba(16,185,129,0.5); color: #6ee7b7; }
+  .btn-pass.selected { background: rgba(16,185,129,0.28); font-weight: 700; }
+  .btn-warn { border-color: rgba(245,158,11,0.5); color: #fcd34d; }
+  .btn-warn.selected { background: rgba(245,158,11,0.28); font-weight: 700; }
+  .btn-fail { border-color: rgba(244,63,94,0.5); color: #fda4af; }
+  .btn-fail.selected { background: rgba(244,63,94,0.28); font-weight: 700; }
+  textarea {
+    width: 100%; background: var(--panel2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 6px; padding: 6px 8px; font-family: inherit; font-size: 12px; resize: vertical;
+  }
+  .qa-kv { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; font-size: 12px; }
+  .qa-kv .k { color: var(--muted); }
+  .qa-kv .v { font-family: ui-monospace, monospace; font-weight: 600; }
+  .plot-thumb {
+    width: 100%; border-radius: 6px; border: 1px solid var(--border); cursor: zoom-in; margin-top: 8px;
+  }
+  .modal {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.88); z-index: 100;
+    display: none; align-items: center; justify-content: center; padding: 24px; cursor: zoom-out;
+  }
+  .modal.show { display: flex; }
+  .modal img { max-width: 96%; max-height: 94%; border-radius: 8px; border: 1px solid var(--border); }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Left Sidebar: Episodes -->
+  <aside class="sidebar">
+    <div class="brand">
+      <h1>🎬 Conan AV Sync Studio</h1>
+      <div class="sub">网飞 1080p 直连抽检 · 国/日瞬切 · 双轨回声验轴</div>
+      <div id="epFilterBar" style="display:flex;gap:4px;margin-top:8px;flex-wrap:wrap;">
+        <button class="flt-btn primary" data-flt="all" style="padding:3px 7px;font-size:11px;">全部</button>
+        <button class="flt-btn" data-flt="A" style="padding:3px 7px;font-size:11px;">Tier A</button>
+        <button class="flt-btn" data-flt="B" style="padding:3px 7px;font-size:11px;">Tier B</button>
+        <button class="flt-btn" data-flt="C" style="padding:3px 7px;font-size:11px;">Tier C</button>
+        <button class="flt-btn" data-flt="refined" style="padding:3px 7px;font-size:11px;">✨精修</button>
+      </div>
+    </div>
+    <div class="ep-list" id="epList"></div>
+  </aside>
+
+  <!-- Main Inspection Workspace -->
+  <main class="main">
+    <div class="header-bar">
+      <div class="header-title" id="epHeaderTitle">请选择左侧集数</div>
+      <div class="header-stats" id="epHeaderStats"></div>
+    </div>
+
+    <div class="stage-grid">
+      <!-- Video + Waveform Column -->
+      <div>
+        <div class="player-wrap" id="playerWrap">
+          <video id="videoEl" playsinline muted preload="auto"></video>
+          <canvas id="danmakuCanvas"></canvas>
+          <div class="ref-sub-overlay" id="refSubOverlay"></div>
+          <div class="sub-overlay" id="subOverlay"></div>
+          <div class="hud-top">
+            <div class="hud-pill" id="hudAudio">🇹🇼 B台 国配</div>
+            <div class="hud-pill" id="hudTime">00:00.00 | 偏移 +0 ms</div>
+          </div>
+          <div class="loading-veil" id="loadingVeil">
+            <div class="spinner"></div>
+            <div id="loadingText" style="color:#cffafe;font-weight:600;">正在从百度网盘按需截取 25 秒 1080p 画面片段...</div>
+            <div style="color:var(--muted);font-size:11px;">仅拉取 ~18 MB 片段，首次约 4–8 秒，缓存后秒切</div>
+          </div>
+        </div>
+
+        <!-- Audio & Playback Deck -->
+        <div class="deck">
+          <div class="row">
+            <button class="primary" id="btnPlayPause">▶ 播放 <span class="kbd">Space</span></button>
+            <button id="btnBack2">-2s <span class="kbd">←</span></button>
+            <button id="btnFwd2">+2s <span class="kbd">→</span></button>
+            <div style="width:1px;height:20px;background:var(--border);margin:0 2px;"></div>
+            <button class="mode-btn active-tw" data-mode="tw">🇹🇼 B台国配 <span class="kbd">1/A</span></button>
+            <button class="mode-btn" data-mode="jp">🇯🇵 B日原声 <span class="kbd">2/A</span></button>
+            <button class="mode-btn" data-mode="mix" title="50/50 混音：BGM对齐时清脆无回声，偏移>60ms立现回声">🎧 50/50 验回声 <span class="kbd">M</span></button>
+            <button class="mode-btn" data-mode="split" title="左耳B日原声，右耳B台国配">🎧 左日右台 <span class="kbd">S</span></button>
+            <button id="btnTwVer" style="display:none;border-color:rgba(16,185,129,0.55);color:#6ee7b7;" title="在精修版与L1原版国配之间一键切换对比 (L 键)">✨ 当前:精修版 <span class="kbd">L</span></button>
+          </div>
+
+          <div class="row">
+            <div class="slider-wrap">
+              <span style="color:var(--muted);white-space:nowrap;">B台实时微调:</span>
+              <button id="btnNudgeMinus" title="提前 50ms">[ -50ms</button>
+              <input type="range" id="offsetSlider" min="-600" max="600" step="10" value="0" />
+              <button id="btnNudgePlus" title="延后 50ms">+50ms ]</button>
+              <button id="btnNudgeZero" title="归零 (0 键)">归零</button>
+              <span id="offsetVal" style="font-family:ui-monospace,monospace;font-weight:700;min-width:62px;text-align:right;color:var(--coral);">+0 ms</span>
+            </div>
+          </div>
+
+          <div class="row">
+            <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;">
+              <input type="checkbox" id="chkSub" checked /> 台版字幕 <span class="kbd">C</span>
+            </label>
+            <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;" title="叠加网飞参考字幕(青色)对比时间轴和缺句">
+              <input type="checkbox" id="chkRefSub" /> 网飞参考字幕
+            </label>
+            <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;">
+              <input type="checkbox" id="chkDm" checked /> 弹幕 <span class="kbd">D</span>
+            </label>
+            <select id="selDmSrc" title="切换弹幕源">
+              <option value="tw">中配弹幕</option>
+              <option value="jp">日配弹幕</option>
+              <option value="custom">自定义弹幕</option>
+            </select>
+            <span style="color:var(--muted);font-size:11px;">弹幕透明:</span>
+            <input type="range" id="dmOpacity" min="0.2" max="1" step="0.1" value="0.85" style="width:68px;min-width:68px;flex:none;" />
+            <div style="flex:1;"></div>
+            <button id="btnExportMux" title="导出当前 25 秒双音轨校验 MP4">⬇ 导出混流片段</button>
+          </div>
+
+          <!-- Subtitle / Danmaku Independent Fine-Tune & Custom Local File Loader -->
+          <div class="row" style="font-size:11px;color:var(--muted);border-top:1px solid #1f293b;padding-top:8px;">
+            <span>字幕微调:</span>
+            <input type="range" id="subOffsetSlider" min="-1000" max="1000" step="20" value="0" style="width:95px;flex:none;" />
+            <span id="subOffsetVal" style="font-family:ui-monospace,monospace;min-width:52px;color:#fff;">+0 ms</span>
+            <span style="margin-left:6px;">弹幕微调:</span>
+            <input type="range" id="dmOffsetSlider" min="-2000" max="2000" step="50" value="0" style="width:95px;flex:none;" />
+            <span id="dmOffsetVal" style="font-family:ui-monospace,monospace;min-width:54px;color:#fff;">+0 ms</span>
+            <div style="flex:1;"></div>
+            <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;background:var(--panel2);border:1px solid var(--border);border-radius:6px;padding:4px 8px;color:var(--text);">
+              📂 加载本地字幕 (.ass/.srt)
+              <input type="file" id="fileCustomSub" accept=".ass,.ssa,.srt" style="display:none;" />
+            </label>
+            <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;background:var(--panel2);border:1px solid var(--border);border-radius:6px;padding:4px 8px;color:var(--text);">
+              💬 加载本地弹幕 (.ass)
+              <input type="file" id="fileCustomDm" accept=".ass,.ssa" style="display:none;" />
+            </label>
+          </div>
+
+          <!-- Dual-Channel Clip Waveform (visual alignment!) -->
+          <div class="canvas-box">
+            <div class="canvas-label">
+              <span><b style="color:var(--cyan);">▲ B日原声波形</b> / <b style="color:var(--coral);">▼ B台国配波形</b>（拖动上方微调滑块，下方珊瑚波形会实时左右滑动对照！）</span>
+              <span id="clipRangeLabel">片段 00:00 — 00:25</span>
+            </div>
+            <canvas id="waveCanvas" class="chart" height="92"></canvas>
+          </div>
+
+          <!-- Full Episode Shift + QA Anchor Timeline (click anywhere to jump!) -->
+          <div class="canvas-box">
+            <div class="canvas-label">
+              <span><b>整集时间轴</b>（黄线=Sushi偏移段 · 绿/红点=B台↔B日直检锚点 · <b>点击任意位置直接从网盘拉取该处25s片段！</b>）</span>
+              <span id="fullDurLabel">00:00</span>
+            </div>
+            <canvas id="timelineCanvas" class="chart" height="64"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Checkpoints, QA Metrics, Human Verdict -->
+      <div class="side-col">
+        <div class="card">
+          <h3>🎯 关键检查点（一键抽检）</h3>
+          <div class="cp-grid" id="cpGrid"></div>
+          <div class="row" style="margin-top:8px;">
+            <input type="text" id="customTime" placeholder="跳转如 12:30 或 750" style="flex:1;" />
+            <select id="clipDurSel" style="width:74px;">
+              <option value="20">20s</option>
+              <option value="25" selected>25s</option>
+              <option value="40">40s</option>
+            </select>
+            <button class="primary" id="btnJumpCustom">跳转</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>📝 当前片段字幕与弹幕明细 <span id="clipSubDmCount" style="font-size:11px;color:var(--muted);font-weight:400;"></span></h3>
+          <div class="sub-feed" id="subFeed">
+            <div style="color:var(--muted);">加载片段后显示该时段字幕列表（点击任意行秒跳）</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>📊 Layer 1 信号级自动体检</h3>
+          <div class="qa-kv" id="qaMetrics"></div>
+          <img id="qaPlotImg" class="plot-thumb" alt="Layer 1 Sync QA Chart" title="点击放大查看完整三联诊断图" />
+        </div>
+
+        <div class="card">
+          <h3>✅ 人工复核记录</h3>
+          <div class="review-btns">
+            <button class="btn-pass" data-verdict="PASS">✓ 对齐通过</button>
+            <button class="btn-warn" data-verdict="WARN">⚠ 轻微偏差</button>
+            <button class="btn-fail" data-verdict="FAIL">✗ 明显错位</button>
+          </div>
+          <textarea id="reviewNote" rows="2" placeholder="可选备注（如：切点1丝滑、片头轻微偏移+60ms等）"></textarea>
+          <div class="row" style="margin-top:6px;justify-content:space-between;">
+            <span id="reviewStatus" style="font-size:11px;color:var(--muted);">尚未提交复核</span>
+            <button class="primary" id="btnSaveReview">保存复核结果</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="modal" id="plotModal"><img id="plotModalImg" /></div>
+
+<script>
+const state = {
+  episodes: [],
+  ep: null,
+  clipStart: 0,
+  clipDur: 25,
+  audioMode: 'tw',     // 'tw' | 'jp' | 'mix' | 'split'
+  offsetMs: 0,         // B台 real-time nudge (ms)
+  subOffsetMs: 0,      // Subtitle independent nudge (ms)
+  dmOffsetMs: 0,       // Danmaku independent nudge (ms)
+  subtitles: [],
+  refSubtitles: [],
+  customSubtitles: null,
+  danmaku: [],
+  customDanmaku: null,
+  waveform: null,
+  selectedVerdict: 'PASS',
+  loadSeq: 0,
+};
+
+// Web Audio Engine (sample-exact dual-track playback)
+let audioCtx = null;
+let bufTW = null;
+let bufJP = null;
+let srcTW = null;
+let srcJP = null;
+let gainTW = null, gainJP = null, panTW = null, panJP = null;
+let audioStartCtxTime = 0;
+let audioStartMediaTime = 0;
+let audioPlaying = false;
+
+const videoEl = document.getElementById('videoEl');
+const dmCanvas = document.getElementById('danmakuCanvas');
+const dmCtx = dmCanvas.getContext('2d');
+const subOverlay = document.getElementById('subOverlay');
+const waveCanvas = document.getElementById('waveCanvas');
+const timelineCanvas = document.getElementById('timelineCanvas');
+
+function fmtTime(sec) {
+  sec = Math.max(0, sec || 0);
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return `${String(m).padStart(2,'0')}:${s < 10 ? '0' : ''}${s.toFixed(1)}`;
+}
+
+function ensureAudioCtx() {
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    gainTW = audioCtx.createGain();
+    gainJP = audioCtx.createGain();
+    panTW = audioCtx.createStereoPanner();
+    panJP = audioCtx.createStereoPanner();
+    gainTW.connect(panTW).connect(audioCtx.destination);
+    gainJP.connect(panJP).connect(audioCtx.destination);
+    applyAudioRouting();
+  }
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+}
+
+function applyAudioRouting() {
+  if (!gainTW || !gainJP) return;
+  const now = audioCtx.currentTime;
+  const m = state.audioMode;
+  if (m === 'tw') {
+    gainTW.gain.setTargetAtTime(1.0, now, 0.01); panTW.pan.setValueAtTime(0, now);
+    gainJP.gain.setTargetAtTime(0.0, now, 0.01); panJP.pan.setValueAtTime(0, now);
+  } else if (m === 'jp') {
+    gainTW.gain.setTargetAtTime(0.0, now, 0.01); panTW.pan.setValueAtTime(0, now);
+    gainJP.gain.setTargetAtTime(1.0, now, 0.01); panJP.pan.setValueAtTime(0, now);
+  } else if (m === 'mix') {
+    gainTW.gain.setTargetAtTime(0.65, now, 0.01); panTW.pan.setValueAtTime(0, now);
+    gainJP.gain.setTargetAtTime(0.65, now, 0.01); panJP.pan.setValueAtTime(0, now);
+  } else if (m === 'split') {
+    gainTW.gain.setTargetAtTime(0.9, now, 0.01); panTW.pan.setValueAtTime(1.0, now);   // Right ear = TW
+    gainJP.gain.setTargetAtTime(0.9, now, 0.01); panJP.pan.setValueAtTime(-1.0, now);  // Left ear = JP
+  }
+  document.querySelectorAll('.mode-btn').forEach(b => {
+    b.className = 'mode-btn' + (b.dataset.mode === m ? ` active-${m}` : '');
+  });
+  const labels = {
+    tw: '🇹🇼 B台 国配（对齐成品）',
+    jp: '🇯🇵 B日 原声（网飞基准）',
+    mix: '🎧 50/50 双轨混音（听BGM有无回声）',
+    split: '🎧 左耳B日原声 / 右耳B台国配',
+  };
+  document.getElementById('hudAudio').textContent = labels[m];
+}
+
+function stopAudioNodes() {
+  [srcTW, srcJP].forEach(s => { if (s) { try { s.stop(); s.disconnect(); } catch(e){} } });
+  srcTW = null; srcJP = null;
+  audioPlaying = false;
+}
+
+function startAudioAt(mediaTime) {
+  stopAudioNodes();
+  if (!bufTW && !bufJP) return;
+  ensureAudioCtx();
+  const now = audioCtx.currentTime;
+  audioStartCtxTime = now;
+  audioStartMediaTime = mediaTime;
+
+  if (bufJP && mediaTime < bufJP.duration) {
+    srcJP = audioCtx.createBufferSource();
+    srcJP.buffer = bufJP;
+    srcJP.connect(gainJP);
+    srcJP.start(now, Math.max(0, mediaTime));
+  }
+  if (bufTW) {
+    const offSec = state.offsetMs / 1000.0;
+    // Positive offsetMs delays TW relative to video: at mediaTime, TW plays mediaTime - offSec
+    const twPos = mediaTime - offSec;
+    srcTW = audioCtx.createBufferSource();
+    srcTW.buffer = bufTW;
+    srcTW.connect(gainTW);
+    if (twPos >= 0 && twPos < bufTW.duration) {
+      srcTW.start(now, twPos);
+    } else if (twPos < 0 && -twPos < state.clipDur) {
+      srcTW.start(now + (-twPos), 0);
+    }
+  }
+  audioPlaying = true;
+}
+
+function setAudioMode(mode) {
+  state.audioMode = mode;
+  applyAudioRouting();
+}
+
+function setOffsetMs(ms) {
+  ms = Math.max(-600, Math.min(600, Math.round(ms)));
+  state.offsetMs = ms;
+  document.getElementById('offsetSlider').value = ms;
+  document.getElementById('offsetVal').textContent = `${ms >= 0 ? '+' : ''}${ms} ms`;
+  if (!videoEl.paused) startAudioAt(videoEl.currentTime);
+  drawWaveform();
+}
+
+// ----------------------------------------------------------------------
+// Episode & Clip Loading
+// ----------------------------------------------------------------------
+
+async function loadEpisodes() {
+  const res = await fetch('/api/episodes');
+  const data = await res.json();
+  state.episodes = data.episodes || [];
+  renderEpisodeList();
+  if (state.episodes.length > 0 && !state.ep) {
+    selectEpisode(state.episodes[0]);
+  }
+}
+
+function renderEpisodeList() {
+  const box = document.getElementById('epList');
+  box.innerHTML = '';
+  const flt = state.epFilter || 'all';
+  const filtered = state.episodes.filter(ep => {
+    if (flt === 'all') return true;
+    if (flt === 'refined') return Boolean(ep.refinement_method || ep.has_l1_backup);
+    return ep.tier === flt;
+  });
+  for (const ep of filtered) {
+    const div = document.createElement('div');
+    div.className = 'ep-card' + (state.ep && state.ep.b_ep === ep.b_ep ? ' active' : '');
+    const rt = ep.rt_median_abs_lag_ms != null ? `RT ${ep.rt_median_abs_lag_ms}ms` : '';
+    const tw = ep.tw_median_lag_ms != null ? `B台 ${ep.tw_median_lag_ms >= 0 ? '+' : ''}${Math.round(ep.tw_median_lag_ms)}ms` : '';
+    const revHtml = ep.human_review ? `<span class="badge rev-${ep.human_review.verdict}">${ep.human_review.verdict}</span>` : '';
+    const refTag = ep.refinement_method ? `<span class="badge" style="background:rgba(16,185,129,0.2);color:#6ee7b7;border:1px solid rgba(16,185,129,0.4);">✨${ep.refinement_method.replace('alg','A').split('_')[0]}</span>` : '';
+    div.innerHTML = `
+      <div class="ep-top">
+        <span class="ep-code">EP${String(ep.b_ep).padStart(4,'0')} <span style="color:var(--muted);font-weight:400;">← A[${ep.a_eps.join(',')}]</span></span>
+        <span>${refTag} ${revHtml} <span class="badge tier-${ep.tier}">Tier ${ep.tier}</span></span>
+      </div>
+      <div class="ep-title" title="${ep.title}">${ep.title}</div>
+      <div class="ep-meta">
+        <span>有效 ${(ep.valid_rate*100).toFixed(0)}%</span>
+        <span>${rt}</span>
+        <span style="color:${Math.abs(ep.tw_median_lag_ms||0)>150?'var(--amber)':'var(--muted)'}">${tw}</span>
+      </div>
+    `;
+    div.onclick = () => selectEpisode(ep);
+    box.appendChild(div);
+  }
+}
+
+document.querySelectorAll('#epFilterBar .flt-btn').forEach(btn => {
+  btn.onclick = () => {
+    state.epFilter = btn.dataset.flt;
+    document.querySelectorAll('#epFilterBar .flt-btn').forEach(b => b.classList.toggle('primary', b === btn));
+    renderEpisodeList();
+  };
+});
+
+async function selectEpisode(ep) {
+  state.ep = ep;
+  state.twTrack = 'tw';
+  state.offsetMs = (ep.human_review && ep.human_review.observed_offset_ms) || 0;
+  setOffsetMs(state.offsetMs);
+  const verBtn = document.getElementById('btnTwVer');
+  if (ep.has_l1_backup) {
+    verBtn.style.display = 'inline-flex';
+    verBtn.innerHTML = '✨ 当前:精修版 <span class="kbd">L</span>';
+    verBtn.style.borderColor = 'rgba(16,185,129,0.55)';
+    verBtn.style.color = '#6ee7b7';
+  } else {
+    verBtn.style.display = 'none';
+  }
+  renderEpisodeList();
+
+  // Header
+  const srcTag = ep.has_local_mkv ? '💾 本地MKV' : (ep.has_cloud_mkv ? '☁️ 百度网盘直连' : '⚠ 仅音频');
+  const refBadge = ep.refinement_method
+    ? `<span class="badge" style="background:rgba(16,185,129,0.2);color:#6ee7b7;border:1px solid rgba(16,185,129,0.4);">✨ ${ep.refinement_method}${ep.refinement_speed_ratio && Math.abs(ep.refinement_speed_ratio-1)>1e-5 ? ' · 24→23.976fps' : ''}</span>`
+    : '';
+  document.getElementById('epHeaderTitle').innerHTML = `
+    EP${String(ep.b_ep).padStart(4,'0')} · ${ep.title}
+    <span class="badge tier-${ep.tier}">Tier ${ep.tier}</span>
+    ${refBadge}
+    <span style="font-size:11px;color:var(--cyan);font-weight:500;">${srcTag}</span>
+  `;
+  document.getElementById('epHeaderStats').innerHTML = `
+    <span>映射: <b>A[${ep.a_eps.join(', ')}]</b></span>
+    <span>有效率: <b>${(ep.valid_rate*100).toFixed(1)}%</b></span>
+    <span>分段: <b>${(ep.segments||[]).length}</b></span>
+    <span>时长误差: <b>${ep.dur_err.toFixed(3)}s</b></span>
+    <span>A日回环: <b>${ep.rt_median_abs_lag_ms ?? 'N/A'} ms</b></span>
+    <span>B台↔B日直检: <b>${ep.tw_median_lag_ms != null ? (ep.tw_median_lag_ms >= 0 ? '+' : '') + ep.tw_median_lag_ms + ' ms' : 'N/A'}</b></span>
+  `;
+  document.getElementById('fullDurLabel').textContent = `总长 ${fmtTime(ep.dur_b)}`;
+
+  // QA Metrics card
+  const qaBox = document.getElementById('qaMetrics');
+  const rows = [
+    ['A日 → B日 有效率', `${ep.valid_count}/${ep.total_count} (${(ep.valid_rate*100).toFixed(1)}%)`],
+    ['B日 / 成品时长', `${ep.dur_b.toFixed(2)}s / ${ep.dur_out.toFixed(2)}s (Δ${ep.dur_err.toFixed(3)}s)`],
+    ['A日 / A台 源时长', `${ep.dur_a.toFixed(2)}s / ${(ep.dur_a_tw||0).toFixed(2)}s (Δ${(ep.dur_a_jp_vs_tw_diff||0).toFixed(2)}s)`],
+    ['回环验证 (A日移位↔B日)', ep.rt_median_abs_lag_ms != null ? `中位 ${ep.rt_median_abs_lag_ms}ms / 最大 ${ep.rt_max_abs_lag_ms}ms` : 'N/A'],
+    ['跨语直检 (B台↔B日)', ep.tw_median_lag_ms != null ? `中位 ${ep.tw_median_lag_ms >= 0 ? '+' : ''}${ep.tw_median_lag_ms}ms (漂移 ${ep.tw_drift_ms ?? 0}ms)` : 'N/A'],
+    ['字幕 / 弹幕', `${ep.subtitle_stats ? ep.subtitle_stats.kept + '条' : '无'} / ${ep.danmaku_stats && ep.danmaku_stats.tw ? ep.danmaku_stats.tw.kept + '条' : '无'}`],
+  ];
+  if (ep.refinement_method) {
+    const l1Lag = ep.l1_tw_median_lag_ms != null ? `${ep.l1_tw_median_lag_ms >= 0 ? '+' : ''}${ep.l1_tw_median_lag_ms}ms` : 'N/A';
+    const fnLag = ep.tw_median_lag_ms != null ? `${ep.tw_median_lag_ms >= 0 ? '+' : ''}${ep.tw_median_lag_ms}ms` : 'N/A';
+    rows.push(['精修提升', `${ep.refinement_method}: L1 ${l1Lag} → ${fnLag}`]);
+  }
+  qaBox.innerHTML = rows.map(([k,v]) => `<div class="k">${k}</div><div class="v">${v}</div>`).join('')
+    + `<div style="grid-column:1/-1;margin-top:6px;font-size:11px;color:${ep.tier==='A'?'#6ee7b7':'#fcd34d'};">${(ep.reasons||[]).join('；')}</div>`;
+
+  const plotUrl = `/api/qa-plot?ep=${ep.b_ep}&t=${Date.now()}`;
+  document.getElementById('qaPlotImg').src = plotUrl;
+  document.getElementById('plotModalImg').src = plotUrl;
+
+  // Checkpoints
+  const cpGrid = document.getElementById('cpGrid');
+  cpGrid.innerHTML = '';
+  (ep.checkpoints || []).forEach((cp, idx) => {
+    const btn = document.createElement('button');
+    btn.className = `cp-btn tag-${cp.tag}`;
+    btn.dataset.time = cp.time;
+    btn.title = cp.desc || '';
+    btn.innerHTML = `${cp.label} <span style="color:var(--muted);">${fmtTime(cp.time)}</span>`;
+    btn.onclick = () => loadClip(cp.time);
+    cpGrid.appendChild(btn);
+  });
+
+  // Review state
+  const rev = ep.human_review;
+  state.selectedVerdict = rev ? rev.verdict : 'PASS';
+  document.getElementById('reviewNote').value = rev ? (rev.note || '') : '';
+  document.getElementById('reviewStatus').textContent = rev ? `已复核：${rev.verdict} (${rev.observed_offset_ms}ms)` : '尚未提交复核';
+  updateVerdictButtons();
+
+  // Fetch subtitles (TW aligned + optional Netflix reference) for full episode once
+  state.subtitles = [];
+  state.refSubtitles = [];
+  state.customSubtitles = null;
+  if (ep.has_subtitles) {
+    fetch(`/api/subtitles?ep=${ep.b_ep}&src=tw`).then(r => r.json()).then(d => {
+      state.subtitles = d.events || [];
+      renderClipSubFeed();
+    });
+  }
+  if (ep.has_ref_subtitles) {
+    fetch(`/api/subtitles?ep=${ep.b_ep}&src=ref`).then(r => r.json()).then(d => {
+      state.refSubtitles = d.events || [];
+    });
+  }
+
+  drawFullTimeline();
+
+  // Auto-load the best initial checkpoint (first cut jump if exists, else OP end / intro)
+  const firstCut = (ep.checkpoints || []).find(c => c.tag === 'cut' || c.tag === 'title') || (ep.checkpoints || [])[0];
+  loadClip(firstCut ? firstCut.time : 4.0);
+}
+
+async function loadClip(startSec) {
+  if (!state.ep) return;
+  const seq = ++state.loadSeq;
+  const dur = parseFloat(document.getElementById('clipDurSel').value) || 25;
+  const maxStart = Math.max(0, (state.ep.dur_b || 1400) - 5);
+  state.clipStart = Math.max(0, Math.min(maxStart, Math.round(startSec * 10) / 10));
+  state.clipDur = dur;
+
+  stopAudioNodes();
+  videoEl.pause();
+  document.getElementById('btnPlayPause').innerHTML = '▶ 播放 <span class="kbd">Space</span>';
+  document.getElementById('clipRangeLabel').textContent = `片段 ${fmtTime(state.clipStart)} — ${fmtTime(state.clipStart + dur)}`;
+
+  // Highlight matching checkpoint button
+  document.querySelectorAll('.cp-btn').forEach(b => {
+    b.classList.toggle('active', Math.abs(parseFloat(b.dataset.time) - state.clipStart) < 1.0);
+  });
+  drawFullTimeline();
+
+  const veil = document.getElementById('loadingVeil');
+  document.getElementById('loadingText').textContent =
+    `正在加载 EP${String(state.ep.b_ep).padStart(4,'0')} @ ${fmtTime(state.clipStart)} (${dur}s 画面 + 双音轨)...`;
+  veil.classList.add('show');
+
+  const epNum = state.ep.b_ep;
+  const dmSrc = document.getElementById('selDmSrc').value;
+  const q = `ep=${epNum}&start=${state.clipStart}&dur=${dur}`;
+
+  try {
+    ensureAudioCtx();
+    const twTr = state.twTrack || 'tw';
+    // Kick off video clip, both audio clips, waveform, and danmaku in parallel!
+    const [twArrBuf, jpArrBuf, wfData, dmData] = await Promise.all([
+      fetch(`/api/audio-clip?${q}&track=${twTr}`).then(r => r.ok ? r.arrayBuffer() : null),
+      fetch(`/api/audio-clip?${q}&track=jp`).then(r => r.ok ? r.arrayBuffer() : null),
+      fetch(`/api/waveform?${q}&tw_track=${twTr}`).then(r => r.ok ? r.json() : null),
+      fetch(`/api/danmaku?ep=${epNum}&src=${dmSrc}&start=${state.clipStart}&end=${state.clipStart + dur}`).then(r => r.ok ? r.json() : {events: []}),
+    ]);
+
+    if (seq !== state.loadSeq) return;
+    bufTW = twArrBuf ? await audioCtx.decodeAudioData(twArrBuf.slice(0)) : null;
+    bufJP = jpArrBuf ? await audioCtx.decodeAudioData(jpArrBuf.slice(0)) : null;
+    state.waveform = wfData;
+    if (dmSrc === 'custom' && state.customDanmaku) {
+      state.danmaku = state.customDanmaku.filter(d => d.e >= state.clipStart - 1 && d.s <= state.clipStart + dur + 1);
+    } else {
+      state.danmaku = (dmData && dmData.events) || [];
+    }
+    assignDanmakuLanes();
+    renderClipSubFeed();
+    drawWaveform();
+
+    // Load video clip (streams from Baidu Netdisk via range proxy on first fetch, instant on cache hit)
+    const vResp = await fetch(`/api/video-clip?${q}`);
+    if (seq !== state.loadSeq) return;
+    if (!vResp.ok) throw new Error('视频片段提取失败（检查网盘连接或稍后重试）');
+    const vBlob = await vResp.blob();
+    if (seq !== state.loadSeq) return;
+
+    if (videoEl.dataset.blobUrl) URL.revokeObjectURL(videoEl.dataset.blobUrl);
+    const url = URL.createObjectURL(vBlob);
+    videoEl.dataset.blobUrl = url;
+    videoEl.src = url;
+    await new Promise((resolve) => {
+      videoEl.onloadeddata = resolve;
+      videoEl.onerror = resolve;
+    });
+    videoEl.currentTime = 0;
+  } catch (err) {
+    alert('加载失败: ' + err.message);
+  } finally {
+    if (seq === state.loadSeq) veil.classList.remove('show');
+  }
+}
+
+// ----------------------------------------------------------------------
+// Video <-> WebAudio Lock & Animation Loop (Subtitles + Danmaku + Playhead)
+// ----------------------------------------------------------------------
+
+function togglePlay() {
+  if (!videoEl.src) return;
+  if (videoEl.paused) {
+    ensureAudioCtx();
+    videoEl.play().then(() => {
+      startAudioAt(videoEl.currentTime);
+      document.getElementById('btnPlayPause').innerHTML = '⏸ 暂停 <span class="kbd">Space</span>';
+    }).catch(() => {});
+  } else {
+    videoEl.pause();
+    stopAudioNodes();
+    document.getElementById('btnPlayPause').innerHTML = '▶ 播放 <span class="kbd">Space</span>';
+  }
+}
+
+videoEl.addEventListener('ended', () => {
+  stopAudioNodes();
+  document.getElementById('btnPlayPause').innerHTML = '▶ 重播 <span class="kbd">Space</span>';
+});
+
+function assignDanmakuLanes() {
+  const lanes = 12;
+  const laneFreeAt = new Array(lanes).fill(-1e9);
+  for (const d of state.danmaku) {
+    let picked = 0;
+    for (let i = 0; i < lanes; i++) {
+      if (d.s >= laneFreeAt[i]) { picked = i; break; }
+    }
+    d.lane = picked;
+    laneFreeAt[picked] = d.s + 2.2;
+  }
+}
+
+function getActiveShift(absT) {
+  if (!state.ep || !state.ep.segments) return 0;
+  for (const [s, e, sh] of state.ep.segments) {
+    if (absT >= s + sh && absT <= e + sh) return sh;
+  }
+  return state.ep.segments.length ? state.ep.segments[state.ep.segments.length - 1][2] : 0;
+}
+
+function renderFrame() {
+  const ct = videoEl.currentTime || 0;
+  const absT = state.clipStart + ct;
+
+  // Drift check between video clock and WebAudio clock
+  if (!videoEl.paused && audioPlaying && audioCtx) {
+    const expected = audioStartMediaTime + (audioCtx.currentTime - audioStartCtxTime);
+    if (Math.abs(expected - ct) > 0.055) {
+      startAudioAt(ct);
+    }
+  }
+
+  // HUD
+  const sh = getActiveShift(absT);
+  document.getElementById('hudTime').textContent =
+    `${fmtTime(absT)} (shift ${sh >= 0 ? '+' : ''}${sh.toFixed(3)}s) | 微调 ${state.offsetMs >= 0 ? '+' : ''}${state.offsetMs} ms`;
+
+  // Subtitles (TW aligned or custom local file, with independent subOffsetMs)
+  const activeSubs = state.customSubtitles || state.subtitles;
+  const subT = absT - state.subOffsetMs / 1000.0;
+  if (document.getElementById('chkSub').checked && activeSubs.length) {
+    const active = activeSubs.filter(s => subT >= s.s && subT <= s.e);
+    subOverlay.textContent = active.map(a => a.t).join('\n');
+  } else {
+    subOverlay.textContent = '';
+  }
+
+  // Optional Netflix Reference Subtitles (cyan comparison layer)
+  const refOverlay = document.getElementById('refSubOverlay');
+  if (document.getElementById('chkRefSub').checked && state.refSubtitles.length) {
+    const activeRef = state.refSubtitles.filter(s => absT >= s.s && absT <= s.e);
+    refOverlay.textContent = activeRef.map(a => a.t).join('\n');
+  } else {
+    refOverlay.textContent = '';
+  }
+
+  // Highlight active line in subtitle inspector feed
+  document.querySelectorAll('.sub-feed-item').forEach(el => {
+    const s = parseFloat(el.dataset.s), e = parseFloat(el.dataset.e);
+    el.classList.toggle('now', subT >= s && subT <= e);
+  });
+
+  // Danmaku Canvas (with independent dmOffsetMs & opacity)
+  const w = dmCanvas.clientWidth, h = dmCanvas.clientHeight;
+  if (dmCanvas.width !== w || dmCanvas.height !== h) {
+    dmCanvas.width = w; dmCanvas.height = h;
+  }
+  dmCtx.clearRect(0, 0, w, h);
+  const dmT = absT - state.dmOffsetMs / 1000.0;
+  if (document.getElementById('chkDm').checked && state.danmaku.length) {
+    const fontSize = Math.max(14, Math.round(h * 0.042));
+    dmCtx.save();
+    dmCtx.globalAlpha = parseFloat(document.getElementById('dmOpacity').value) || 0.85;
+    dmCtx.font = `700 ${fontSize}px "PingFang SC", "Noto Sans CJK SC", sans-serif`;
+    dmCtx.lineWidth = 3;
+    dmCtx.strokeStyle = 'rgba(0,0,0,0.75)';
+    for (const d of state.danmaku) {
+      const dur = Math.max(4.0, d.e - d.s);
+      if (dmT < d.s || dmT > d.s + dur) continue;
+      const p = (dmT - d.s) / dur;
+      const y = 36 + (d.lane % 10) * (fontSize + 8);
+      dmCtx.fillStyle = d.c || '#ffffff';
+      if (d.m === 'top') {
+        const tw = dmCtx.measureText(d.t).width;
+        const x = (w - tw) / 2;
+        dmCtx.strokeText(d.t, x, y); dmCtx.fillText(d.t, x, y);
+      } else {
+        const tw = dmCtx.measureText(d.t).width;
+        const x = w - p * (w + tw);
+        dmCtx.strokeText(d.t, x, y); dmCtx.fillText(d.t, x, y);
+      }
+    }
+    dmCtx.restore();
+  }
+
+  // Playhead on clip waveform
+  if (state.waveform) drawWaveform(ct);
+
+  requestAnimationFrame(renderFrame);
+}
+
+// ----------------------------------------------------------------------
+// Dual Mirrored Waveform & Full-Episode Interactive Timeline
+// ----------------------------------------------------------------------
+
+function drawWaveform(playheadSec = videoEl.currentTime || 0) {
+  const c = waveCanvas;
+  const w = c.clientWidth || 700, h = c.height;
+  if (c.width !== w) c.width = w;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#0a0e16';
+  ctx.fillRect(0, 0, w, h);
+
+  const mid = h / 2;
+  ctx.strokeStyle = '#253147';
+  ctx.beginPath(); ctx.moveTo(0, mid); ctx.lineTo(w, mid); ctx.stroke();
+
+  const wf = state.waveform;
+  if (!wf) return;
+  const n = wf.bins;
+
+  // Top half: B日 JP (cyan)
+  ctx.fillStyle = 'rgba(34, 211, 238, 0.78)';
+  for (let i = 0; i < n; i++) {
+    const x = (i / n) * w;
+    const amp = wf.jp[i] * (mid - 4);
+    ctx.fillRect(x, mid - amp, Math.max(1, w / n), amp);
+  }
+
+  // Bottom half: B台 TW (coral) — shifted horizontally by state.offsetMs so user SEES alignment!
+  const shiftPx = (state.offsetMs / 1000.0 / wf.dur) * w;
+  ctx.fillStyle = 'rgba(251, 146, 60, 0.82)';
+  for (let i = 0; i < n; i++) {
+    const x = (i / n) * w + shiftPx;
+    if (x < 0 || x > w) continue;
+    const amp = wf.tw[i] * (mid - 4);
+    ctx.fillRect(x, mid + 1, Math.max(1, w / n), amp);
+  }
+
+  // Segment jump vertical markers inside clip
+  if (state.ep && state.ep.segments) {
+    for (let i = 1; i < state.ep.segments.length; i++) {
+      const seg = state.ep.segments[i];
+      const jumpB = seg[0] + seg[2];
+      if (jumpB >= state.clipStart && jumpB <= state.clipStart + state.clipDur) {
+        const jx = ((jumpB - state.clipStart) / state.clipDur) * w;
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(jx, 0); ctx.lineTo(jx, h); ctx.stroke();
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = '10px monospace';
+        ctx.fillText('CUT', jx + 3, 12);
+      }
+    }
+  }
+
+  // Playhead
+  const px = Math.max(0, Math.min(w, (playheadSec / wf.dur) * w));
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(px, h); ctx.stroke();
+}
+
+function drawFullTimeline() {
+  const c = timelineCanvas;
+  const w = c.clientWidth || 700, h = c.height;
+  if (c.width !== w) c.width = w;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#0a0e16';
+  ctx.fillRect(0, 0, w, h);
+
+  const ep = state.ep;
+  if (!ep) return;
+  const dur = ep.dur_b || 1440;
+
+  // Highlight current clip window
+  const cx1 = (state.clipStart / dur) * w;
+  const cx2 = ((state.clipStart + state.clipDur) / dur) * w;
+  ctx.fillStyle = 'rgba(34, 211, 238, 0.22)';
+  ctx.fillRect(cx1, 0, Math.max(4, cx2 - cx1), h);
+  ctx.strokeStyle = 'rgba(34, 211, 238, 0.8)';
+  ctx.strokeRect(cx1, 0.5, Math.max(4, cx2 - cx1), h - 1);
+
+  // Draw Sushi shift segments
+  const segs = ep.segments || [];
+  if (segs.length) {
+    const vals = segs.map(s => s[2]);
+    const lo = Math.min(...vals, -1) - 0.5;
+    const hi = Math.max(...vals, 1) + 0.5;
+    ctx.strokeStyle = '#fbbf24';
+    ctx.lineWidth = 2.5;
+    for (const [s, e, sh] of segs) {
+      const x1 = Math.max(0, ((s + sh) / dur) * w);
+      const x2 = Math.min(w, ((e + sh) / dur) * w);
+      const y = h - 10 - ((sh - lo) / (hi - lo)) * (h - 22);
+      ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(x2, y); ctx.stroke();
+    }
+  }
+
+  // Draw direct B台↔B日 QA anchor dots along bottom
+  for (const a of (ep.tw_anchors || [])) {
+    const ax = (a.time_sec / dur) * w;
+    const ok = Math.abs(a.lag_ms) <= 150;
+    ctx.fillStyle = !a.confident ? '#64748b' : (ok ? '#10b981' : '#f43f5e');
+    ctx.beginPath();
+    ctx.arc(ax, h - 8, a.confident ? 4 : 2.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+// Click on waveform to seek inside current clip
+waveCanvas.addEventListener('click', (e) => {
+  if (!state.waveform || !videoEl.duration) return;
+  const rect = waveCanvas.getBoundingClientRect();
+  const frac = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+  const target = frac * videoEl.duration;
+  videoEl.currentTime = target;
+  if (!videoEl.paused) startAudioAt(target);
+});
+
+// Click anywhere on full timeline to jump & stream that 25s window!
+timelineCanvas.addEventListener('click', (e) => {
+  if (!state.ep) return;
+  const rect = timelineCanvas.getBoundingClientRect();
+  const frac = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+  const targetSec = Math.max(0, frac * (state.ep.dur_b || 1440) - state.clipDur * 0.25);
+  loadClip(targetSec);
+});
+
+// ----------------------------------------------------------------------
+// Controls & Keyboard Shortcuts
+// ----------------------------------------------------------------------
+
+document.getElementById('btnPlayPause').onclick = togglePlay;
+document.getElementById('btnBack2').onclick = () => {
+  videoEl.currentTime = Math.max(0, videoEl.currentTime - 2);
+  if (!videoEl.paused) startAudioAt(videoEl.currentTime);
+};
+document.getElementById('btnFwd2').onclick = () => {
+  videoEl.currentTime = Math.min(videoEl.duration || state.clipDur, videoEl.currentTime + 2);
+  if (!videoEl.paused) startAudioAt(videoEl.currentTime);
+};
+
+document.querySelectorAll('.mode-btn').forEach(b => {
+  b.onclick = () => setAudioMode(b.dataset.mode);
+});
+
+document.getElementById('offsetSlider').oninput = (e) => setOffsetMs(parseInt(e.target.value, 10));
+document.getElementById('btnNudgeMinus').onclick = () => setOffsetMs(state.offsetMs - 50);
+document.getElementById('btnNudgePlus').onclick = () => setOffsetMs(state.offsetMs + 50);
+document.getElementById('btnNudgeZero').onclick = () => setOffsetMs(0);
+
+document.getElementById('selDmSrc').onchange = () => {
+  if (!state.ep) return;
+  const dmSrc = document.getElementById('selDmSrc').value;
+  if (dmSrc === 'custom' && state.customDanmaku) {
+    state.danmaku = state.customDanmaku.filter(d => d.e >= state.clipStart - 1 && d.s <= state.clipStart + state.clipDur + 1);
+    assignDanmakuLanes();
+    renderClipSubFeed();
+  } else {
+    fetch(`/api/danmaku?ep=${state.ep.b_ep}&src=${dmSrc}&start=${state.clipStart}&end=${state.clipStart + state.clipDur}`)
+      .then(r => r.json()).then(d => { state.danmaku = d.events || []; assignDanmakuLanes(); renderClipSubFeed(); });
+  }
+};
+
+document.getElementById('subOffsetSlider').oninput = (e) => {
+  state.subOffsetMs = parseInt(e.target.value, 10) || 0;
+  document.getElementById('subOffsetVal').textContent = `${state.subOffsetMs >= 0 ? '+' : ''}${state.subOffsetMs} ms`;
+};
+document.getElementById('dmOffsetSlider').oninput = (e) => {
+  state.dmOffsetMs = parseInt(e.target.value, 10) || 0;
+  document.getElementById('dmOffsetVal').textContent = `${state.dmOffsetMs >= 0 ? '+' : ''}${state.dmOffsetMs} ms`;
+};
+
+function parseAssTime(str) {
+  const p = str.trim().split(':');
+  return parseInt(p[0],10)*3600 + parseInt(p[1],10)*60 + parseFloat(p[2]);
+}
+function parseSrtTime(str) {
+  const [hms, ms] = str.trim().split(',');
+  const [h, m, s] = hms.split(':').map(Number);
+  return h*3600 + m*60 + s + (parseInt(ms,10)||0)/1000;
+}
+function parseLocalSubtitleOrDanmaku(text, isSrt) {
+  const out = [];
+  if (isSrt) {
+    const blocks = text.replace(/\r/g,'').split(/\n\s*\n/);
+    for (const blk of blocks) {
+      const lines = blk.trim().split('\n');
+      const idx = lines.findIndex(l => l.includes('-->'));
+      if (idx >= 0) {
+        const [a, b] = lines[idx].split('-->');
+        const txt = lines.slice(idx+1).join('\n').trim();
+        if (txt) out.push({s: parseSrtTime(a), e: parseSrtTime(b), t: txt, c: '#ffffff', m: 'scroll'});
+      }
+    }
+  } else {
+    for (const raw of text.split(/\r?\n/)) {
+      if (!raw.startsWith('Dialogue:')) continue;
+      const parts = raw.slice(9).split(',');
+      if (parts.length < 10) continue;
+      const s = parseAssTime(parts[1]), e = parseAssTime(parts[2]);
+      const restText = parts.slice(9).join(',');
+      const cm = restText.match(/\\c&H([0-9A-Fa-f]{6})&/);
+      const color = cm ? `#${cm[1].slice(4,6)}${cm[1].slice(2,4)}${cm[1].slice(0,2)}` : '#ffffff';
+      const mode = restText.includes('\\pos(') ? 'top' : 'scroll';
+      const clean = restText.replace(/\{[^}]*\}/g, '').replace(/\\N|\\n/g, '\n').trim();
+      if (clean) out.push({s, e, t: clean, c: color, m: mode});
+    }
+  }
+  return out;
+}
+
+document.getElementById('fileCustomSub').onchange = async (e) => {
+  const f = e.target.files[0];
+  if (!f) return;
+  const txt = await f.text();
+  state.customSubtitles = parseLocalSubtitleOrDanmaku(txt, f.name.toLowerCase().endsWith('.srt'));
+  document.getElementById('chkSub').checked = true;
+  renderClipSubFeed();
+  alert(`已加载本地字幕 ${f.name}（共 ${state.customSubtitles.length} 条）`);
+};
+
+document.getElementById('fileCustomDm').onchange = async (e) => {
+  const f = e.target.files[0];
+  if (!f) return;
+  const txt = await f.text();
+  state.customDanmaku = parseLocalSubtitleOrDanmaku(txt, false);
+  document.getElementById('selDmSrc').value = 'custom';
+  document.getElementById('chkDm').checked = true;
+  state.danmaku = state.customDanmaku.filter(d => d.e >= state.clipStart - 1 && d.s <= state.clipStart + state.clipDur + 1);
+  assignDanmakuLanes();
+  renderClipSubFeed();
+  alert(`已加载本地弹幕 ${f.name}（全集 ${state.customDanmaku.length} 条，当前片段 ${state.danmaku.length} 条）`);
+};
+
+function renderClipSubFeed() {
+  const feed = document.getElementById('subFeed');
+  const activeSubs = state.customSubtitles || state.subtitles;
+  const inClip = activeSubs.filter(s => s.e >= state.clipStart && s.s <= state.clipStart + state.clipDur);
+  document.getElementById('clipSubDmCount').textContent = `字幕 ${inClip.length} 条 · 弹幕 ${state.danmaku.length} 条`;
+  if (!inClip.length) {
+    feed.innerHTML = `<div style="color:var(--muted);">该 ${state.clipDur}s 片段内无字幕事件（例如 OP/ED 或无对白桥段）</div>`;
+    return;
+  }
+  feed.innerHTML = '';
+  for (const item of inClip.slice(0, 80)) {
+    const row = document.createElement('div');
+    row.className = 'sub-feed-item';
+    row.dataset.s = item.s;
+    row.dataset.e = item.e;
+    row.innerHTML = `<span class="sub-feed-ts">${fmtTime(item.s)}</span><span>${item.t.replace(/\n/g,' / ')}</span>`;
+    row.onclick = () => {
+      const rel = Math.max(0, Math.min(state.clipDur - 0.1, item.s - state.clipStart));
+      videoEl.currentTime = rel;
+      if (!videoEl.paused) startAudioAt(rel);
+    };
+    feed.appendChild(row);
+  }
+}
+
+document.getElementById('btnJumpCustom').onclick = () => {
+  const raw = document.getElementById('customTime').value.trim();
+  if (!raw) return;
+  let sec = 0;
+  if (raw.includes(':')) {
+    const parts = raw.split(':').map(Number);
+    sec = parts.length === 3 ? parts[0]*3600 + parts[1]*60 + parts[2] : parts[0]*60 + parts[1];
+  } else {
+    sec = parseFloat(raw);
+  }
+  if (!isNaN(sec)) loadClip(sec);
+};
+
+document.getElementById('btnExportMux').onclick = () => {
+  if (!state.ep) return;
+  const url = `/api/export-mux?ep=${state.ep.b_ep}&start=${state.clipStart}&dur=${state.clipDur}&offset_ms=${state.offsetMs}`;
+  window.open(url, '_blank');
+};
+
+function updateVerdictButtons() {
+  document.querySelectorAll('.review-btns button').forEach(b => {
+    b.classList.toggle('selected', b.dataset.verdict === state.selectedVerdict);
+  });
+}
+document.querySelectorAll('.review-btns button').forEach(b => {
+  b.onclick = () => { state.selectedVerdict = b.dataset.verdict; updateVerdictButtons(); };
+});
+document.getElementById('btnSaveReview').onclick = async () => {
+  if (!state.ep) return;
+  const payload = {
+    b_ep: state.ep.b_ep,
+    verdict: state.selectedVerdict,
+    offset_ms: state.offsetMs,
+    note: document.getElementById('reviewNote').value.trim(),
+  };
+  const r = await fetch('/api/review', {
+    method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload),
+  });
+  const d = await r.json();
+  if (d.ok) {
+    state.ep.human_review = d.review;
+    document.getElementById('reviewStatus').textContent = `已保存：${d.review.verdict} (${d.review.observed_offset_ms}ms)`;
+    renderEpisodeList();
+  }
+};
+
+// QA Plot Lightbox
+document.getElementById('qaPlotImg').onclick = () => document.getElementById('plotModal').classList.add('show');
+document.getElementById('plotModal').onclick = () => document.getElementById('plotModal').classList.remove('show');
+
+// Toggle Refined vs L1 Original B台 audio on current clip!
+async function toggleTwVersion() {
+  if (!state.ep || !state.ep.has_l1_backup) return;
+  const wasPlaying = !videoEl.paused;
+  const curT = videoEl.currentTime;
+  state.twTrack = (state.twTrack === 'tw_l1') ? 'tw' : 'tw_l1';
+  const btn = document.getElementById('btnTwVer');
+  if (state.twTrack === 'tw_l1') {
+    btn.innerHTML = '⏪ 当前:L1原版 <span class="kbd">L</span>';
+    btn.style.borderColor = 'rgba(245,158,11,0.7)';
+    btn.style.color = '#fcd34d';
+  } else {
+    btn.innerHTML = '✨ 当前:精修版 <span class="kbd">L</span>';
+    btn.style.borderColor = 'rgba(16,185,129,0.55)';
+    btn.style.color = '#6ee7b7';
+  }
+  const q = `ep=${state.ep.b_ep}&start=${state.clipStart}&dur=${state.clipDur}`;
+  ensureAudioCtx();
+  const [twArrBuf, wfData] = await Promise.all([
+    fetch(`/api/audio-clip?${q}&track=${state.twTrack}`).then(r => r.ok ? r.arrayBuffer() : null),
+    fetch(`/api/waveform?${q}&tw_track=${state.twTrack}`).then(r => r.ok ? r.json() : null),
+  ]);
+  if (twArrBuf) bufTW = await audioCtx.decodeAudioData(twArrBuf.slice(0));
+  if (wfData) { state.waveform = wfData; drawWaveform(); }
+  if (wasPlaying) startAudioAt(curT);
+}
+document.getElementById('btnTwVer').onclick = toggleTwVersion;
+
+// Global keyboard shortcuts
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    document.getElementById('plotModal').classList.remove('show');
+    return;
+  }
+  if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+  if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
+  else if (e.key === 'a' || e.key === 'A') { setAudioMode(state.audioMode === 'tw' ? 'jp' : 'tw'); }
+  else if (e.key === 'l' || e.key === 'L') { toggleTwVersion(); }
+  else if (e.key === '1') { setAudioMode('tw'); }
+  else if (e.key === '2') { setAudioMode('jp'); }
+  else if (e.key === 'm' || e.key === 'M') { setAudioMode('mix'); }
+  else if (e.key === 's' || e.key === 'S') { setAudioMode('split'); }
+  else if (e.key === '[') { setOffsetMs(state.offsetMs - 50); }
+  else if (e.key === ']') { setOffsetMs(state.offsetMs + 50); }
+  else if (e.key === '{') { setOffsetMs(state.offsetMs - 10); }
+  else if (e.key === '}') { setOffsetMs(state.offsetMs + 10); }
+  else if (e.key === '0') { setOffsetMs(0); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); document.getElementById('btnBack2').click(); }
+  else if (e.key === 'ArrowRight') { e.preventDefault(); document.getElementById('btnFwd2').click(); }
+  else if (e.key === 'c' || e.key === 'C') { const el = document.getElementById('chkSub'); el.checked = !el.checked; }
+  else if (e.key === 'd' || e.key === 'D') { const el = document.getElementById('chkDm'); el.checked = !el.checked; }
+});
+
+loadEpisodes();
+requestAnimationFrame(renderFrame);
+</script>
+</body>
+</html>

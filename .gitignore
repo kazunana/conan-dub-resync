@@ -1,0 +1,44 @@
+# Python / environment
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+
+# macOS
+.DS_Store
+
+# Scratch working directory
+work/*
+!work/.gitkeep
+
+# Downloaded raw datasets and large media (NEVER commit copyrighted media/subtitles)
+data/downloads/
+data/ocr-subtitles
+data/sample-inputs/
+tools/legacy-sushi-mbp/
+*.mp4
+*.mkv
+*.wav
+*.m4a
+*.mp3
+
+# Secrets & credentials (NEVER commit)
+*.env
+.env
+*secret*
+*cookie*
+*token*
+pcs_config.json
+pcs_uploading.json
+
+# Heavy generated outputs (keep shifts/reports/gitkeeps tracked)
+output/audio/*
+!output/audio/.gitkeep
+output/subtitles/*
+!output/subtitles/.gitkeep
+output/danmaku/*
+!output/danmaku/.gitkeep
+output/reports/plots/
+output/reports/local_assets_index.json
+output/reports/cloud_video_index.json

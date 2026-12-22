@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  macOS launchd LaunchAgent guardian for unattended Mac mini (192.168.3.6) Phase 2 execution.
+  Polls every 300s (StartInterval=300) + starts on login/load (RunAtLoad=true):
+    - If a worker is already running (engine.lock held), exits silently in <50ms with rc=0.
+    - If a worker crashes or Mac mini reboots, automatically resumes in-flight episodes within 5 min.
+    - Once all EP1..800 episodes finish (cleaned/needs_mbp/skipped), idles with zero disk/CPU overhead.
+
+  Install on Mac mini:
+    sed 's|__REPO_ROOT__|/Users/dingyi/Projects/conan-align|g' com.conan.phase2.plist \
+      > ~/Library/LaunchAgents/com.dingyi.conan-phase2.plist
+    launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.dingyi.conan-phase2.plist
+
+  Pause / Stop:
+    launchctl bootout gui/$(id -u)/com.dingyi.conan-phase2
+-->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.dingyi.conan-phase2</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/bin/bash</string>
+        <string>__REPO_ROOT__/tools/conan_pipeline/macmini/run_daemon.sh</string>
+    </array>
+
+    <key>WorkingDirectory</key>
+    <string>__REPO_ROOT__</string>
+
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
+        <key>BATCH_SIZE</key>
+        <string>6</string>
+        <key>MAX_PARTS</key>
+        <string>10</string>
+        <key>REFINEMENT</key>
+        <string>alg2</string>
+        <key>MIN_FREE_GB</key>
+        <string>10.0</string>
+        <key>START_EP</key>
+        <string>1</string>
+        <key>END_EP</key>
+        <string>800</string>
+        <key>TURBO_START</key>
+        <string>4</string>
+        <key>TURBO_END</key>
+        <string>18</string>
+        <key>TURBO_CPU</key>
+        <string>4</string>
+        <key>GENTLE_CPU</key>
+        <string>3</string>
+        <key>TURBO_PCS_P</key>
+        <string>8</string>
+        <key>GENTLE_PCS_P</key>
+        <string>2</string>
+    </dict>
+
+    <key>RunAtLoad</key>
+    <true/>
+
+    <key>StartInterval</key>
+    <integer>300</integer>
+
+    <key>StandardOutPath</key>
+    <string>__REPO_ROOT__/work/phase2/logs/launchd_stdout.log</string>
+
+    <key>StandardErrorPath</key>
+    <string>__REPO_ROOT__/work/phase2/logs/launchd_stderr.log</string>
+</dict>
+</plist>

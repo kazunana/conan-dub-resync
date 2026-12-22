@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=64", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sushi-bee"
+version = "0.2.0"
+description = "sushi + ffmpeg batch processing tool for audio sync offset calculation and application"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.9"
+dependencies = [
+    "click>=8.0",
+    "numpy>=1.20",
+    "opencv-python-headless>=4.5",
+    "scipy>=1.7",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.0", "pytest-cov"]
+gui = ["PyQt6>=6.5"]
+
+[project.scripts]
+sushibee = "sushibee.cli.main:cli"
+sushibee-gui = "sushibee.gui:main"
+
+[tool.setuptools.packages.find]
+include = ["sushibee*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

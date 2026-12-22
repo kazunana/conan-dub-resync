@@ -1,0 +1,619 @@
+"""Subtitle & Bilibili Danmaku alignment, normalization, and reference diff engine.
+
+Implements docs/03-subtitle-danmaku-sync.md deterministically (zero AI/LLM):
+  - Multi-part split-episode merging with exact cumulative ``time_offset``
+    (part i > 0 sums exact durations of parts 0..i-1).
+  - Segment shift lookup matching audio timeline (``t_dst = t_src + shift``).
+  - Cut-zone & boundary cleanup:
+      * Drops events completely before 0s (``end_dst <= 0``)
+      * Clamps partial leading events to 0.00s
+      * Drops events falling into excised negative-jump cut zones (prevents
+        pile-up at segment seams or 0:00!)
+      * Drops/clamps events past ``target_duration`` (B-side exact duration).
+  - ASS 1920x1080 canvas normalization:
+      * Scales ``PlayResX/Y``, ``Fontsize``, ``MarginL/R/V``, ``Outline``,
+        ``Shadow``, and override tags ``\\pos(x,y)`` / ``\\move(x1,y1,x2,y2,...)``.
+      * Preserves ``\\move`` animation timing relative to event duration.
+  - Cross-check / diff against Netflix reference subtitles (``.sushi.ass``/``.ass``)
+    to report missing segments (recap, OP/ED, title cards, OCR gaps).
+  - Exports both ``.ass`` and plain ``.srt``.
+"""
+
+from __future__ import annotations
+
+import codecs
+import os
+import re
+from dataclasses import dataclass, field
+from typing import Dict, List, Optional, Sequence, Tuple
+
+from sushibee.core.shift_applier import TimelineAction, plan_audio_timeline
+from sushibee.models.config import ShiftData, ShiftSegment, parse_shift_file
+from sushibee.utils.ass_parser import (
+    AssEvent,
+    AssScript,
+    ass_time_to_seconds,
+    seconds_to_ass_time,
+)
+from sushibee.utils.srt_parser import (
+    SrtEvent,
+    SrtScript,
+    seconds_to_srt_time,
+)
+
+TARGET_RES_X = 1920
+TARGET_RES_Y = 1080
+
+# Clean cross-platform CJK fallback font for normalized subtitles
+DEFAULT_CJK_FONT = "Noto Sans CJK TC"
+
+_POS_RE = re.compile(r"\\pos\(\s*([+-]?\d+(?:\.\d+)?)\s*,\s*([+-]?\d+(?:\.\d+)?)\s*\)")
+_MOVE_RE = re.compile(
+    r"\\move\(\s*([+-]?\d+(?:\.\d+)?)\s*,\s*([+-]?\d+(?:\.\d+)?)\s*,"
+    r"\s*([+-]?\d+(?:\.\d+)?)\s*,\s*([+-]?\d+(?:\.\d+)?)"
+    r"(?:\s*,\s*([+-]?\d+(?:\.\d+)?)\s*,\s*([+-]?\d+(?:\.\d+)?))?\s*\)"
+)
+_ASS_TAGS_RE = re.compile(r"\{[^}]*\}")
+
+
+@dataclass
+class SyncStats:
+    """Statistics produced by subtitle or danmaku synchronization."""
+
+    input_files: List[str] = field(default_factory=list)
+    total_input_events: int = 0
+    kept_events: int = 0
+    dropped_negative: int = 0
+    dropped_cut_zone: int = 0
+    dropped_over_tail: int = 0
+    dropped_degenerate: int = 0
+    zero_sec_cluster_count: int = 0  # events starting in [0, 0.05s] (danmaku explosion check)
+    play_res_src: Tuple[int, int] = (TARGET_RES_X, TARGET_RES_Y)
+    play_res_dst: Tuple[int, int] = (TARGET_RES_X, TARGET_RES_Y)
+    output_ass: Optional[str] = None
+    output_srt: Optional[str] = None
+    ref_diff: Optional[Dict] = None
+
+
+# ----------------------------------------------------------------------
+# Source-to-destination mapping consistent with plan_audio_timeline
+# ----------------------------------------------------------------------
+
+def _build_kept_source_slices(
+    shift_data: ShiftData,
+    src_duration: Optional[float],
+    target_duration: Optional[float],
+) -> List[TimelineAction]:
+    """Build exact kept source slices using the SAME timeline planner as audio."""
+    est_src_dur = src_duration or shift_data.src_duration
+    if not est_src_dur or est_src_dur <= 0:
+        est_src_dur = max((s.end for s in shift_data.segments), default=3600.0) + 60.0
+    actions = plan_audio_timeline(
+        shift_data.segments,
+        src_duration=est_src_dur,
+        target_duration=target_duration,
+    )
+    return [a for a in actions if a.kind == "slice"]
+
+
+def _map_interval_via_slices(
+    src_start: float,
+    src_end: float,
+    slices: Sequence[TimelineAction],
+    shift_data: ShiftData,
+    target_duration: Optional[float],
+) -> Tuple[Optional[Tuple[float, float]], str]:
+    """Map source interval ``[src_start, src_end]`` onto B-side timeline.
+
+    Returns ``((dst_start, dst_end), "kept")`` or ``(None, drop_reason)``.
+    Uses the exact kept slices from ``plan_audio_timeline`` so events inside
+    excised cut zones (negative jumps) are cleanly dropped instead of piling up
+    at segment seams.
+    """
+    if not slices:
+        s_shift = shift_data.get_shift(src_start)
+        e_shift = shift_data.get_shift(src_end)
+        dst_s = src_start + s_shift
+        dst_e = src_end + e_shift
+        if dst_e <= 0.0:
+            return None, "negative"
+        dst_s = max(0.0, dst_s)
+        if target_duration and dst_s >= target_duration:
+            return None, "over_tail"
+        if target_duration:
+            dst_e = min(dst_e, target_duration)
+        if dst_e <= dst_s + 0.01:
+            return None, "degenerate"
+        return (dst_s, dst_e), "kept"
+
+    # Check if event ended before the very first kept source sample (leading trim)
+    if src_end <= slices[0].src_start:
+        return None, "negative"
+
+    # Find overlapping kept slice(s)
+    overlaps: List[Tuple[float, float]] = []
+    for sl in slices:
+        ov_s = max(src_start, sl.src_start)
+        ov_e = min(src_end, sl.src_end)
+        if ov_e > ov_s:
+            overlaps.append((ov_s + sl.shift, ov_e + sl.shift))
+
+    if not overlaps:
+        # Either completely past the end or completely inside an excised cut zone
+        if src_start >= slices[-1].src_end:
+            return None, "over_tail"
+        return None, "cut_zone"
+
+    # Choose the primary overlap (longest overlap) to keep event timing crisp
+    # and prevent spanning across an excised jump with wildly wrong duration.
+    best_dst_s, best_dst_e = max(overlaps, key=lambda p: p[1] - p[0])
+
+    # Preserve original event duration if it started cleanly inside a slice and
+    # was not clipped by an internal jump, capped at target_duration.
+    if best_dst_e <= 0.0:
+        return None, "negative"
+    best_dst_s = max(0.0, best_dst_s)
+    if target_duration is not None and target_duration > 0:
+        if best_dst_s >= target_duration:
+            return None, "over_tail"
+        best_dst_e = min(best_dst_e, target_duration)
+
+    if best_dst_e <= best_dst_s + 0.01:
+        return None, "degenerate"
+
+    return (best_dst_s, best_dst_e), "kept"
+
+
+# ----------------------------------------------------------------------
+# ASS canvas scaling (1920x1080)
+# ----------------------------------------------------------------------
+
+def _extract_play_res(header_lines: Sequence[str]) -> Tuple[int, int]:
+    res_x = 0
+    res_y = 0
+    for ln in header_lines:
+        low = ln.strip().lower()
+        if low.startswith("playresx:"):
+            try:
+                res_x = int(float(ln.split(":", 1)[1].strip()))
+            except ValueError:
+                pass
+        elif low.startswith("playresy:"):
+            try:
+                res_y = int(float(ln.split(":", 1)[1].strip()))
+            except ValueError:
+                pass
+    if res_x <= 0 or res_y <= 0:
+        # Default ASS legacy virtual resolution when omitted is 384x288
+        return (res_x or 384, res_y or 288)
+    return (res_x, res_y)
+
+
+def _scale_ass_header(
+    header_lines: Sequence[str],
+    *,
+    target_x: int = TARGET_RES_X,
+    target_y: int = TARGET_RES_Y,
+    normalize_font: Optional[str] = None,
+) -> Tuple[List[str], float, float, Tuple[int, int]]:
+    src_x, src_y = _extract_play_res(header_lines)
+    sx = target_x / float(src_x)
+    sy = target_y / float(src_y)
+    # Uniform font/stroke scale uses vertical axis (standard ASS renderer rule)
+    sf = sy
+
+    out: List[str] = []
+    has_playresx = False
+    has_playresy = False
+    style_cols: List[str] = []
+    in_styles = False
+
+    for ln in header_lines:
+        stripped = ln.strip()
+        low = stripped.lower()
+
+        if low.startswith("["):
+            in_styles = low == "[v4+ styles]"
+
+        if low.startswith("playresx:"):
+            out.append(f"PlayResX: {target_x}")
+            has_playresx = True
+            continue
+        if low.startswith("playresy:"):
+            out.append(f"PlayResY: {target_y}")
+            has_playresy = True
+            continue
+
+        if in_styles and low.startswith("format:"):
+            style_cols = [c.strip().lower() for c in stripped.split(":", 1)[1].split(",")]
+            out.append(ln)
+            continue
+
+        if in_styles and low.startswith("style:") and style_cols:
+            prefix, rest = ln.split(":", 1)
+            fields = rest.split(",")
+            if len(fields) >= len(style_cols):
+                def _scale_col(col_name: str, factor: float, is_int: bool = False) -> None:
+                    if col_name in style_cols:
+                        idx = style_cols.index(col_name)
+                        try:
+                            val = float(fields[idx].strip()) * factor
+                            fields[idx] = str(int(round(val))) if is_int else f"{val:.2f}".rstrip("0").rstrip(".")
+                        except ValueError:
+                            pass
+
+                if abs(sf - 1.0) > 1e-4 or abs(sx - 1.0) > 1e-4:
+                    _scale_col("fontsize", sf, is_int=False)
+                    _scale_col("outline", sf, is_int=False)
+                    _scale_col("shadow", sf, is_int=False)
+                    _scale_col("marginl", sx, is_int=True)
+                    _scale_col("marginr", sx, is_int=True)
+                    _scale_col("marginv", sy, is_int=True)
+                if normalize_font and "fontname" in style_cols:
+                    idx = style_cols.index("fontname")
+                    # Preserve explicit CJK font if already sensible; replace garbled/empty
+                    cur_font = fields[idx].strip()
+                    if not cur_font or cur_font.lower() in ("arial", "sans-serif", "default"):
+                        fields[idx] = normalize_font
+                out.append(f"{prefix}:{','.join(fields)}")
+                continue
+
+        out.append(ln)
+
+    # Inject PlayResX/PlayResY into [Script Info] if missing
+    if not (has_playresx and has_playresy):
+        insert_idx = 1 if (out and out[0].strip().lower() == "[script info]") else 0
+        if not has_playresy:
+            out.insert(insert_idx, f"PlayResY: {target_y}")
+        if not has_playresx:
+            out.insert(insert_idx, f"PlayResX: {target_x}")
+
+    return out, sx, sy, (src_x, src_y)
+
+
+def _scale_override_coords(rest: str, sx: float, sy: float) -> str:
+    """Scale ``\\pos(x,y)`` and ``\\move(x1,y1,x2,y2[,t1,t2])`` coordinates."""
+    if abs(sx - 1.0) < 1e-4 and abs(sy - 1.0) < 1e-4:
+        return rest
+
+    def _repl_pos(m: re.Match) -> str:
+        x = float(m.group(1)) * sx
+        y = float(m.group(2)) * sy
+        return f"\\pos({x:.1f},{y:.1f})"
+
+    def _repl_move(m: re.Match) -> str:
+        x1 = float(m.group(1)) * sx
+        y1 = float(m.group(2)) * sy
+        x2 = float(m.group(3)) * sx
+        y2 = float(m.group(4)) * sy
+        if m.group(5) is not None and m.group(6) is not None:
+            return f"\\move({x1:.1f},{y1:.1f},{x2:.1f},{y2:.1f},{m.group(5)},{m.group(6)})"
+        return f"\\move({x1:.1f},{y1:.1f},{x2:.1f},{y2:.1f})"
+
+    rest = _POS_RE.sub(_repl_pos, rest)
+    rest = _MOVE_RE.sub(_repl_move, rest)
+    return rest
+
+
+def _extract_plain_text_from_ass_rest(rest: str) -> str:
+    """Extract dialogue text (field 10) from AssEvent.rest and strip ASS tags."""
+    # AssEvent.rest = Style,Name,MarginL,MarginR,MarginV,Effect,Text (6 commas before Text)
+    parts = rest.split(",", 6)
+    text = parts[6] if len(parts) >= 7 else rest
+    text = _ASS_TAGS_RE.sub("", text)
+    text = text.replace("\\N", "\n").replace("\\n", "\n").replace("\\h", " ")
+    return text.strip()
+
+
+def _dedupe_consecutive_ocr_events(events: List[AssEvent]) -> List[AssEvent]:
+    """Merge/remove duplicate identical consecutive OCR subtitle frames."""
+    if not events:
+        return events
+    cleaned: List[AssEvent] = []
+    for ev in events:
+        txt = _extract_plain_text_from_ass_rest(ev.rest)
+        if not txt:
+            continue
+        if cleaned:
+            prev = cleaned[-1]
+            prev_txt = _extract_plain_text_from_ass_rest(prev.rest)
+            if txt == prev_txt and abs(ev.start - prev.end) <= 0.08:
+                cleaned[-1] = AssEvent(
+                    kind=prev.kind,
+                    layer=prev.layer,
+                    start=prev.start,
+                    end=max(prev.end, ev.end),
+                    rest=prev.rest,
+                )
+                continue
+        cleaned.append(ev)
+    return cleaned
+
+
+# ----------------------------------------------------------------------
+# Public sync APIs
+# ----------------------------------------------------------------------
+
+def sync_ass_parts(
+    input_ass_files: Sequence[str],
+    shift_file: str,
+    output_ass_path: str,
+    *,
+    part_durations: Optional[Sequence[float]] = None,
+    src_duration: Optional[float] = None,
+    target_duration: Optional[float] = None,
+    output_srt_path: Optional[str] = None,
+    scale_to_1080p: bool = True,
+    dedupe_ocr: bool = False,
+    is_danmaku: bool = False,
+    normalize_font: Optional[str] = DEFAULT_CJK_FONT,
+    speed_ratio: float = 1.0,
+) -> SyncStats:
+    """Merge & shift one or more ASS files (subtitles or Bilibili danmaku) to B-side."""
+    shift_data = parse_shift_file(shift_file)
+    eff_target = target_duration if target_duration is not None else shift_data.dst_duration
+    eff_src = src_duration
+    if eff_src is None and part_durations:
+        eff_src = sum(part_durations)
+    if eff_src is not None and speed_ratio > 0:
+        eff_src = eff_src / speed_ratio
+    slices = _build_kept_source_slices(shift_data, eff_src, eff_target)
+
+    stats = SyncStats(
+        input_files=list(input_ass_files),
+        output_ass=output_ass_path,
+        output_srt=output_srt_path,
+    )
+
+    scaled_header: Optional[List[str]] = None
+    sx = sy = 1.0
+    shifted_events: List[AssEvent] = []
+    time_offset = 0.0
+
+    for idx, ass_path in enumerate(input_ass_files):
+        if idx > 0:
+            if part_durations is None or idx - 1 >= len(part_durations):
+                raise ValueError("part_durations must be provided when merging multiple ASS files")
+            time_offset += float(part_durations[idx - 1])
+
+        script = AssScript.from_file(ass_path)
+        if scaled_header is None:
+            if scale_to_1080p:
+                scaled_header, sx, sy, src_res = _scale_ass_header(
+                    script.header,
+                    normalize_font=None if is_danmaku else normalize_font,
+                )
+                stats.play_res_src = src_res
+                stats.play_res_dst = (TARGET_RES_X, TARGET_RES_Y)
+            else:
+                scaled_header = list(script.header)
+                src_res = _extract_play_res(script.header)
+                stats.play_res_src = src_res
+                stats.play_res_dst = src_res
+
+        for ev in script.events:
+            stats.total_input_events += 1
+            if ev.kind.lower() != "dialogue" and is_danmaku:
+                continue
+            src_s = (ev.start + time_offset) / speed_ratio
+            src_e = (ev.end + time_offset) / speed_ratio
+            if src_e <= src_s:
+                stats.dropped_degenerate += 1
+                continue
+
+            mapped, reason = _map_interval_via_slices(
+                src_s, src_e, slices, shift_data, eff_target
+            )
+            if mapped is None:
+                if reason == "negative":
+                    stats.dropped_negative += 1
+                elif reason == "cut_zone":
+                    stats.dropped_cut_zone += 1
+                elif reason == "over_tail":
+                    stats.dropped_over_tail += 1
+                else:
+                    stats.dropped_degenerate += 1
+                continue
+
+            dst_s, dst_e = mapped
+            # For danmaku, drop events pushed right onto 0.00s by a head trim
+            if is_danmaku and src_s + shift_data.get_shift(src_s) < -0.5 and dst_s <= 0.05:
+                stats.dropped_negative += 1
+                continue
+
+            new_rest = _scale_override_coords(ev.rest, sx, sy) if scale_to_1080p else ev.rest
+            shifted_events.append(
+                AssEvent(
+                    kind=ev.kind,
+                    layer=ev.layer,
+                    start=dst_s,
+                    end=dst_e,
+                    rest=new_rest,
+                )
+            )
+
+    shifted_events.sort(key=lambda e: (e.start, e.end))
+    if dedupe_ocr:
+        shifted_events = _dedupe_consecutive_ocr_events(shifted_events)
+
+    stats.kept_events = len(shifted_events)
+    stats.zero_sec_cluster_count = sum(1 for e in shifted_events if e.start <= 0.05)
+
+    os.makedirs(os.path.dirname(os.path.abspath(output_ass_path)), exist_ok=True)
+    out_script = AssScript(header=scaled_header or [], events=shifted_events)
+    out_script.save_to_file(output_ass_path)
+
+    if output_srt_path:
+        os.makedirs(os.path.dirname(os.path.abspath(output_srt_path)), exist_ok=True)
+        srt_events: List[SrtEvent] = []
+        seq = 1
+        for ev in shifted_events:
+            if ev.kind.lower() != "dialogue":
+                continue
+            txt = _extract_plain_text_from_ass_rest(ev.rest)
+            if not txt:
+                continue
+            srt_events.append(SrtEvent(index=seq, start=ev.start, end=ev.end, text=txt))
+            seq += 1
+        SrtScript(events=srt_events).save_to_file(output_srt_path)
+
+    return stats
+
+
+def sync_srt_parts(
+    input_srt_files: Sequence[str],
+    shift_file: str,
+    output_srt_path: str,
+    *,
+    part_durations: Optional[Sequence[float]] = None,
+    src_duration: Optional[float] = None,
+    target_duration: Optional[float] = None,
+    output_ass_path: Optional[str] = None,
+    speed_ratio: float = 1.0,
+) -> SyncStats:
+    """Merge & shift one or more SRT subtitle files onto the B-side timeline."""
+    shift_data = parse_shift_file(shift_file)
+    eff_target = target_duration if target_duration is not None else shift_data.dst_duration
+    eff_src = src_duration or (sum(part_durations) if part_durations else None)
+    if eff_src is not None and speed_ratio > 0:
+        eff_src = eff_src / speed_ratio
+    slices = _build_kept_source_slices(shift_data, eff_src, eff_target)
+
+    stats = SyncStats(
+        input_files=list(input_srt_files),
+        output_srt=output_srt_path,
+        output_ass=output_ass_path,
+    )
+
+    shifted: List[SrtEvent] = []
+    time_offset = 0.0
+
+    for idx, srt_path in enumerate(input_srt_files):
+        if idx > 0:
+            if part_durations is None or idx - 1 >= len(part_durations):
+                raise ValueError("part_durations required for multi-part SRT")
+            time_offset += float(part_durations[idx - 1])
+
+        script = SrtScript.from_file(srt_path)
+        for ev in script.events:
+            stats.total_input_events += 1
+            src_s = (ev.start + time_offset) / speed_ratio
+            src_e = (ev.end + time_offset) / speed_ratio
+            mapped, reason = _map_interval_via_slices(
+                src_s, src_e, slices, shift_data, eff_target
+            )
+            if mapped is None:
+                if reason == "negative":
+                    stats.dropped_negative += 1
+                elif reason == "cut_zone":
+                    stats.dropped_cut_zone += 1
+                elif reason == "over_tail":
+                    stats.dropped_over_tail += 1
+                else:
+                    stats.dropped_degenerate += 1
+                continue
+            shifted.append(SrtEvent(index=0, start=mapped[0], end=mapped[1], text=ev.text))
+
+    shifted.sort(key=lambda e: (e.start, e.end))
+    for i, ev in enumerate(shifted, start=1):
+        ev.index = i
+
+    stats.kept_events = len(shifted)
+    stats.zero_sec_cluster_count = sum(1 for e in shifted if e.start <= 0.05)
+
+    os.makedirs(os.path.dirname(os.path.abspath(output_srt_path)), exist_ok=True)
+    SrtScript(events=shifted).save_to_file(output_srt_path)
+
+    if output_ass_path:
+        header = [
+            "[Script Info]",
+            "Title: Aligned TW Subtitle",
+            "ScriptType: v4.00+",
+            f"PlayResX: {TARGET_RES_X}",
+            f"PlayResY: {TARGET_RES_Y}",
+            "ScaledBorderAndShadow: yes",
+            "",
+            "[V4+ Styles]",
+            "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding",
+            f"Style: Default,{DEFAULT_CJK_FONT},62,&H00FFFFFF,&H000000FF,&H00101010,&H80000000,-1,0,0,0,100,100,0,0,1,3,1.5,2,60,60,42,1",
+            "",
+            "[Events]",
+            "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text",
+        ]
+        ass_events = [
+            AssEvent(
+                kind="Dialogue",
+                layer="0",
+                start=ev.start,
+                end=ev.end,
+                rest=f"Default,,0,0,0,,{ev.text.replace(chr(10), r'\\N')}",
+            )
+            for ev in shifted
+        ]
+        os.makedirs(os.path.dirname(os.path.abspath(output_ass_path)), exist_ok=True)
+        AssScript(header=header, events=ass_events).save_to_file(output_ass_path)
+
+    return stats
+
+
+def diff_against_reference_ass(
+    aligned_ass_path: str,
+    reference_ass_path: str,
+    *,
+    overlap_tolerance: float = 0.6,
+) -> Dict:
+    """Compare aligned TW ASS against a Netflix reference ASS (e.g. ``.sushi.ass``).
+
+    Reports coverage ratio and lists unmatched reference intervals (such as
+    missing OP/ED lyrics, title cards, recap, or OCR dropouts) without blindly
+    overwriting Taiwanese dub terminology.
+    """
+    tw_script = AssScript.from_file(aligned_ass_path)
+    ref_script = AssScript.from_file(reference_ass_path)
+
+    tw_spans = [
+        (ev.start, ev.end)
+        for ev in tw_script.events
+        if ev.kind.lower() == "dialogue" and _extract_plain_text_from_ass_rest(ev.rest)
+    ]
+    ref_dialogues = [
+        (ev.start, ev.end, _extract_plain_text_from_ass_rest(ev.rest))
+        for ev in ref_script.events
+        if ev.kind.lower() == "dialogue" and _extract_plain_text_from_ass_rest(ev.rest)
+    ]
+    # Guard: some *.m4a.sushi.ass files in 1-123 are shifted Bilibili danmaku (>2500 lines)
+    if len(ref_dialogues) > 2500:
+        return {
+            "reference_file": os.path.basename(reference_ass_path),
+            "skipped_reason": f"reference file has {len(ref_dialogues)} events (looks like danmaku, not dialogue subtitles)",
+            "tw_dialogue_count": len(tw_spans),
+            "ref_dialogue_count": len(ref_dialogues),
+        }
+
+    matched = 0
+    missing_samples: List[Dict] = []
+    for rs, re_, rtxt in ref_dialogues:
+        hit = any(
+            (ts <= re_ + overlap_tolerance and te >= rs - overlap_tolerance)
+            for ts, te in tw_spans
+        )
+        if hit:
+            matched += 1
+        elif len(missing_samples) < 25:
+            missing_samples.append({
+                "start": round(rs, 2),
+                "end": round(re_, 2),
+                "ref_text": rtxt[:80],
+            })
+
+    total_ref = len(ref_dialogues)
+    coverage = (matched / total_ref) if total_ref > 0 else 1.0
+    return {
+        "reference_file": os.path.basename(reference_ass_path),
+        "tw_dialogue_count": len(tw_spans),
+        "ref_dialogue_count": total_ref,
+        "matched_ref_count": matched,
+        "coverage_ratio": round(coverage, 4),
+        "unmatched_ref_count": total_ref - matched,
+        "missing_samples": missing_samples,
+    }

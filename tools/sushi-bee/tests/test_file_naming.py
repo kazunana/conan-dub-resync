@@ -1,0 +1,370 @@
+"""Tests for sushibee.utils.file_naming."""
+
+import json
+import os
+import tempfile
+import pytest
+
+from sushibee.utils.file_naming import (
+    DEFAULT_EPISODE_PATTERNS,
+    AUDIO_EXTENSIONS,
+    VIDEO_EXTENSIONS,
+    SUBTITLE_EXTENSIONS,
+    MEDIA_EXTENSIONS,
+    FilePair,
+    BatchConfig,
+    extract_episode_number,
+    build_episode_index,
+    load_mapping,
+    validate_mapping,
+    reverse_mapping,
+    pair_files,
+    pair_shift_files,
+    parse_shift_file,
+    format_shift_file,
+    MappingError,
+)
+
+
+# ---------------------------------------------------------------------------
+# extract_episode_number
+# ---------------------------------------------------------------------------
+
+class TestExtractEpisodeNumber:
+    def test_ep_prefix(self):
+        assert extract_episode_number("EP1-test.mp3") == 1
+        assert extract_episode_number("EP01-test.mp3") == 1
+        assert extract_episode_number("ep12_title.m4a") == 12
+
+    def test_number_dash(self):
+        assert extract_episode_number("1-某话.mp3") == 1
+        assert extract_episode_number("42-episode.mp3") == 42
+
+    def test_number_dot(self):
+        assert extract_episode_number("1.m4a") == 1
+        assert extract_episode_number("123.m4a") == 123
+
+    def test_bare_number(self):
+        assert extract_episode_number("123.mp3") == 123
+
+    def test_no_match(self):
+        assert extract_episode_number("no_number_here.mp3") is None
+
+    def test_full_path(self):
+        assert extract_episode_number("/path/to/EP5-test.mp3") == 5
+
+    def test_custom_patterns(self):
+        patterns = [r"S(\d+)E(\d+)"]
+        # Only first capture group is used
+        assert extract_episode_number("S01E05.mp3", patterns=patterns) == 1
+
+    def test_case_insensitive(self):
+        assert extract_episode_number("ep5_test.mp3") == 5
+        assert extract_episode_number("EP5_test.mp3") == 5
+
+    def test_detective_conan_format(self):
+        # "Detective Conan Remastered 123.m4a" — no EP prefix, bare number
+        assert extract_episode_number("Detective Conan Remastered 123.m4a") == 123
+
+
+# ---------------------------------------------------------------------------
+# build_episode_index
+# ---------------------------------------------------------------------------
+
+class TestBuildEpisodeIndex:
+    def test_basic(self, tmp_path):
+        (tmp_path / "EP1-test.mp3").write_text("")
+        (tmp_path / "EP2-test.mp3").write_text("")
+        (tmp_path / "EP3-test.m4a").write_text("")
+
+        index = build_episode_index(str(tmp_path))
+        assert 1 in index
+        assert 2 in index
+        assert 3 in index
+        assert "EP1-test.mp3" in index[1]
+
+    def test_extension_filter(self, tmp_path):
+        (tmp_path / "EP1-test.mp3").write_text("")
+        (tmp_path / "EP1-test.ass").write_text("")
+
+        index = build_episode_index(str(tmp_path), extensions={".mp3"})
+        assert 1 in index
+        assert index[1].endswith(".mp3")
+
+    def test_nonexistent_dir(self):
+        index = build_episode_index("/nonexistent/path")
+        assert index == {}
+
+    def test_recursive(self, tmp_path):
+        subdir = tmp_path / "sub"
+        subdir.mkdir()
+        (subdir / "EP1-test.mp3").write_text("")
+        (tmp_path / "EP2-test.mp3").write_text("")
+
+        index = build_episode_index(str(tmp_path), recursive=True)
+        assert 1 in index
+        assert 2 in index
+
+    def test_no_files(self, tmp_path):
+        index = build_episode_index(str(tmp_path))
+        assert index == {}
+
+
+# ---------------------------------------------------------------------------
+# load_mapping
+# ---------------------------------------------------------------------------
+
+class TestLoadMapping:
+    def test_basic(self, tmp_path):
+        mapping = {"1": [1], "2": [2, 3]}  # split episode
+        path = tmp_path / "map.json"
+        path.write_text(json.dumps(mapping))
+
+        result = load_mapping(str(path))
+        assert result["1"] == [1]
+        assert result["2"] == [2, 3]
+
+    def test_single_value_normalized_to_list(self, tmp_path):
+        mapping = {"1": 1, "2": [2, 3]}
+        path = tmp_path / "map.json"
+        path.write_text(json.dumps(mapping))
+
+        result = load_mapping(str(path))
+        assert result["1"] == [1]
+        assert result["2"] == [2, 3]
+
+    def test_invalid_json_type(self, tmp_path):
+        path = tmp_path / "map.json"
+        path.write_text(json.dumps([1, 2, 3]))
+
+        with pytest.raises(MappingError):
+            load_mapping(str(path))
+
+    def test_string_values(self, tmp_path):
+        mapping = {"A": ["B"], "C": ["D", "E"]}
+        path = tmp_path / "map.json"
+        path.write_text(json.dumps(mapping))
+
+        result = load_mapping(str(path))
+        assert result["A"] == ["B"]
+        assert result["C"] == ["D", "E"]
+
+
+# ---------------------------------------------------------------------------
+# validate_mapping
+# ---------------------------------------------------------------------------
+
+class TestValidateMapping:
+    def test_valid(self):
+        mapping = {"1": [1], "2": [2, 3]}
+        warnings = validate_mapping(mapping)
+        assert warnings == []
+
+    def test_duplicate_a_episode(self):
+        mapping = {"1": [5], "2": [5]}  # A ep 5 used for both B1 and B2
+        warnings = validate_mapping(mapping)
+        assert any("5" in w for w in warnings)
+
+    def test_empty_list(self):
+        mapping = {"1": []}
+        warnings = validate_mapping(mapping)
+        assert len(warnings) > 0
+
+    def test_non_dict(self):
+        warnings = validate_mapping([1, 2, 3])
+        assert len(warnings) > 0
+
+    def test_non_list_value(self):
+        mapping = {"1": "not_a_list"}
+        warnings = validate_mapping(mapping)
+        assert any("should be a list" in w for w in warnings)
+
+
+# ---------------------------------------------------------------------------
+# reverse_mapping
+# ---------------------------------------------------------------------------
+
+class TestReverseMapping:
+    def test_basic(self):
+        mapping = {"1": [1], "2": [2, 3]}
+        reversed_map = reverse_mapping(mapping)
+        assert reversed_map["1"] == ["1"]
+        assert reversed_map["2"] == ["2"]
+        assert reversed_map["3"] == ["2"]
+
+    def test_one_to_many(self):
+        # B2 maps to A2 and A3; reversing: A2→[B2], A3→[B2]
+        mapping = {"2": [2, 3]}
+        reversed_map = reverse_mapping(mapping)
+        assert reversed_map["2"] == ["2"]
+        assert reversed_map["3"] == ["2"]
+
+    def test_string_keys(self):
+        mapping = {"A": ["X", "Y"]}
+        reversed_map = reverse_mapping(mapping)
+        assert reversed_map["X"] == ["A"]
+        assert reversed_map["Y"] == ["A"]
+
+    def test_empty_mapping(self):
+        assert reverse_mapping({}) == {}
+
+
+# ---------------------------------------------------------------------------
+# pair_files
+# ---------------------------------------------------------------------------
+
+class TestPairFiles:
+    def test_direct_matching(self, tmp_path):
+        src_dir = tmp_path / "src"
+        dst_dir = tmp_path / "dst"
+        src_dir.mkdir()
+        dst_dir.mkdir()
+
+        (src_dir / "EP1-test.mp3").write_text("")
+        (src_dir / "EP2-test.mp3").write_text("")
+        (dst_dir / "EP1-test.m4a").write_text("")
+        (dst_dir / "EP2-test.m4a").write_text("")
+
+        pairs = pair_files(str(src_dir), str(dst_dir))
+        assert len(pairs) == 2
+        assert pairs[0].episode == 1
+        assert pairs[1].episode == 2
+        assert not pairs[0].is_split
+
+    def test_with_mapping(self, tmp_path):
+        src_dir = tmp_path / "src"
+        dst_dir = tmp_path / "dst"
+        src_dir.mkdir()
+        dst_dir.mkdir()
+
+        # B ep 1 maps to A ep 1 and A ep 2 (split)
+        (src_dir / "EP1-test.mp3").write_text("")
+        (src_dir / "EP2-test.mp3").write_text("")
+        (dst_dir / "EP1-test.m4a").write_text("")
+
+        mapping = {"1": [1, 2]}
+        pairs = pair_files(str(src_dir), str(dst_dir), mapping=mapping)
+        assert len(pairs) == 1
+        assert pairs[0].is_split
+        assert len(pairs[0].src_files) == 2
+
+    def test_no_match(self, tmp_path):
+        src_dir = tmp_path / "src"
+        dst_dir = tmp_path / "dst"
+        src_dir.mkdir()
+        dst_dir.mkdir()
+
+        (src_dir / "EP1-test.mp3").write_text("")
+        (dst_dir / "EP2-test.m4a").write_text("")
+
+        pairs = pair_files(str(src_dir), str(dst_dir))
+        assert len(pairs) == 0
+
+    def test_file_pair_property(self):
+        pair = FilePair(episode=1, dst_file="B.m4a", src_files=["A1.mp3"])
+        assert pair.src_file == "A1.mp3"
+
+        pair_split = FilePair(episode=2, dst_file="B.m4a", src_files=["A1.mp3", "A2.mp3"])
+        with pytest.raises(ValueError):
+            _ = pair_split.src_file
+
+
+# ---------------------------------------------------------------------------
+# pair_shift_files
+# ---------------------------------------------------------------------------
+
+class TestPairShiftFiles:
+    def test_basic(self, tmp_path):
+        input_dir = tmp_path / "input"
+        shift_dir = tmp_path / "shifts"
+        input_dir.mkdir()
+        shift_dir.mkdir()
+
+        (input_dir / "EP1.ass").write_text("")
+        (input_dir / "EP2.ass").write_text("")
+        (shift_dir / "EP1_shift.txt").write_text("# shift")
+        (shift_dir / "EP2_shift.txt").write_text("# shift")
+
+        pairs = pair_shift_files(str(input_dir), str(shift_dir))
+        assert len(pairs) == 2
+
+    def test_missing_shift(self, tmp_path):
+        input_dir = tmp_path / "input"
+        shift_dir = tmp_path / "shifts"
+        input_dir.mkdir()
+        shift_dir.mkdir()
+
+        (input_dir / "EP1.ass").write_text("")
+        (input_dir / "EP2.ass").write_text("")
+        (shift_dir / "EP1_shift.txt").write_text("# shift")
+
+        pairs = pair_shift_files(str(input_dir), str(shift_dir))
+        assert len(pairs) == 1
+
+
+# ---------------------------------------------------------------------------
+# parse_shift_file
+# ---------------------------------------------------------------------------
+
+class TestParseShiftFile:
+    def test_basic(self, tmp_path):
+        content = """# EP1 shift
+# format: start end shift
+0.000 100.000 -0.176
+100.000 200.000 -5.098
+200.000 300.000 -4.889
+"""
+        path = tmp_path / "shift.txt"
+        path.write_text(content)
+
+        segments = parse_shift_file(str(path))
+        assert len(segments) == 3
+        assert segments[0] == (0.0, 100.0, -0.176)
+        assert segments[2] == (200.0, 300.0, -4.889)
+
+    def test_empty_file(self, tmp_path):
+        path = tmp_path / "empty.txt"
+        path.write_text("# only comments\n\n")
+
+        segments = parse_shift_file(str(path))
+        assert segments == []
+
+    def test_skip_invalid_lines(self, tmp_path):
+        content = """# header
+0.0 100.0 -0.5
+invalid line here
+100.0 200.0 -1.0
+"""
+        path = tmp_path / "shift.txt"
+        path.write_text(content)
+
+        segments = parse_shift_file(str(path))
+        assert len(segments) == 2
+
+
+# ---------------------------------------------------------------------------
+# format_shift_file
+# ---------------------------------------------------------------------------
+
+class TestFormatShiftFile:
+    def test_basic(self):
+        segments = [(0.0, 100.0, -0.5), (100.0, 200.0, -1.0)]
+        content = format_shift_file(segments, episode=1)
+
+        assert "EP1" in content
+        assert "0.000 100.000 -0.500" in content
+        assert "segments: 2" in content
+
+    def test_with_durations(self):
+        segments = [(0.0, 100.0, -0.5)]
+        content = format_shift_file(
+            segments, episode=5, src_duration=100.0, dst_duration=99.5,
+            valid_count=200, total_count=210,
+        )
+
+        assert "src duration: 100.000s" in content
+        assert "valid: 200/210" in content
+
+    def test_empty_segments(self):
+        content = format_shift_file([], episode=1)
+        assert "segments: 0" in content

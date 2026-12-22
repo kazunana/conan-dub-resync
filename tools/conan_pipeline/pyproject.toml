@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "conan-pipeline"
+version = "0.2.0"
+description = "Deterministic Detective Conan TW Dub, Subtitle, and Danmaku Alignment Engine (Phase 1 & Phase 2 Mac mini)"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "numpy>=1.26",
+    "scipy>=1.11",
+    "opencv-python-headless>=4.8",
+    "openpyxl>=3.1",
+]
+
+[project.optional-dependencies]
+demucs = [
+    "torch>=2.2",
+    "torchaudio>=2.2",
+    "demucs>=4.0",
+]
+dev = [
+    "pytest>=8.0",
+]
+
+[project.scripts]
+conan-pipeline = "conan_pipeline.cli:main"
+conan-phase2 = "conan_pipeline.phase2.cli:main"
+
+[tool.setuptools.packages.find]
+where = [".."]
+include = ["conan_pipeline*"]
