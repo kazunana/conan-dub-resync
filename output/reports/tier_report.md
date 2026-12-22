@@ -1,12 +1,9 @@
 # 柯南全集三档质量分类校对总表（tier_report.md）
 
-> 更新时间：`2026-12-22T13:24:26.676121+00:00` | 已处理 **`286`** 集： **Tier A（优）`252`** / **Tier B（建议抽检）`32`** / **Tier C（异常阻断）`2`**
+> 更新时间：`2026-12-22T14:01:19.071581+00:00` | 已处理 **`288`** 集： **Tier A（优）`256`** / **Tier B（建议抽检）`32`** / **Tier C（异常阻断）`0`**
 
-## 1. Tier C — 异常阻断 / 待 MBP 排查（2 集）
-| B日集号 | A源 | 标题 | 状态 | 方案 | 有效率 | 回环(ms) | L1→最终直检(ms) | 备注 |
-| :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
-| EP0129 | `[136, 137, 138, 139]` | 来自黑暗组织的女子 | `pending` | `l1_baseline` | 65.7% | 28.8 | +88 → **+88** | shift divergence span=802.7s > 765s |
-| EP0263 | `[282, 283, 284, 285]` | 大阪双重谜案浪花剑客与太阁之城（2小时特别版） | `pending` | `l1_baseline` | 90.7% | 0.2 | +47 → **+47** | /dur_A - dur_B/ = 742.0s > 720s (suspected mapping mismatch) |
+## 1. Tier C — 异常阻断 / 待 MBP 排查（0 集）
+_暂无_
 
 ## 2. Tier B — 已上传但建议抽检（32 集）
 | B日集号 | A源 | 标题 | 状态 | 方案 | 有效率 | 回环(ms) | L1→最终直检(ms) | 备注 |
@@ -25,7 +22,7 @@
 | EP0023 | `[24]` | 豪华客轮连续杀人事件（下集） | `cleaned` | `alg2_dsp_dp` | 30.4% | 33.3 | +371 → **-11** | valid_rate=30.4% < 50% |
 | EP0024 | `[25]` | 谜之美少女失忆事件 | `cleaned` | `l1_baseline` | 26.6% | 14.2 | +13 → **+13** | valid_rate=26.6% < 50% |
 | EP0026 | `[27]` | 爱犬约翰杀人事件 | `cleaned` | `alg2_dsp_dp` | 100.0% | 41.3 | +84 → **+35** | round-trip median lag=41.3ms > 40ms |
-| EP0049 | `[50]` | 外交官杀人事件（下集） | `uploaded` | `l1_baseline` | 97.9% | 42.4 | -13 → **-13** | round-trip median lag=42.4ms > 40ms |
+| EP0049 | `[50]` | 外交官杀人事件（下集） | `cleaned` | `l1_baseline` | 97.9% | 42.4 | -13 → **-13** | round-trip median lag=42.4ms > 40ms |
 | EP0131 | `[141]` | 竞技场无差别胁迫事件（下集） | `cleaned` | `alg2_dsp_dp` | 45.3% | 23.7 | +81 → **+4** | valid_rate=45.3% < 50% |
 | EP0134 | `[144]` | 魔术爱好者杀人事件（解决篇） | `cleaned` | `alg2_dsp_dp` | 67.2% | 20.8 | +142 → **+3** | fragmented segments (total=20, short<20s=5) |
 | EP0135 | `[145]` | 消失的凶器搜查事件 | `cleaned` | `l1_baseline` | 55.5% | 10.7 | +42 → **+42** | fragmented segments (total=23, short<20s=5) |
@@ -44,7 +41,7 @@
 | EP0207 | `[222]` | 无与伦比的名推理 | `cleaned` | `l1_baseline` | 43.7% | 52.3 | -25 → **-25** | valid_rate=43.7% < 50%; round-trip median lag=52.3ms > 40ms |
 | EP0218 | `[234]` | 目暮尘封的秘密（下集） | `cleaned` | `l1_baseline` | 47.0% | 29.7 | +32 → **+32** | valid_rate=47.0% < 50% |
 
-## 3. Tier A — 自动达标（252 集）
+## 3. Tier A — 自动达标（256 集）
 | B日集号 | A源 | 标题 | 状态 | 方案 | 有效率 | 回环(ms) | L1→最终直检(ms) | 备注 |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
 | EP0001 | `[1]` | 云霄飞车杀人事件 | `cleaned` | `alg2_dsp_dp (24→23.976)` | 99.6% | 0.0 | -120 → **-4** | All deterministic & acoustic sync gates passed |
@@ -88,6 +85,7 @@
 | EP0126 | `[133]` | 旅行戏团杀人事件（上集） | `cleaned` | `l1_baseline` | 77.7% | 28.8 | +45 → **+45** | All deterministic & acoustic sync gates passed |
 | EP0127 | `[134]` | 旅行戏团杀人事件（下集） | `cleaned` | `l1_baseline` | 62.9% | 26.2 | -16 → **-16** | All deterministic & acoustic sync gates passed |
 | EP0128 | `[135]` | 黑暗组织十亿元抢劫事件 | `cleaned` | `l1_baseline` | 57.0% | 31.4 | +31 → **+31** | All deterministic & acoustic sync gates passed |
+| EP0129 | `[136, 137, 138, 139]` | 来自黑暗组织的女子 | `uploaded` | `alg2_dsp_dp` | 70.7% | 28.8 | +88 → **+22** | All deterministic & acoustic sync gates passed |
 | EP0130 | `[140]` | 竞技场无差别胁迫事件（上集） | `cleaned` | `alg2_dsp_dp` | 64.5% | 24.8 | +154 → **-2** | All deterministic & acoustic sync gates passed |
 | EP0132 | `[142]` | 魔术爱好者杀人事件（事件篇） | `cleaned` | `alg2_dsp_dp` | 98.0% | 35.7 | -7 → **+5** | All deterministic & acoustic sync gates passed |
 | EP0133 | `[143]` | 魔术爱好者杀人事件（疑惑篇） | `cleaned` | `alg2_dsp_dp` | 54.3% | 27.8 | +123 → **+1** | All deterministic & acoustic sync gates passed |
@@ -160,6 +158,7 @@
 | EP0215 | `[231]` | 复仇海湾（上集） | `cleaned` | `alg2_dsp_dp` | 76.4% | 31.2 | +88 → **+8** | All deterministic & acoustic sync gates passed |
 | EP0216 | `[232]` | 复仇海湾（下集） | `cleaned` | `alg2_dsp_dp` | 76.9% | 32.0 | +110 → **+41** | All deterministic & acoustic sync gates passed |
 | EP0217 | `[233]` | 目暮尘封的秘密（上集） | `cleaned` | `l1_baseline` | 75.1% | 25.5 | +40 → **+40** | All deterministic & acoustic sync gates passed |
+| EP0263 | `[282, 283, 284, 285]` | 大阪双重谜案浪花剑客与太阁之城（2小时特别版） | `uploaded` | `alg2_dsp_dp` | 88.5% | 0.2 | +66 → **-0** | All deterministic & acoustic sync gates passed |
 | EP0264 | `[286]` | 法庭的对决 妃VS小五郎（上集） | `cleaned` | `l1_baseline` | 59.0% | 1.3 | +28 → **+28** | All deterministic & acoustic sync gates passed |
 | EP0265 | `[287]` | 法庭的对决 妃VS小五郎（下集） | `cleaned` | `alg2_dsp_dp` | 59.8% | 1.4 | +129 → **+1** | All deterministic & acoustic sync gates passed |
 | EP0266 | `[288]` | 情人节的真相（事件篇） | `cleaned` | `l1_baseline` | 83.2% | 0.8 | +1 → **+1** | All deterministic & acoustic sync gates passed |
@@ -299,4 +298,6 @@
 | EP0400 | `[434]` | 心存疑惑的小兰 | `cleaned` | `l1_baseline` | 96.9% | 0.1 | -18 → **-18** | All deterministic & acoustic sync gates passed |
 | EP0401 | `[435]` | 珠宝强盗现行犯（上集） | `cleaned` | `alg2_dsp_dp` | 97.9% | 0.1 | -53 → **-2** | All deterministic & acoustic sync gates passed |
 | EP0402 | `[436]` | 珠宝强盗现行犯（下集） | `cleaned` | `l1_baseline` | 96.5% | 0.1 | -27 → **-27** | All deterministic & acoustic sync gates passed |
+| EP0403 | `[437]` | 不可思议的天使之馆（上集） | `uploaded` | `l1_baseline` | 97.3% | 0.1 | -16 → **-16** | All deterministic & acoustic sync gates passed |
+| EP0404 | `[438]` | 不可思议的天使之馆（下集） | `uploaded` | `l1_baseline` | 96.9% | 0.3 | -2 → **-2** | All deterministic & acoustic sync gates passed |
 

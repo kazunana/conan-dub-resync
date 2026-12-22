@@ -1,28 +1,28 @@
 {
-  "updated_at": "2026-12-22T13:24:26.676121+00:00",
+  "updated_at": "2026-12-22T14:01:19.071581+00:00",
   "total_episodes": 800,
-  "completed_or_skipped": 283,
-  "completion_pct": 35.38,
+  "completed_or_skipped": 284,
+  "completion_pct": 35.5,
   "states": {
-    "pending": 515,
+    "pending": 511,
     "downloaded": 0,
     "shifted": 0,
     "applied": 0,
     "verified": 0,
     "retry_or_review": 1,
     "needs_mbp": 0,
-    "uploaded": 1,
-    "cleaned": 283,
+    "uploaded": 4,
+    "cleaned": 284,
     "skipped_no_source": 0
   },
   "tiers": {
-    "A": 252,
+    "A": 256,
     "B": 32,
-    "C": 2
+    "C": 0
   },
   "refinement_methods": {
-    "alg2_dsp_dp": 113,
-    "l1_baseline": 171
+    "alg2_dsp_dp": 115,
+    "l1_baseline": 173
   },
   "needs_mbp": [],
   "tier_b_review": [
@@ -155,7 +155,7 @@
     {
       "b_ep": 49,
       "title_cn": "外交官杀人事件（下集）",
-      "state": "uploaded",
+      "state": "cleaned",
       "tier": "B",
       "valid_rate": 0.9793,
       "tw_median_lag_ms": -13.38,
