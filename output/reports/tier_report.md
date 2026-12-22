@@ -1,6 +1,6 @@
 # 柯南全集三档质量分类校对总表（tier_report.md）
 
-> 更新时间：`2026-12-22T18:16:13.014478+00:00` | 已处理 **`426`** 集： **Tier A（优）`392`** / **Tier B（建议抽检）`33`** / **Tier C（异常阻断）`1`**
+> 更新时间：`2026-12-22T18:23:10.994533+00:00` | 已处理 **`432`** 集： **Tier A（优）`398`** / **Tier B（建议抽检）`33`** / **Tier C（异常阻断）`1`**
 
 ## 1. Tier C — 异常阻断 / 待 MBP 排查（1 集）
 | B日集号 | A源 | 标题 | 状态 | 方案 | 有效率 | 回环(ms) | L1→最终直检(ms) | 备注 |
@@ -44,7 +44,7 @@
 | EP0218 | `[234]` | 目暮尘封的秘密（下集） | `cleaned` | `l1_baseline` | 47.0% | 29.7 | +32 → **+32** | valid_rate=47.0% < 50% |
 | EP0437 | `[475]` | 上户彩与新一 四年前的约定 | `cleaned` | `l1_baseline` | 97.0% | 0.4 | +208 → **+208** | direct B台↔B日 acoustic lag=+208ms (possible A台 vs A日 source offset!); direct B台↔B日 drift=+253ms across episode |
 
-## 3. Tier A — 自动达标（392 集）
+## 3. Tier A — 自动达标（398 集）
 | B日集号 | A源 | 标题 | 状态 | 方案 | 有效率 | 回环(ms) | L1→最终直检(ms) | 备注 |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
 | EP0001 | `[1]` | 云霄飞车杀人事件 | `cleaned` | `alg2_dsp_dp (24→23.976)` | 99.6% | 0.0 | -120 → **-4** | All deterministic & acoustic sync gates passed |
@@ -433,10 +433,16 @@
 | EP0534 | `[585]` | 新伤痕和吹口哨的男子 | `cleaned` | `l1_baseline` | 96.9% | 0.5 | +30 → **+30** | All deterministic & acoustic sync gates passed |
 | EP0535 | `[586]` | 旧伤痕和刑警之魂 | `cleaned` | `l1_baseline` | 96.9% | 0.4 | +26 → **+26** | All deterministic & acoustic sync gates passed |
 | EP0536 | `[587]` | 消失名画的秘密 | `cleaned` | `l1_baseline` | 98.6% | 0.3 | +24 → **+24** | All deterministic & acoustic sync gates passed |
-| EP0537 | `[588]` | 怪盗基德VS最强金库（上集） | `uploaded` | `l1_baseline` | 96.5% | 0.1 | +29 → **+29** | All deterministic & acoustic sync gates passed |
-| EP0538 | `[589]` | 怪盗基德VS最强金库（下集） | `uploaded` | `l1_baseline` | 100.0% | 0.3 | +39 → **+39** | All deterministic & acoustic sync gates passed |
-| EP0539 | `[590]` | 给愚者的遗产 | `uploaded` | `l1_baseline` | 96.9% | 0.2 | +51 → **+51** | All deterministic & acoustic sync gates passed |
-| EP0540 | `[591]` | 毛利小五郎侦探歇业之日（上集） | `uploaded` | `l1_baseline` | 97.0% | 0.2 | +42 → **+42** | All deterministic & acoustic sync gates passed |
-| EP0541 | `[592]` | 毛利小五郎侦探歇业之日（下集） | `uploaded` | `l1_baseline` | 97.0% | 0.2 | +17 → **+17** | All deterministic & acoustic sync gates passed |
-| EP0542 | `[593]` | 鱼儿消失的一角岩（上集） | `uploaded` | `l1_baseline` | 97.9% | 0.1 | +4 → **+4** | All deterministic & acoustic sync gates passed |
+| EP0537 | `[588]` | 怪盗基德VS最强金库（上集） | `cleaned` | `l1_baseline` | 96.5% | 0.1 | +29 → **+29** | All deterministic & acoustic sync gates passed |
+| EP0538 | `[589]` | 怪盗基德VS最强金库（下集） | `cleaned` | `l1_baseline` | 100.0% | 0.3 | +39 → **+39** | All deterministic & acoustic sync gates passed |
+| EP0539 | `[590]` | 给愚者的遗产 | `cleaned` | `l1_baseline` | 96.9% | 0.2 | +51 → **+51** | All deterministic & acoustic sync gates passed |
+| EP0540 | `[591]` | 毛利小五郎侦探歇业之日（上集） | `cleaned` | `l1_baseline` | 97.0% | 0.2 | +42 → **+42** | All deterministic & acoustic sync gates passed |
+| EP0541 | `[592]` | 毛利小五郎侦探歇业之日（下集） | `cleaned` | `l1_baseline` | 97.0% | 0.2 | +17 → **+17** | All deterministic & acoustic sync gates passed |
+| EP0542 | `[593]` | 鱼儿消失的一角岩（上集） | `cleaned` | `l1_baseline` | 97.9% | 0.1 | +4 → **+4** | All deterministic & acoustic sync gates passed |
+| EP0543 | `[594]` | 鱼儿消失的一角岩（下集） | `uploaded` | `l1_baseline` | 97.0% | 0.2 | -8 → **-8** | All deterministic & acoustic sync gates passed |
+| EP0544 | `[595]` | 弹奏不和谐之音的手 | `uploaded` | `l1_baseline` | 98.9% | 0.3 | -20 → **-20** | All deterministic & acoustic sync gates passed |
+| EP0545 | `[596]` | 雾中惨叫的魔女（上集） | `uploaded` | `l1_baseline` | 99.9% | 0.2 | -28 → **-28** | All deterministic & acoustic sync gates passed |
+| EP0546 | `[597]` | 雾中惨叫的魔女（下集） | `uploaded` | `l1_baseline` | 96.8% | 0.2 | +29 → **+29** | All deterministic & acoustic sync gates passed |
+| EP0547 | `[598]` | 和绑架犯在一起的两天（第一天） | `uploaded` | `l1_baseline` | 97.9% | 0.2 | +6 → **+6** | All deterministic & acoustic sync gates passed |
+| EP0548 | `[599]` | 和绑架犯在一起的两天（第二天） | `uploaded` | `l1_baseline` | 97.0% | 0.4 | -11 → **-11** | All deterministic & acoustic sync gates passed |
 
