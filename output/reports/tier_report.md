@@ -1,6 +1,6 @@
 # 柯南全集三档质量分类校对总表（tier_report.md）
 
-> 更新时间：`2026-12-22T19:01:46.043525+00:00` | 已处理 **`462`** 集： **Tier A（优）`428`** / **Tier B（建议抽检）`33`** / **Tier C（异常阻断）`1`**
+> 更新时间：`2026-12-22T19:08:31.271403+00:00` | 已处理 **`468`** 集： **Tier A（优）`434`** / **Tier B（建议抽检）`33`** / **Tier C（异常阻断）`1`**
 
 ## 1. Tier C — 异常阻断 / 待 MBP 排查（1 集）
 | B日集号 | A源 | 标题 | 状态 | 方案 | 有效率 | 回环(ms) | L1→最终直检(ms) | 备注 |
@@ -44,7 +44,7 @@
 | EP0218 | `[234]` | 目暮尘封的秘密（下集） | `cleaned` | `l1_baseline` | 47.0% | 29.7 | +32 → **+32** | valid_rate=47.0% < 50% |
 | EP0437 | `[475]` | 上户彩与新一 四年前的约定 | `cleaned` | `l1_baseline` | 97.0% | 0.4 | +208 → **+208** | direct B台↔B日 acoustic lag=+208ms (possible A台 vs A日 source offset!); direct B台↔B日 drift=+253ms across episode |
 
-## 3. Tier A — 自动达标（428 集）
+## 3. Tier A — 自动达标（434 集）
 | B日集号 | A源 | 标题 | 状态 | 方案 | 有效率 | 回环(ms) | L1→最终直检(ms) | 备注 |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
 | EP0001 | `[1]` | 云霄飞车杀人事件 | `cleaned` | `alg2_dsp_dp (24→23.976)` | 99.6% | 0.0 | -120 → **-4** | All deterministic & acoustic sync gates passed |
@@ -469,10 +469,16 @@
 | EP0570 | `[621]` | 证实几率为零的犯罪 | `cleaned` | `l1_baseline` | 99.5% | 0.3 | +25 → **+25** | All deterministic & acoustic sync gates passed |
 | EP0571 | `[622]` | 妖怪仓库的寻宝战争（上集） | `cleaned` | `l1_baseline` | 97.8% | 0.2 | +29 → **+29** | All deterministic & acoustic sync gates passed |
 | EP0572 | `[623]` | 妖怪仓库的寻宝战争（下集） | `cleaned` | `alg2_dsp_dp` | 96.8% | 0.3 | -69 → **+0** | All deterministic & acoustic sync gates passed |
-| EP0573 | `[624]` | 令人害羞的护身符的下落（上集） | `uploaded` | `l1_baseline` | 97.8% | 0.3 | +29 → **+29** | All deterministic & acoustic sync gates passed |
-| EP0574 | `[625]` | 令人害羞的护身符的下落（下集） | `uploaded` | `l1_baseline` | 96.4% | 0.4 | +28 → **+28** | All deterministic & acoustic sync gates passed |
-| EP0575 | `[626]` | 黑色洋装的不在场证明（上集） | `uploaded` | `alg2_dsp_dp` | 97.7% | 0.1 | +115 → **+8** | All deterministic & acoustic sync gates passed |
-| EP0576 | `[627]` | 黑色洋装的不在场证明（下集） | `uploaded` | `l1_baseline` | 98.3% | 0.1 | +27 → **+27** | All deterministic & acoustic sync gates passed |
-| EP0577 | `[628]` | 萤火虫照亮的真相 | `uploaded` | `l1_baseline` | 97.0% | 0.0 | +30 → **+30** | All deterministic & acoustic sync gates passed |
-| EP0578 | `[629]` | 引发危机的红色前兆 | `uploaded` | `l1_baseline` | 99.9% | 0.4 | +43 → **+43** | All deterministic & acoustic sync gates passed |
+| EP0573 | `[624]` | 令人害羞的护身符的下落（上集） | `cleaned` | `l1_baseline` | 97.8% | 0.3 | +29 → **+29** | All deterministic & acoustic sync gates passed |
+| EP0574 | `[625]` | 令人害羞的护身符的下落（下集） | `cleaned` | `l1_baseline` | 96.4% | 0.4 | +28 → **+28** | All deterministic & acoustic sync gates passed |
+| EP0575 | `[626]` | 黑色洋装的不在场证明（上集） | `cleaned` | `alg2_dsp_dp` | 97.7% | 0.1 | +115 → **+8** | All deterministic & acoustic sync gates passed |
+| EP0576 | `[627]` | 黑色洋装的不在场证明（下集） | `cleaned` | `l1_baseline` | 98.3% | 0.1 | +27 → **+27** | All deterministic & acoustic sync gates passed |
+| EP0577 | `[628]` | 萤火虫照亮的真相 | `cleaned` | `l1_baseline` | 97.0% | 0.0 | +30 → **+30** | All deterministic & acoustic sync gates passed |
+| EP0578 | `[629]` | 引发危机的红色前兆 | `cleaned` | `l1_baseline` | 99.9% | 0.4 | +43 → **+43** | All deterministic & acoustic sync gates passed |
+| EP0579 | `[630]` | 黑色13的暗示 | `uploaded` | `l1_baseline` | 97.7% | 0.3 | +30 → **+30** | All deterministic & acoustic sync gates passed |
+| EP0580 | `[631]` | 步步逼近的黑色期限 | `uploaded` | `l1_baseline` | 97.9% | 0.2 | +45 → **+45** | All deterministic & acoustic sync gates passed |
+| EP0581 | `[632]` | 摇曳的红色目标 | `uploaded` | `l1_baseline` | 100.0% | 0.2 | +58 → **+58** | All deterministic & acoustic sync gates passed |
+| EP0582 | `[633]` | 僵尸死亡之夜 | `uploaded` | `l1_baseline` | 98.4% | 0.1 | +28 → **+28** | All deterministic & acoustic sync gates passed |
+| EP0583 | `[634]` | 小林老师的恋情 | `uploaded` | `l1_baseline` | 97.9% | 0.2 | +28 → **+28** | All deterministic & acoustic sync gates passed |
+| EP0584 | `[635]` | 白鸟警官的失恋 | `uploaded` | `l1_baseline` | 97.8% | 0.2 | +27 → **+27** | All deterministic & acoustic sync gates passed |
 
