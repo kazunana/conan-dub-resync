@@ -1,11 +1,11 @@
 # 柯南全集三档质量分类校对总表（tier_report.md）
 
-> 更新时间：`2026-12-22T15:22:53.811557+00:00` | 已处理 **`318`** 集： **Tier A（优）`286`** / **Tier B（建议抽检）`32`** / **Tier C（异常阻断）`0`**
+> 更新时间：`2026-12-22T15:33:04.851358+00:00` | 已处理 **`324`** 集： **Tier A（优）`291`** / **Tier B（建议抽检）`33`** / **Tier C（异常阻断）`0`**
 
 ## 1. Tier C — 异常阻断 / 待 MBP 排查（0 集）
 _暂无_
 
-## 2. Tier B — 已上传但建议抽检（32 集）
+## 2. Tier B — 已上传但建议抽检（33 集）
 | B日集号 | A源 | 标题 | 状态 | 方案 | 有效率 | 回环(ms) | L1→最终直检(ms) | 备注 |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
 | EP0010 | `[10]` | 足球选手恐吓事件 | `cleaned` | `alg2_dsp_dp` | 38.4% | 21.8 | +44 → **+5** | valid_rate=38.4% < 50% |
@@ -40,8 +40,9 @@ _暂无_
 | EP0204 | `[219]` | 黑色伊卡洛斯之翼（下集） | `cleaned` | `alg2_dsp_dp` | 97.3% | 54.7 | -95 → **-0** | round-trip median lag=54.7ms > 40ms |
 | EP0207 | `[222]` | 无与伦比的名推理 | `cleaned` | `l1_baseline` | 43.7% | 52.3 | -25 → **-25** | valid_rate=43.7% < 50%; round-trip median lag=52.3ms > 40ms |
 | EP0218 | `[234]` | 目暮尘封的秘密（下集） | `cleaned` | `l1_baseline` | 47.0% | 29.7 | +32 → **+32** | valid_rate=47.0% < 50% |
+| EP0437 | `[475]` | 上户彩与新一 四年前的约定 | `uploaded` | `l1_baseline` | 97.0% | 0.4 | +208 → **+208** | direct B台↔B日 acoustic lag=+208ms (possible A台 vs A日 source offset!); direct B台↔B日 drift=+253ms across episode |
 
-## 3. Tier A — 自动达标（286 集）
+## 3. Tier A — 自动达标（291 集）
 | B日集号 | A源 | 标题 | 状态 | 方案 | 有效率 | 回环(ms) | L1→最终直检(ms) | 备注 |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
 | EP0001 | `[1]` | 云霄飞车杀人事件 | `cleaned` | `alg2_dsp_dp (24→23.976)` | 99.6% | 0.0 | -120 → **-4** | All deterministic & acoustic sync gates passed |
@@ -324,10 +325,15 @@ _暂无_
 | EP0426 | `[464]` | 给小兰的情书 | `cleaned` | `l1_baseline` | 96.8% | 0.2 | +22 → **+22** | All deterministic & acoustic sync gates passed |
 | EP0427 | `[465]` | 超秘密的上学路（上集） | `cleaned` | `l1_baseline` | 96.0% | 0.2 | +19 → **+19** | All deterministic & acoustic sync gates passed |
 | EP0428 | `[466]` | 超秘密的上学路（下集） | `cleaned` | `l1_baseline` | 96.8% | 0.5 | +44 → **+44** | All deterministic & acoustic sync gates passed |
-| EP0429 | `[467]` | 再也回不去的两人（上集） | `uploaded` | `alg2_dsp_dp` | 95.3% | 0.5 | +100 → **+2** | All deterministic & acoustic sync gates passed |
-| EP0430 | `[468]` | 再也回不去的两人（下集） | `uploaded` | `l1_baseline` | 96.7% | 0.2 | +27 → **+27** | All deterministic & acoustic sync gates passed |
-| EP0431 | `[469]` | 总局刑警恋爱物语7（上集） | `uploaded` | `l1_baseline` | 97.0% | 0.2 | +55 → **+55** | All deterministic & acoustic sync gates passed |
-| EP0432 | `[470]` | 总局刑警恋爱物语7（下集） | `uploaded` | `alg2_dsp_dp` | 96.9% | 0.3 | +99 → **-1** | All deterministic & acoustic sync gates passed |
-| EP0433 | `[471]` | 柯南怪小孩 | `uploaded` | `alg2_dsp_dp` | 93.1% | 0.2 | +123 → **+6** | All deterministic & acoustic sync gates passed |
-| EP0434 | `[472]` | 名犬克尔立大功 | `uploaded` | `l1_baseline` | 96.5% | 0.2 | +24 → **+24** | All deterministic & acoustic sync gates passed |
+| EP0429 | `[467]` | 再也回不去的两人（上集） | `cleaned` | `alg2_dsp_dp` | 95.3% | 0.5 | +100 → **+2** | All deterministic & acoustic sync gates passed |
+| EP0430 | `[468]` | 再也回不去的两人（下集） | `cleaned` | `l1_baseline` | 96.7% | 0.2 | +27 → **+27** | All deterministic & acoustic sync gates passed |
+| EP0431 | `[469]` | 总局刑警恋爱物语7（上集） | `cleaned` | `l1_baseline` | 97.0% | 0.2 | +55 → **+55** | All deterministic & acoustic sync gates passed |
+| EP0432 | `[470]` | 总局刑警恋爱物语7（下集） | `cleaned` | `alg2_dsp_dp` | 96.9% | 0.3 | +99 → **-1** | All deterministic & acoustic sync gates passed |
+| EP0433 | `[471]` | 柯南怪小孩 | `cleaned` | `alg2_dsp_dp` | 93.1% | 0.2 | +123 → **+6** | All deterministic & acoustic sync gates passed |
+| EP0434 | `[472]` | 名犬克尔立大功 | `cleaned` | `l1_baseline` | 96.5% | 0.2 | +24 → **+24** | All deterministic & acoustic sync gates passed |
+| EP0435 | `[473]` | 侦探团特别专访（上集） | `uploaded` | `l1_baseline` | 97.0% | 0.1 | +36 → **+36** | All deterministic & acoustic sync gates passed |
+| EP0436 | `[474]` | 侦探团特别专访（下集） | `uploaded` | `l1_baseline` | 96.9% | 0.0 | +24 → **+24** | All deterministic & acoustic sync gates passed |
+| EP0438 | `[476]` | 钓鱼邮件追查记 | `uploaded` | `l1_baseline` | 97.0% | 0.4 | +2 → **+2** | All deterministic & acoustic sync gates passed |
+| EP0439 | `[477]` | 然后最好无人生还 | `uploaded` | `alg2_dsp_dp` | 97.0% | 0.2 | +43 → **-12** | All deterministic & acoustic sync gates passed |
+| EP0440 | `[478]` | 极限飞车特技 | `uploaded` | `alg2_dsp_dp` | 97.0% | 0.4 | +11 → **+1** | All deterministic & acoustic sync gates passed |
 

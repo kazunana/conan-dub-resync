@@ -1,10 +1,10 @@
 {
-  "updated_at": "2026-12-22T15:22:53.811557+00:00",
+  "updated_at": "2026-12-22T15:33:04.851358+00:00",
   "total_episodes": 800,
-  "completed_or_skipped": 312,
-  "completion_pct": 39.0,
+  "completed_or_skipped": 318,
+  "completion_pct": 39.75,
   "states": {
-    "pending": 481,
+    "pending": 475,
     "downloaded": 0,
     "shifted": 0,
     "applied": 0,
@@ -12,17 +12,17 @@
     "retry_or_review": 1,
     "needs_mbp": 0,
     "uploaded": 6,
-    "cleaned": 312,
+    "cleaned": 318,
     "skipped_no_source": 0
   },
   "tiers": {
-    "A": 286,
-    "B": 32,
+    "A": 291,
+    "B": 33,
     "C": 0
   },
   "refinement_methods": {
-    "alg2_dsp_dp": 121,
-    "l1_baseline": 197
+    "alg2_dsp_dp": 123,
+    "l1_baseline": 201
   },
   "needs_mbp": [],
   "tier_b_review": [
@@ -312,6 +312,15 @@
       "tier": "B",
       "valid_rate": 0.47,
       "tw_median_lag_ms": 31.96,
+      "error_reason": null
+    },
+    {
+      "b_ep": 437,
+      "title_cn": "上户彩与新一 四年前的约定",
+      "state": "uploaded",
+      "tier": "B",
+      "valid_rate": 0.9696,
+      "tw_median_lag_ms": 208.33,
       "error_reason": null
     }
   ]

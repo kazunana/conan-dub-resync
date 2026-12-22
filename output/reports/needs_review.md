@@ -1,6 +1,6 @@
 # 柯南对齐质量复核清单（needs_review.md）
 
-> 更新时间：`2026-12-22T15:21:45.894725+00:00`  |  总计 `318` 集：Tier A `286` / Tier B `32` / Tier C `0`
+> 更新时间：`2026-12-22T15:32:05.749292+00:00`  |  总计 `324` 集：Tier A `291` / Tier B `33` / Tier C `0`
 
 | B日集号 | A源集号 | 标题 | 等级 | 有效率 | 时长差 | 回环延迟(A日→B日) | 直检延迟(B台↔B日) | 异常说明 |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
@@ -36,3 +36,4 @@
 | EP0204 | [219] | 黑色伊卡洛斯之翼（下集） | **Tier B** | 97.3% | 0.000s | 54.67ms | -0ms | round-trip median lag=54.7ms > 40ms |
 | EP0207 | [222] | 无与伦比的名推理 | **Tier B** | 43.7% | 0.000s | 52.33ms | -25ms | valid_rate=43.7% < 50%；round-trip median lag=52.3ms > 40ms |
 | EP0218 | [234] | 目暮尘封的秘密（下集） | **Tier B** | 47.0% | 0.000s | 29.67ms | +32ms | valid_rate=47.0% < 50% |
+| EP0437 | [475] | 上户彩与新一 四年前的约定 | **Tier B** | 97.0% | 0.000s | 0.42ms | +208ms | direct B台↔B日 acoustic lag=+208ms (possible A台 vs A日 source offset!)；direct B台↔B日 drift=+253ms across episode |
