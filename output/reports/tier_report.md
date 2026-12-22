@@ -1,6 +1,6 @@
 # 柯南全集三档质量分类校对总表（tier_report.md）
 
-> 更新时间：`2026-12-22T16:34:56.819588+00:00` | 已处理 **`360`** 集： **Tier A（优）`327`** / **Tier B（建议抽检）`33`** / **Tier C（异常阻断）`0`**
+> 更新时间：`2026-12-22T16:47:09.228093+00:00` | 已处理 **`366`** 集： **Tier A（优）`333`** / **Tier B（建议抽检）`33`** / **Tier C（异常阻断）`0`**
 
 ## 1. Tier C — 异常阻断 / 待 MBP 排查（0 集）
 _暂无_
@@ -42,7 +42,7 @@ _暂无_
 | EP0218 | `[234]` | 目暮尘封的秘密（下集） | `cleaned` | `l1_baseline` | 47.0% | 29.7 | +32 → **+32** | valid_rate=47.0% < 50% |
 | EP0437 | `[475]` | 上户彩与新一 四年前的约定 | `cleaned` | `l1_baseline` | 97.0% | 0.4 | +208 → **+208** | direct B台↔B日 acoustic lag=+208ms (possible A台 vs A日 source offset!); direct B台↔B日 drift=+253ms across episode |
 
-## 3. Tier A — 自动达标（327 集）
+## 3. Tier A — 自动达标（333 集）
 | B日集号 | A源 | 标题 | 状态 | 方案 | 有效率 | 回环(ms) | L1→最终直检(ms) | 备注 |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
 | EP0001 | `[1]` | 云霄飞车杀人事件 | `cleaned` | `alg2_dsp_dp (24→23.976)` | 99.6% | 0.0 | -120 → **-4** | All deterministic & acoustic sync gates passed |
@@ -366,10 +366,16 @@ _暂无_
 | EP0468 | `[508]` | 池塘边的离奇事件 | `cleaned` | `l1_baseline` | 89.5% | 0.6 | +36 → **+36** | All deterministic & acoustic sync gates passed |
 | EP0469 | `[509]` | 怪盗基德与四幅名画（上集） | `cleaned` | `l1_baseline` | 92.5% | 0.4 | +42 → **+42** | All deterministic & acoustic sync gates passed |
 | EP0470 | `[510]` | 怪盗基德与四幅名画（下集） | `cleaned` | `l1_baseline` | 89.9% | 0.4 | - → **-** | All deterministic & acoustic sync gates passed |
-| EP0471 | `[511]` | 失控的租赁汽车 | `uploaded` | `l1_baseline` | 92.2% | 0.3 | -2 → **-2** | All deterministic & acoustic sync gates passed |
-| EP0472 | `[512]` | 工藤新一少年冒险（上集） | `uploaded` | `l1_baseline` | 89.8% | 0.2 | +19 → **+19** | All deterministic & acoustic sync gates passed |
-| EP0473 | `[513]` | 工藤新一少年冒险（下集） | `uploaded` | `alg2_dsp_dp` | 95.5% | 0.3 | +20 → **-0** | All deterministic & acoustic sync gates passed |
-| EP0474 | `[514]` | 妃英理律师之恋 | `uploaded` | `l1_baseline` | 94.1% | 0.3 | -41 → **-41** | All deterministic & acoustic sync gates passed |
-| EP0475 | `[515]` | 恶运大奖 | `uploaded` | `l1_baseline` | 94.8% | 0.3 | -43 → **-43** | All deterministic & acoustic sync gates passed |
-| EP0476 | `[516]` | 元太的必杀球（上集） | `uploaded` | `l1_baseline` | 96.4% | 0.5 | +14 → **+14** | All deterministic & acoustic sync gates passed |
+| EP0471 | `[511]` | 失控的租赁汽车 | `cleaned` | `l1_baseline` | 92.2% | 0.3 | -2 → **-2** | All deterministic & acoustic sync gates passed |
+| EP0472 | `[512]` | 工藤新一少年冒险（上集） | `cleaned` | `l1_baseline` | 89.8% | 0.2 | +19 → **+19** | All deterministic & acoustic sync gates passed |
+| EP0473 | `[513]` | 工藤新一少年冒险（下集） | `cleaned` | `alg2_dsp_dp` | 95.5% | 0.3 | +20 → **-0** | All deterministic & acoustic sync gates passed |
+| EP0474 | `[514]` | 妃英理律师之恋 | `cleaned` | `l1_baseline` | 94.1% | 0.3 | -41 → **-41** | All deterministic & acoustic sync gates passed |
+| EP0475 | `[515]` | 恶运大奖 | `cleaned` | `l1_baseline` | 94.8% | 0.3 | -43 → **-43** | All deterministic & acoustic sync gates passed |
+| EP0476 | `[516]` | 元太的必杀球（上集） | `cleaned` | `l1_baseline` | 96.4% | 0.5 | +14 → **+14** | All deterministic & acoustic sync gates passed |
+| EP0477 | `[517]` | 元太的必杀球（下集） | `uploaded` | `l1_baseline` | 94.4% | 0.1 | +0 → **+0** | All deterministic & acoustic sync gates passed |
+| EP0478 | `[518]` | 真实的30分钟 | `uploaded` | `l1_baseline` | 93.8% | 0.0 | -21 → **-21** | All deterministic & acoustic sync gates passed |
+| EP0479 | `[519, 520, 521, 522]` | 与服部平次共度的3天（2小时特别版） | `uploaded` | `l1_baseline` | 93.8% | 0.2 | +10 → **+10** | All deterministic & acoustic sync gates passed |
+| EP0480 | `[523]` | 黄色的不在场证明 | `uploaded` | `l1_baseline` | 92.1% | 0.3 | -15 → **-15** | All deterministic & acoustic sync gates passed |
+| EP0481 | `[524]` | 山妖婆婆的利刃（上集） | `uploaded` | `l1_baseline` | 95.3% | 0.2 | -1 → **-1** | All deterministic & acoustic sync gates passed |
+| EP0482 | `[525]` | 山妖婆婆的利刃（下集） | `uploaded` | `l1_baseline` | 93.5% | 0.3 | +39 → **+39** | All deterministic & acoustic sync gates passed |
 
