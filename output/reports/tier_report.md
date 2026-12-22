@@ -1,6 +1,6 @@
 # 柯南全集三档质量分类校对总表（tier_report.md）
 
-> 更新时间：`2026-12-22T19:29:32.777775+00:00` | 已处理 **`486`** 集： **Tier A（优）`451`** / **Tier B（建议抽检）`33`** / **Tier C（异常阻断）`2`**
+> 更新时间：`2026-12-22T19:30:17.092677+00:00` | 已处理 **`486`** 集： **Tier A（优）`451`** / **Tier B（建议抽检）`33`** / **Tier C（异常阻断）`2`**
 
 ## 1. Tier C — 异常阻断 / 待 MBP 排查（2 集）
 | B日集号 | A源 | 标题 | 状态 | 方案 | 有效率 | 回环(ms) | L1→最终直检(ms) | 备注 |
@@ -494,9 +494,9 @@
 | EP0594 | `[645]` | 广岛宫岛的七大不可思议之旅（宫岛篇） | `cleaned` | `l1_baseline` | 97.0% | 0.0 | +26 → **+26** | All deterministic & acoustic sync gates passed |
 | EP0595 | `[646]` | 广岛宫岛的七大不可思议之旅（广岛篇） | `cleaned` | `l1_baseline` | 96.9% | 0.5 | +18 → **+18** | All deterministic & acoustic sync gates passed |
 | EP0596 | `[647]` | 坠楼的不在场证明 | `cleaned` | `l1_baseline` | 97.0% | 0.1 | +9 → **+9** | All deterministic & acoustic sync gates passed |
-| EP0597 | `[648]` | 蒸气密室的剧本（上集） | `uploaded` | `l1_baseline` | 97.0% | 0.3 | +28 → **+28** | All deterministic & acoustic sync gates passed |
-| EP0598 | `[649]` | 蒸气密室的剧本（下集） | `uploaded` | `l1_baseline` | 96.9% | 0.2 | +15 → **+15** | All deterministic & acoustic sync gates passed |
-| EP0599 | `[650]` | 正义的使者 | `uploaded` | `l1_baseline` | 96.9% | 0.4 | +8 → **+8** | All deterministic & acoustic sync gates passed |
-| EP0600 | `[651]` | 河童之梦（上集） | `uploaded` | `l1_baseline` | 97.0% | 0.2 | +38 → **+38** | All deterministic & acoustic sync gates passed |
-| EP0601 | `[652]` | 河童之梦（下集） | `uploaded` | `l1_baseline` | 96.9% | 0.4 | +50 → **+50** | All deterministic & acoustic sync gates passed |
+| EP0597 | `[648]` | 蒸气密室的剧本（上集） | `cleaned` | `l1_baseline` | 97.0% | 0.3 | +28 → **+28** | All deterministic & acoustic sync gates passed |
+| EP0598 | `[649]` | 蒸气密室的剧本（下集） | `cleaned` | `l1_baseline` | 96.9% | 0.2 | +15 → **+15** | All deterministic & acoustic sync gates passed |
+| EP0599 | `[650]` | 正义的使者 | `cleaned` | `l1_baseline` | 96.9% | 0.4 | +8 → **+8** | All deterministic & acoustic sync gates passed |
+| EP0600 | `[651]` | 河童之梦（上集） | `cleaned` | `l1_baseline` | 97.0% | 0.2 | +38 → **+38** | All deterministic & acoustic sync gates passed |
+| EP0601 | `[652]` | 河童之梦（下集） | `cleaned` | `l1_baseline` | 96.9% | 0.4 | +50 → **+50** | All deterministic & acoustic sync gates passed |
 
