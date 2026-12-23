@@ -1,6 +1,6 @@
 # 柯南全集三档质量分类校对总表（tier_report.md）
 
-> 更新时间：`2026-12-23T11:31:58.322114+00:00` | 已处理 **`674`** 集： **Tier A（优）`636`** / **Tier B（建议抽检）`35`** / **Tier C（异常阻断）`3`**
+> 更新时间：`2026-12-23T11:38:57.798732+00:00` | 已处理 **`680`** 集： **Tier A（优）`642`** / **Tier B（建议抽检）`35`** / **Tier C（异常阻断）`3`**
 
 ## 1. Tier C — 异常阻断 / 待 MBP 排查（3 集）
 | B日集号 | A源 | 标题 | 状态 | 方案 | 有效率 | 回环(ms) | L1→最终直检(ms) | 备注 |
@@ -48,7 +48,7 @@
 | EP0224 | `[243]` | 人鱼失踪记（解决篇） | `cleaned` | `l1_baseline` | 40.8% | 24.1 | +13 → **+13** | valid_rate=40.8% < 50% |
 | EP0437 | `[475]` | 上户彩与新一 四年前的约定 | `cleaned` | `l1_baseline` | 97.0% | 0.4 | +208 → **+208** | direct B台↔B日 acoustic lag=+208ms (possible A台 vs A日 source offset!); direct B台↔B日 drift=+253ms across episode |
 
-## 3. Tier A — 自动达标（636 集）
+## 3. Tier A — 自动达标（642 集）
 | B日集号 | A源 | 标题 | 状态 | 方案 | 有效率 | 回环(ms) | L1→最终直检(ms) | 备注 |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
 | EP0001 | `[1]` | 云霄飞车杀人事件 | `cleaned` | `alg2_dsp_dp (24→23.976)` | 99.6% | 0.0 | -120 → **-4** | All deterministic & acoustic sync gates passed |
@@ -681,10 +681,16 @@
 | EP0702 | `[754]` | 漆黑的神秘列车（隧道） | `cleaned` | `l1_baseline` | 96.9% | 0.4 | +9 → **+9** | All deterministic & acoustic sync gates passed |
 | EP0703 | `[755]` | 漆黑的神秘列车（交叉） | `cleaned` | `l1_baseline` | 96.9% | 0.3 | +4 → **+4** | All deterministic & acoustic sync gates passed |
 | EP0704 | `[756]` | 漆黑的神秘列车（终点） | `cleaned` | `l1_baseline` | 96.7% | 0.3 | +5 → **+5** | All deterministic & acoustic sync gates passed |
-| EP0705 | `[757]` | 密室中的柯南 | `uploaded` | `alg2_dsp_dp` | 97.8% | 0.3 | +95 → **+1** | All deterministic & acoustic sync gates passed |
-| EP0706 | `[758]` | 揭开谜底的波本 | `uploaded` | `l1_baseline` | 95.7% | 0.4 | +9 → **+9** | All deterministic & acoustic sync gates passed |
-| EP0707 | `[759]` | 被陷害的名侦探 | `uploaded` | `l1_baseline` | 96.9% | 7.6 | +6 → **+6** | All deterministic & acoustic sync gates passed |
-| EP0708 | `[760]` | 缓慢坠落的男子 | `uploaded` | `l1_baseline` | 95.7% | 0.2 | +6 → **+6** | All deterministic & acoustic sync gates passed |
-| EP0709 | `[761]` | 不明冲击事件 | `uploaded` | `l1_baseline` | 97.0% | 0.3 | +4 → **+4** | All deterministic & acoustic sync gates passed |
-| EP0710 | `[762]` | 大家都看见了（上集） | `uploaded` | `l1_baseline` | 97.9% | 0.2 | +10 → **+10** | All deterministic & acoustic sync gates passed |
+| EP0705 | `[757]` | 密室中的柯南 | `cleaned` | `alg2_dsp_dp` | 97.8% | 0.3 | +95 → **+1** | All deterministic & acoustic sync gates passed |
+| EP0706 | `[758]` | 揭开谜底的波本 | `cleaned` | `l1_baseline` | 95.7% | 0.4 | +9 → **+9** | All deterministic & acoustic sync gates passed |
+| EP0707 | `[759]` | 被陷害的名侦探 | `cleaned` | `l1_baseline` | 96.9% | 7.6 | +6 → **+6** | All deterministic & acoustic sync gates passed |
+| EP0708 | `[760]` | 缓慢坠落的男子 | `cleaned` | `l1_baseline` | 95.7% | 0.2 | +6 → **+6** | All deterministic & acoustic sync gates passed |
+| EP0709 | `[761]` | 不明冲击事件 | `cleaned` | `l1_baseline` | 97.0% | 0.3 | +4 → **+4** | All deterministic & acoustic sync gates passed |
+| EP0710 | `[762]` | 大家都看见了（上集） | `cleaned` | `l1_baseline` | 97.9% | 0.2 | +10 → **+10** | All deterministic & acoustic sync gates passed |
+| EP0711 | `[763]` | 大家都看见了（下集） | `uploaded` | `l1_baseline` | 96.9% | 0.3 | -22 → **-22** | All deterministic & acoustic sync gates passed |
+| EP0712 | `[764]` | 服部平次、吸血鬼馆（一） | `uploaded` | `l1_baseline` | 97.8% | 0.3 | +6 → **+6** | All deterministic & acoustic sync gates passed |
+| EP0713 | `[765]` | 服部平次、吸血鬼馆（二） | `uploaded` | `l1_baseline` | 97.8% | 0.4 | +6 → **+6** | All deterministic & acoustic sync gates passed |
+| EP0714 | `[766]` | 服部平次、吸血鬼馆（三） | `uploaded` | `l1_baseline` | 97.8% | 0.5 | -25 → **-25** | All deterministic & acoustic sync gates passed |
+| EP0715 | `[767]` | 服部平次、吸血鬼馆（四） | `uploaded` | `l1_baseline` | 96.9% | 0.2 | +8 → **+8** | All deterministic & acoustic sync gates passed |
+| EP0716 | `[768]` | 能面宅邸中跳舞的鬼（上集） | `uploaded` | `l1_baseline` | 97.8% | 27.8 | +31 → **+31** | All deterministic & acoustic sync gates passed |
 
