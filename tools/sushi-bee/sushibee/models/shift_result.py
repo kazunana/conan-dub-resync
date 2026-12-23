@@ -13,13 +13,25 @@ Represents the multi-segment offset file format described in design.md §3:
 """
 from __future__ import annotations
 
+import math
 import os
+import re
 from dataclasses import dataclass, field
 from typing import List, Optional, Tuple
 
 
 # Type alias for a single shift segment: (start_sec, end_sec, shift_sec)
 ShiftSegment = Tuple[float, float, float]
+
+_SRC_DUR_RE = re.compile(
+    r"(?:源时长|A日时长|src\s*duration|source\s*duration)\s*[:：]\s*(\d+(?:\.\d+)?)",
+    re.IGNORECASE,
+)
+_DST_DUR_RE = re.compile(
+    r"(?:目标时长|B日时长|dst\s*duration|dest(?:ination)?\s*duration)\s*[:：]\s*(\d+(?:\.\d+)?)",
+    re.IGNORECASE,
+)
+_VALID_RATIO_RE = re.compile(r"(\d+)\s*/\s*(\d+)")
 
 
 @dataclass
@@ -75,18 +87,24 @@ class ShiftResult:
         """
         if not self.segments:
             return 0.0
-        if timestamp < self.segments[0][0]:
-            return self.segments[0][2]
-        if timestamp >= self.segments[-1][1]:
-            return self.segments[-1][2]
-        for start, end, shift in self.segments:
+        segs = self.segments
+        if len(segs) > 1 and any(
+            (segs[i][0], segs[i][1]) > (segs[i + 1][0], segs[i + 1][1])
+            for i in range(len(segs) - 1)
+        ):
+            segs = sorted(segs, key=lambda s: (s[0], s[1]))
+        if timestamp < segs[0][0]:
+            return segs[0][2]
+        if timestamp >= segs[-1][1]:
+            return segs[-1][2]
+        for start, end, shift in segs:
             if start <= timestamp <= end:
                 return shift
         # In a gap between two segments → use previous segment's shift.
-        for i in range(len(self.segments) - 1):
-            if self.segments[i][1] < timestamp < self.segments[i + 1][0]:
-                return self.segments[i][2]
-        return self.segments[-1][2]
+        for i in range(len(segs) - 1):
+            if segs[i][1] < timestamp < segs[i + 1][0]:
+                return segs[i][2]
+        return segs[-1][2]
 
     # -- Serialization ------------------------------------------------------
 
@@ -139,50 +157,51 @@ class ShiftResult:
                 continue
             if line.startswith("#"):
                 lower = line.lower()
-                # Parse metadata comments
-                if "源时长" in line or "source" in lower:
-                    # "# 源时长: 1493.077s, 目标时长: 1496.571s"
-                    parts = line.split(":")
-                    if len(parts) >= 2:
-                        rest = parts[1]
-                        # extract first float before 's'
-                        import re
-
-                        nums = re.findall(r"([\d.]+)", rest)
-                        if nums:
-                            try:
-                                source_dur = float(nums[0])
-                            except ValueError:
-                                pass
-                if "目标时长" in line or "dest" in lower:
-                    import re
-
-                    nums = re.findall(r"([\d.]+)", line.split(":", 1)[-1])
-                    if nums:
-                        try:
-                            dest_dur = float(nums[0])
-                        except ValueError:
-                            pass
-                if "有效率" in line:
-                    import re
-
-                    m = re.search(r"(\d+)\s*/\s*(\d+)", line)
+                # Parse duration metadata (supports Chinese and English formats)
+                src_m = _SRC_DUR_RE.search(line)
+                if src_m:
+                    source_dur = float(src_m.group(1))
+                dst_m = _DST_DUR_RE.search(line)
+                if dst_m:
+                    dest_dur = float(dst_m.group(1))
+                if not src_m and not dst_m and ("时长" in line or "duration" in lower):
+                    nums = re.findall(r"\d+(?:\.\d+)?", line)
+                    if len(nums) >= 1 and source_dur == 0.0:
+                        source_dur = float(nums[0])
+                    if len(nums) >= 2 and dest_dur == 0.0:
+                        dest_dur = float(nums[1])
+                if "有效率" in line or "valid" in lower:
+                    m = _VALID_RATIO_RE.search(line)
                     if m:
                         valid_count = int(m.group(1))
                         total_count = int(m.group(2))
-                if "偏移值" in line or "episode" in lower:
-                    episode = line.lstrip("#").strip()
+                if (
+                    episode is None
+                    and ("偏移值" in line or "shift values" in lower or "episode" in lower)
+                    and "格式" not in line
+                    and "format:" not in lower
+                ):
+                    header = line.lstrip("#").strip()
+                    header = re.sub(r"\s*(?:偏移值|shift values)\s*$", "", header, flags=re.IGNORECASE).strip()
+                    episode = header or line.lstrip("#").strip()
                 continue
 
-            parts = line.split()
+            data_part = line.split("#", 1)[0].strip()
+            parts = data_part.split()
             if len(parts) >= 3:
                 try:
                     start = float(parts[0])
                     end = float(parts[1])
                     shift = float(parts[2])
-                    segments.append((start, end, shift))
                 except ValueError:
                     continue
+                if not (math.isfinite(start) and math.isfinite(end) and math.isfinite(shift)):
+                    continue
+                if start > end:
+                    continue
+                segments.append((start, end, shift))
+
+        segments.sort(key=lambda s: (s[0], s[1]))
 
         return cls(
             segments=segments,
@@ -195,7 +214,7 @@ class ShiftResult:
 
     @classmethod
     def from_file(cls, path: str) -> "ShiftResult":
-        with open(path, "r", encoding="utf-8") as fh:
+        with open(path, "r", encoding="utf-8-sig") as fh:
             return cls.from_text(fh.read())
 
     def __repr__(self) -> str:

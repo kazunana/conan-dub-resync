@@ -39,6 +39,15 @@ class TestShiftSegment:
         with pytest.raises(AttributeError):
             seg.shift = 1.0  # frozen dataclass
 
+    @pytest.mark.parametrize("bad", [float("nan"), float("inf"), float("-inf")])
+    def test_non_finite_values_rejected(self, bad):
+        with pytest.raises(ValueError):
+            ShiftSegment(bad, 10.0, 0.0)
+        with pytest.raises(ValueError):
+            ShiftSegment(0.0, bad, 0.0)
+        with pytest.raises(ValueError):
+            ShiftSegment(0.0, 10.0, bad)
+
 
 # ----------------------------------------------------------------------
 # ShiftData tests
@@ -92,6 +101,19 @@ class TestShiftData:
         # Exact boundary
         assert sd.get_shift(100.0) == -0.5
         assert sd.get_shift(105.0) == -5.0
+
+    def test_unsorted_segments_sorted_automatically(self):
+        sd = ShiftData(segments=[
+            ShiftSegment(105, 200, -5.0),
+            ShiftSegment(0, 100, -0.5),
+        ])
+        assert sd.segments[0].start == 0
+        assert sd.get_shift(50.0) == -0.5
+        assert sd.get_shift(150.0) == -5.0
+        # Also safe if mutated out of order after construction
+        sd.segments.reverse()
+        assert sd.get_shift(50.0) == -0.5
+        assert sd.get_shift(150.0) == -5.0
 
 
 # ----------------------------------------------------------------------
@@ -155,3 +177,25 @@ class TestParseShiftFile:
         assert len(sd) == 1
         assert sd.is_single_segment
         assert sd.get_shift(100.0) == 1.5
+
+    def test_parse_bom_inline_comments_speed_ratio_and_unsorted(self, tmp_path):
+        content = (
+            "\ufeff# EP10 shift values\n"
+            "# speed_ratio: 0.999000999\n"
+            "100.0 200.0 -5.0 # part B\n"
+            "0.0 99.5 -0.25 # part A\n"
+        )
+        path = tmp_path / "bom_shift.txt"
+        path.write_text(content, encoding="utf-8")
+        sd = parse_shift_file(str(path))
+        assert sd.title == "EP10 shift values"
+        assert sd.speed_ratio == pytest.approx(0.999000999)
+        assert [s.start for s in sd.segments] == [0.0, 100.0]
+        assert sd.get_shift(50.0) == -0.25
+        assert sd.get_shift(150.0) == -5.0
+
+    def test_parse_nan_segment_raises(self, tmp_path):
+        path = tmp_path / "nan.txt"
+        path.write_text("0.0 100.0 nan\n", encoding="utf-8")
+        with pytest.raises(ValueError):
+            parse_shift_file(str(path))

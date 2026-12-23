@@ -1,12 +1,12 @@
 """
 QSS stylesheet for the sushi-bee GUI.
 
-Dark theme with cyberpunk cyan accents and monospace fonts.
+Dark theme with cyberpunk cyan accents and monospace + CJK fallback fonts.
 """
 
 from __future__ import annotations
 
-from PyQt6.QtGui import QFont, QPalette, QColor
+from PyQt6.QtGui import QColor, QFont, QPalette
 from PyQt6.QtWidgets import QApplication
 
 # ── Color palette ──────────────────────────────────────────────────────────
@@ -32,6 +32,12 @@ BORDER_FOCUS = "#00f0ff"
 SUCCESS = "#39d353"
 WARNING = "#d29922"
 ERROR = "#f85149"
+ERROR_BG = "#2c1618"
+
+FONT_STACK = (
+    '"JetBrains Mono", "Fira Code", "SF Mono", "Menlo", "Consolas", '
+    '"PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", monospace'
+)
 
 
 # ── Main QSS ───────────────────────────────────────────────────────────────
@@ -42,7 +48,7 @@ QSS = f"""
 QWidget {{
     background-color: {BG_DARK};
     color: {TEXT_PRIMARY};
-    font-family: "JetBrains Mono", "Fira Code", "SF Mono", "Menlo", "Consolas", monospace;
+    font-family: {FONT_STACK};
     font-size: 13px;
 }}
 
@@ -144,6 +150,24 @@ QPushButton#primaryButton:disabled {{
     border-color: {BORDER};
 }}
 
+QPushButton#cancelButton {{
+    background-color: {ERROR_BG};
+    color: {ERROR};
+    border: 1px solid {ERROR};
+    font-weight: bold;
+}}
+
+QPushButton#cancelButton:hover {{
+    background-color: {ERROR};
+    color: {BG_DARK};
+}}
+
+QPushButton#cancelButton:disabled {{
+    background-color: {BG_PANEL};
+    color: {TEXT_DIM};
+    border-color: {BORDER};
+}}
+
 /* ── Input fields ──────────────────────────────────────────────── */
 
 QLineEdit {{
@@ -210,7 +234,7 @@ QTextEdit {{
     color: {TEXT_PRIMARY};
     border: 1px solid {BORDER};
     border-radius: 4px;
-    font-family: "JetBrains Mono", "Fira Code", "SF Mono", "Menlo", "Consolas", monospace;
+    font-family: {FONT_STACK};
     font-size: 12px;
     padding: 4px;
 }}
@@ -378,9 +402,18 @@ def apply_dark_theme(app: QApplication) -> None:
     # Apply QSS stylesheet
     app.setStyleSheet(QSS)
 
-    # Set default font
+    # Set default font with CJK-friendly fallbacks
     font = QFont("JetBrains Mono", 11)
-    fallback_fonts = ["Fira Code", "SF Mono", "Menlo", "Consolas", "Courier New"]
-    for f in fallback_fonts:
-        font.insertSubstitution("JetBrains Mono", f)
+    fallback_fonts = [
+        "Fira Code",
+        "SF Mono",
+        "Menlo",
+        "Consolas",
+        "PingFang SC",
+        "Hiragino Sans GB",
+        "Microsoft YaHei",
+        "Noto Sans CJK SC",
+        "Courier New",
+    ]
+    QFont.insertSubstitutions("JetBrains Mono", fallback_fonts)
     app.setFont(font)

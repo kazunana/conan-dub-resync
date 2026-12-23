@@ -49,7 +49,7 @@ class FilePair:
     @property
     def is_valid(self) -> bool:
         """Both A and B paths must be non-empty."""
-        return bool(self.a_paths and self.b_path)
+        return bool(self.a_paths and all(self.a_paths) and self.b_path)
 
     # -- Convenience --------------------------------------------------------
 
@@ -59,5 +59,5 @@ class FilePair:
             if self.is_split
             else self.a_path
         )
-        ep = f" EP{self.b_episode_num}" if self.b_episode_num else ""
+        ep = f" EP{self.b_episode_num}" if self.b_episode_num is not None else ""
         return f"FilePair({a_desc} → {self.b_path}{ep})"

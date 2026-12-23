@@ -427,8 +427,8 @@ def test_time_window_profile_and_gentle_mkv_deferral(tmp_path):
     try:
         turbo_p = eng.active_concurrency_profile(now_hour=10)
         gentle_p = eng.active_concurrency_profile(now_hour=21)
-        assert turbo_p.mode == "turbo" and turbo_p.compute_workers == 4 and turbo_p.pcs_parallel == 8 and not turbo_p.defer_mkv
-        assert gentle_p.mode == "gentle" and gentle_p.download_workers == 1 and gentle_p.pcs_parallel == 2 and gentle_p.defer_mkv
+        assert turbo_p.mode == "turbo" and turbo_p.compute_workers == 4 and turbo_p.download_workers == 3 and turbo_p.pcs_parallel == 8 and not turbo_p.defer_mkv
+        assert gentle_p.mode == "gentle" and gentle_p.download_workers == 2 and gentle_p.compute_workers == 4 and gentle_p.pcs_parallel == 2 and gentle_p.defer_mkv
     finally:
         eng.close()
 

@@ -14,13 +14,21 @@ MediaInfo = namedtuple('MediaInfo', ['video', 'audio', 'subtitles', 'chapters'])
 
 
 class FFmpeg(object):
+    DEFAULT_INFO_TIMEOUT = 60
+    DEFAULT_DEMUX_TIMEOUT = 600
+
     @staticmethod
-    def get_info(path):
+    def get_info(path, timeout=DEFAULT_INFO_TIMEOUT):
+        process = None
         try:
             process = subprocess.Popen(['ffmpeg', '-hide_banner', '-i', path], stderr=subprocess.PIPE)
-            out, err = process.communicate()
-            process.wait()
+            out, err = process.communicate(timeout=timeout)
             return err.decode('utf-8', errors='replace') if isinstance(err, bytes) else err
+        except subprocess.TimeoutExpired:
+            if process is not None:
+                process.kill()
+                process.wait()
+            raise SushiError("ffmpeg timed out inspecting {0} after {1}s".format(path, timeout))
         except OSError as e:
             if e.errno == 2:
                 raise SushiError("Couldn't invoke ffmpeg, check that it's installed")
@@ -49,13 +57,18 @@ class FFmpeg(object):
         if timecodes_path is not None:
             args.extend(('-map', '0:{0}'.format(video_stream), '-f', 'mkvtimestamp_v2', timecodes_path))
 
+        timeout = kwargs.get('timeout', FFmpeg.DEFAULT_DEMUX_TIMEOUT)
         logging.info('ffmpeg args: {0}'.format(' '.join(('"{0}"' if ' ' in a else '{0}').format(a) for a in args)))
         try:
-            subprocess.call(args)
+            rc = subprocess.call(args, timeout=timeout)
+        except subprocess.TimeoutExpired:
+            raise SushiError("ffmpeg demux timed out after {0}s".format(timeout))
         except OSError as e:
             if e.errno == 2:
                 raise SushiError("Couldn't invoke ffmpeg, check that it's installed")
             raise
+        if isinstance(rc, int) and rc != 0:
+            raise SushiError("ffmpeg demux failed with exit code {0}".format(rc))
 
     @staticmethod
     def _get_audio_streams(info):
@@ -102,15 +115,24 @@ class FFmpeg(object):
 
 
 class MkvToolnix(object):
+    DEFAULT_TIMEOUT = 300
+
     @classmethod
-    def extract_timecodes(cls, mkv_path, stream_idx, output_path):
+    def extract_timecodes(cls, mkv_path, stream_idx, output_path, timeout=DEFAULT_TIMEOUT):
         args = ['mkvextract', 'timecodes_v2', mkv_path, '{0}:{1}'.format(stream_idx, output_path)]
-        subprocess.call(args)
+        try:
+            rc = subprocess.call(args, timeout=timeout)
+        except subprocess.TimeoutExpired:
+            raise SushiError("mkvextract timed out after {0}s".format(timeout))
+        if isinstance(rc, int) and rc != 0:
+            raise SushiError("mkvextract failed with exit code {0}".format(rc))
 
 
 class SCXviD(object):
+    DEFAULT_TIMEOUT = 600
+
     @classmethod
-    def make_keyframes(cls, video_path, log_path):
+    def make_keyframes(cls, video_path, log_path, timeout=DEFAULT_TIMEOUT):
         try:
             ffmpeg_process = subprocess.Popen(['ffmpeg', '-i', video_path,
                             '-f', 'yuv4mpegpipe',
@@ -122,14 +144,32 @@ class SCXviD(object):
                 raise SushiError("Couldn't invoke ffmpeg, check that it's installed")
             raise
 
+        scxvid_process = None
         try:
             scxvid_process = subprocess.Popen(['SCXvid', log_path], stdin=ffmpeg_process.stdout)
         except OSError as e:
+            if ffmpeg_process.stdout:
+                ffmpeg_process.stdout.close()
             ffmpeg_process.kill()
+            ffmpeg_process.wait()
             if e.errno == 2:
                 raise SushiError("Couldn't invoke scxvid, check that it's installed")
             raise
-        scxvid_process.wait()
+
+        if ffmpeg_process.stdout:
+            ffmpeg_process.stdout.close()
+
+        try:
+            scxvid_rc = scxvid_process.wait(timeout=timeout)
+            ffmpeg_process.wait(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            scxvid_process.kill()
+            ffmpeg_process.kill()
+            scxvid_process.wait()
+            ffmpeg_process.wait()
+            raise SushiError("SCXvid keyframe generation timed out after {0}s".format(timeout))
+        if isinstance(scxvid_rc, int) and scxvid_rc != 0:
+            raise SushiError("SCXvid failed with exit code {0}".format(scxvid_rc))
 
 
 class Timecodes(object):
@@ -143,7 +183,9 @@ class Timecodes(object):
             return self.times[number]
         except IndexError:
             if not self.default_frame_duration:
-                return self.get_frame_time(len(self.times)-1)
+                if not self.times:
+                    return 0.0
+                return self.times[-1]
             if self.times:
                 return self.times[-1] + (self.default_frame_duration) * (number - len(self.times) + 1)
             else:
@@ -151,7 +193,9 @@ class Timecodes(object):
 
     def get_frame_number(self, timestamp):
         if (not self.times or self.times[-1] < timestamp) and self.default_frame_duration:
-            return int((timestamp - sum(self.times)) / self.default_frame_duration)
+            if not self.times:
+                return int(timestamp / self.default_frame_duration)
+            return len(self.times) - 1 + int((timestamp - self.times[-1]) / self.default_frame_duration)
         return bisect.bisect_left(self.times, timestamp)
 
     def get_frame_size(self, timestamp):
@@ -192,18 +236,18 @@ class Timecodes(object):
             return []
         first = lines[0].lower().lstrip()
         if first.startswith('# timecode format v2') or first.startswith('# timestamp format v2'):
-            tcs = [float(x) / 1000.0 for x in lines[1:]]
+            tcs = [float(x) / 1000.0 for x in lines[1:] if x.strip() and not x.strip().startswith('#')]
             return Timecodes(tcs, None)
         elif first.startswith('# timecode format v1'):
             default = float(lines[1].lower().replace('assume ', ""))
-            overrides = (x.split(',') for x in lines[2:])
+            overrides = (x.split(',') for x in lines[2:] if x.strip() and not x.strip().startswith('#'))
             return Timecodes(cls._convert_v1_to_v2(default, overrides), default)
         else:
             raise SushiError('This timecodes format is not supported')
 
     @classmethod
     def from_file(cls, path):
-        with open(path) as file:
+        with open(path, encoding='utf-8-sig') as file:
             return cls.parse(file.read())
 
     @classmethod
@@ -278,7 +322,7 @@ class Demuxer(object):
 
     def demux(self):
         if self._write_chapters:
-            with open(self._chapters_output_path, "w") as output_file:
+            with open(self._chapters_output_path, "w", encoding="utf-8") as output_file:
                 output_file.write(chapters.format_ogm_chapters(self.chapters))
 
         if self._make_keyframes:
@@ -315,14 +359,21 @@ class Demuxer(object):
             FFmpeg.demux_file(self._path, **ffargs)
 
     def cleanup(self):
+        paths = []
         if self._demux_audio:
-            os.remove(self._audio_output_path)
+            paths.append(self._audio_output_path)
         if self._demux_subs:
-            os.remove(self._script_output_path)
+            paths.append(self._script_output_path)
         if self._make_timecodes:
-            os.remove(self._timecodes_output_path)
+            paths.append(self._timecodes_output_path)
         if self._write_chapters:
-            os.remove(self._chapters_output_path)
+            paths.append(self._chapters_output_path)
+        for path in paths:
+            if path and os.path.exists(path):
+                try:
+                    os.remove(path)
+                except OSError:
+                    pass
 
     @classmethod
     def _format_stream(cls, stream):

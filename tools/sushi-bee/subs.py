@@ -62,6 +62,8 @@ class ScriptEventBase(object):
         return self._linked_event.get_link_chain_end() if self.linked else self
 
     def link_event(self, other):
+        if other is None:
+            raise SushiError('Cannot link event to None')
         assert other.get_link_chain_end() is not self, 'Circular link detected'
         self._linked_event = other
 
@@ -108,6 +110,8 @@ class SrtEvent(ScriptEventBase):
     @classmethod
     def from_string(cls, text):
         match = cls.EVENT_REGEX.match(text)
+        if not match:
+            raise SushiError("Invalid SRT event: {0!r}".format(text))
         start = cls.parse_time(match.group(2))
         end = cls.parse_time(match.group(3))
         return SrtEvent(int(match.group(1)), start, end, match.group(4).strip())

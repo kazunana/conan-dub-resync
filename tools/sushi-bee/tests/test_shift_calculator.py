@@ -7,6 +7,7 @@ is tested separately via integration tests.
 from __future__ import annotations
 
 import os
+import wave
 from unittest import mock
 
 import pytest
@@ -14,8 +15,10 @@ import pytest
 from sushibee.core.shift_calculator import (
     DEFAULT_PROBE_INTERVAL,
     DEFAULT_SUSHI_TIMEOUT,
+    MIN_SAMPLE_RATE,
     SushiConfig,
     ShiftCalculator,
+    _fmt_time,
     extract_segments,
     generate_probe_ass,
     parse_sushi_log,
@@ -75,6 +78,17 @@ class TestGenerateProbeAss:
         generate_probe_ass(5.0, path)
         assert os.path.exists(path)
 
+    def test_rejects_non_positive_interval(self, tmp_path):
+        with pytest.raises(ValueError):
+            generate_probe_ass(5.0, str(tmp_path / "probe.ass"), interval=0.0)
+        with pytest.raises(ValueError):
+            generate_probe_ass(5.0, str(tmp_path / "probe.ass"), interval=-0.5)
+
+    def test_fmt_time_rounding_carry_and_clamp(self):
+        assert _fmt_time(59.996) == "0:01:00.00"
+        assert _fmt_time(3599.999) == "1:00:00.00"
+        assert _fmt_time(-2.5) == "0:00:00.00"
+
 
 # ---------------------------------------------------------------------------
 # parse_sushi_log
@@ -128,10 +142,14 @@ class TestParseSushiLog:
         assert valid[0][1] == -0.500
 
     def test_scientific_notation(self):
-        log = "0:00:00.00-0:00:01.00: shift: 1.0e-2, diff: 5.0e-3"
+        log = "\n".join([
+            "0:00:00.00-0:00:01.00: shift: 1.0e-2, diff: 5.0e-3",
+            "0:00:01.00-0:00:02.00: shift: -2.5E-01, diff: 1.2E-02",
+        ])
         dense, valid = parse_sushi_log(log)
-        assert len(dense) == 1
+        assert len(dense) == 2
         assert dense[0][1] == pytest.approx(0.01)
+        assert dense[1][1] == pytest.approx(-0.25)
 
     def test_time_parsing(self):
         """Hours:minutes:seconds.centiseconds → seconds."""
@@ -232,6 +250,30 @@ class TestExtractSegments:
         # Median of [0.1, 0.1, 0.1, 0.15, 0.2] = 0.1
         assert main_shift == pytest.approx(0.1, abs=0.02)
 
+    def test_merges_leading_short_glitch_segment(self):
+        """A short glitch at t=0 must merge forward into the main segment."""
+        valid = [(0.0, -3.5, 0.02)] + [(0.5 + i * 0.5, 1.2, 0.01) for i in range(40)]
+        segments = extract_segments(valid, min_duration=5.0, total_duration=25.0)
+        assert len(segments) == 1
+        assert segments[0][0] == 0.0
+        assert segments[0][2] == pytest.approx(1.2, abs=0.01)
+
+    def test_coalesces_adjacent_same_shift_after_glitch_merge(self):
+        """Short glitch between two identical-shift regions must not leave a fake split."""
+        valid = (
+            [(i * 0.5, -1.0, 0.01) for i in range(30)]
+            + [(15.0, 4.0, 0.02), (15.5, 4.0, 0.02)]
+            + [(16.0 + i * 0.5, -1.0, 0.01) for i in range(30)]
+        )
+        segments = extract_segments(valid, min_duration=5.0, total_duration=35.0)
+        assert len(segments) == 1
+        assert segments[0][2] == pytest.approx(-1.0, abs=0.01)
+
+    def test_cover_from_zero_false_preserves_nonzero_start(self):
+        valid = [(10.0, 0.5, 0.01), (20.0, 0.5, 0.01)]
+        segments = extract_segments(valid, cover_from_zero=False)
+        assert segments[0][0] == pytest.approx(10.0)
+
 
 # ---------------------------------------------------------------------------
 # SushiConfig
@@ -252,9 +294,21 @@ class TestSushiConfig:
             timeout=600,
             window=20,
             max_window=40,
+            sample_rate=16000,
         )
         assert config.probe_interval == 1.0
         assert config.timeout == 600
+        assert config.sample_rate == 16000
+
+    def test_validation_guards(self):
+        with pytest.raises(ValueError, match="12000"):
+            SushiConfig(sample_rate=8000)
+        with pytest.raises(ValueError):
+            SushiConfig(probe_interval=0)
+        with pytest.raises(ValueError):
+            SushiConfig(timeout=0)
+        with pytest.raises(ValueError):
+            SushiConfig(window=30, max_window=10)
 
 
 # ---------------------------------------------------------------------------
@@ -405,6 +459,91 @@ class TestShiftCalculatorCalculate:
                 work_dir=str(tmp_path / "work"),
             )
 
+    def test_calculate_forwards_sample_rate_and_rejects_nonzero_rc(self, tmp_path):
+        src_wav = str(tmp_path / "src.wav")
+        dst_wav = str(tmp_path / "dst.wav")
+        for p in [src_wav, dst_wav]:
+            with open(p, "wb") as fh:
+                fh.write(b"\x00" * 100)
+
+        # Even if partial shift lines were printed before crash, rc != 0 MUST raise
+        mock_result = mock.Mock()
+        mock_result.returncode = 2
+        mock_result.stdout = ""
+        mock_result.stderr = (
+            "0:00:00.00-0:00:01.00: shift: 0.100, diff: 0.01\n"
+            "ERROR: cv2.matchTemplate assertion failed\n"
+        )
+
+        config = SushiConfig(
+            sushi_script="/fake/sushi.py",
+            python_executable="python3",
+            sample_rate=16000,
+        )
+        calc = ShiftCalculator(config=config)
+
+        with mock.patch("subprocess.run", return_value=mock_result) as run_mock:
+            with pytest.raises(RuntimeError, match="exit code 2"):
+                calc.calculate(
+                    src_wav, dst_wav,
+                    work_dir=str(tmp_path / "work"),
+                    src_duration=10.0, dst_duration=10.0,
+                )
+            cmd = run_mock.call_args[0][0]
+            assert "--sample-rate" in cmd
+            assert cmd[cmd.index("--sample-rate") + 1] == "16000"
+
+    def test_calculate_timeout_writes_partial_bytes_log(self, tmp_path):
+        import subprocess as sp
+
+        src_wav = str(tmp_path / "src.wav")
+        dst_wav = str(tmp_path / "dst.wav")
+        for p in [src_wav, dst_wav]:
+            with open(p, "wb") as fh:
+                fh.write(b"\x00" * 100)
+
+        config = SushiConfig(
+            sushi_script="/fake/sushi.py",
+            python_executable="python3",
+            timeout=1,
+        )
+        calc = ShiftCalculator(config=config)
+        work_dir = tmp_path / "work"
+        timeout_exc = sp.TimeoutExpired(
+            cmd="sushi", timeout=1, output=b"partial out", stderr=b"partial err"
+        )
+        with mock.patch("subprocess.run", side_effect=timeout_exc):
+            with pytest.raises(TimeoutError):
+                calc.calculate(
+                    src_wav, dst_wav,
+                    work_dir=str(work_dir),
+                    src_duration=10.0, dst_duration=10.0,
+                )
+        log_text = (work_dir / "sushi_log.txt").read_text(encoding="utf-8")
+        assert "partial err" in log_text
+        assert "timed out" in log_text
+
+    def test_calculate_rejects_low_sample_rate_real_wav(self, tmp_path):
+        def _make_wav(path: str, sr: int) -> None:
+            with wave.open(path, "wb") as wf:
+                wf.setnchannels(1)
+                wf.setsampwidth(2)
+                wf.setframerate(sr)
+                wf.writeframes(b"\x00\x00" * sr)
+
+        src_wav = str(tmp_path / "low_8k.wav")
+        dst_wav = str(tmp_path / "ok_12k.wav")
+        _make_wav(src_wav, 8000)
+        _make_wav(dst_wav, 12000)
+
+        calc = ShiftCalculator(config=SushiConfig(sushi_script="/fake/sushi.py"))
+        with pytest.raises(ValueError, match="12000"):
+            calc.calculate(
+                src_wav, dst_wav,
+                work_dir=str(tmp_path / "work"),
+                src_duration=1.0, dst_duration=1.0,
+            )
+
 
 # ---------------------------------------------------------------------------
 # ShiftResult integration (save/load roundtrip)
@@ -427,9 +566,41 @@ class TestShiftResultRoundtrip:
         loaded = ShiftResult.from_file(path)
         assert loaded.segment_count == 2
         assert loaded.source_duration == pytest.approx(1493.077, abs=0.001)
+        assert loaded.dest_duration == pytest.approx(1496.571, abs=0.001)
         assert loaded.valid_count == 2965
         assert loaded.total_count == 2986
+        assert loaded.episode == "EP1"
         assert loaded.segments[0] == (0.0, 100.0, -0.176)
+        # Roundtrip to_text should be idempotent (no duplicated "偏移值")
+        assert loaded.to_text() == original.to_text()
+
+    def test_from_text_english_and_ab_headers(self):
+        english = (
+            "# EP42 shift values\n"
+            "# src duration: 1400.123s, dst duration: 1412.456s\n"
+            "# valid: 1800/2000 (90.0%)\n"
+            "# segments: 1\n"
+            "0.000 1400.000 -2.500\n"
+        )
+        res = ShiftResult.from_text(english)
+        assert res.episode == "EP42"
+        assert res.source_duration == pytest.approx(1400.123)
+        assert res.dest_duration == pytest.approx(1412.456)
+        assert res.valid_count == 1800
+        assert res.total_count == 2000
+
+        cn_ab = (
+            "# EP1 A日→B日 偏移值\n"
+            "# A日时长: 1493.077s, B日时长: 1496.571s\n"
+            "# 有效率: 2965/2986 (99.3%)\n"
+            "105.000 200.000 -5.000\n"
+            "0.000 104.500 -0.176\n"
+        )
+        res2 = ShiftResult.from_text(cn_ab)
+        assert res2.source_duration == pytest.approx(1493.077)
+        assert res2.dest_duration == pytest.approx(1496.571)
+        assert res2.segments[0][0] == 0.0
+        assert res2.get_shift(50.0) == pytest.approx(-0.176)
 
     def test_get_shift_within_segment(self):
         result = ShiftResult(

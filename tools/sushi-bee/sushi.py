@@ -1,4 +1,4 @@
-#!/usr/bin/env python2
+#!/usr/bin/env python3
 import logging
 import sys
 import operator
@@ -39,6 +39,7 @@ else:
 
 ALLOWED_ERROR = 0.01
 MAX_GROUP_STD = 0.025
+MIN_SAMPLE_RATE = 12000
 VERSION = '0.5.1'
 
 
@@ -54,14 +55,17 @@ class ColoredLogFormatter(logging.Formatter):
 
     def format(self, record):
         if record.levelno == logging.DEBUG:
-            self._fmt = self.debug_format
+            fmt = self.debug_format
         elif record.levelno == logging.WARNING:
-            self._fmt = self.warn_format
+            fmt = self.warn_format
         elif record.levelno == logging.ERROR or record.levelno == logging.CRITICAL:
-            self._fmt =  self.error_format
+            fmt = self.error_format
         else:
-            self._fmt = self.default_format
+            fmt = self.default_format
 
+        self._fmt = fmt
+        if hasattr(self, '_style'):
+            self._style._fmt = fmt
         return super(ColoredLogFormatter, self).format(record)
 
 
@@ -103,7 +107,7 @@ def running_median(values, window_size):
     items_count = len(values)
     for idx in range(items_count):
         radius = min(half_window, idx, items_count-idx-1)
-        med = np.median(values[idx-radius:idx+radius+1])
+        med = float(np.median(values[idx-radius:idx+radius+1]))
         medians.append(med)
     return medians
 
@@ -120,7 +124,10 @@ def smooth_events(events, radius):
 
 def detect_groups(events_iter):
     events_iter = iter(events_iter)
-    groups_list = [[next(events_iter)]]
+    first = next(events_iter, None)
+    if first is None:
+        return []
+    groups_list = [[first]]
     for event in events_iter:
         if abs_diff(event.shift, groups_list[-1][-1].shift) > ALLOWED_ERROR:
             groups_list.append([])
@@ -150,8 +157,9 @@ def groups_from_chapters(events, times):
         for group in broken_groups:
             for event in group:
                 parent = event.get_link_chain_end()
-                parent_group = next(group for group in groups if parent in group)
-                parent_group.append(event)
+                parent_group = next((g for g in groups if parent in g), None)
+                if parent_group is not None:
+                    parent_group.append(event)
             del group[:]
         groups = list(filter(None, groups))
         # re-sort the groups again since we might break the order when inserting linked events
@@ -176,7 +184,7 @@ def split_broken_groups(groups):
         else:
             correct_groups.append(g)
 
-    if broken_found:
+    if broken_found and correct_groups:
         groups_iter = iter(correct_groups)
         correct_groups = [list(next(groups_iter))]
         for group in groups_iter:
@@ -192,6 +200,9 @@ def fix_near_borders(events):
     """
     We assume that all lines with diff greater than 5 * (median diff across all events) are broken
     """
+    if not events:
+        return
+
     def fix_border(event_list, median_diff):
         if not event_list:
             return 0
@@ -244,10 +255,10 @@ def find_keyframe_shift(group, src_keytimes, dst_keytimes, src_timecodes, dst_ti
     src_end = get_distance_to_closest_kf(group[-1].end + src_timecodes.get_frame_size(group[-1].end), src_keytimes)
 
     dst_start = get_distance_to_closest_kf(group[0].shifted_start, dst_keytimes)
-    dst_end = get_distance_to_closest_kf(group[-1].shifted_end + dst_timecodes.get_frame_size(group[-1].end), dst_keytimes)
+    dst_end = get_distance_to_closest_kf(group[-1].shifted_end + dst_timecodes.get_frame_size(group[-1].shifted_end), dst_keytimes)
 
     snapping_limit_start = src_timecodes.get_frame_size(group[0].start) * max_kf_distance
-    snapping_limit_end = src_timecodes.get_frame_size(group[0].end) * max_kf_distance
+    snapping_limit_end = src_timecodes.get_frame_size(group[-1].end) * max_kf_distance
 
     return (get_distance(src_start, dst_start, snapping_limit_start),
             get_distance(src_end, dst_end, snapping_limit_end))
@@ -304,7 +315,7 @@ def snap_groups_to_keyframes(events, chapter_times, max_ts_duration, max_ts_dist
         # step 2: snap start/end times separately
         for group in groups:
             if len(group) > 1:
-                pass  # we don't snap typesetting
+                continue  # we don't snap typesetting
             start_shift, end_shift = find_keyframes_distances(group[0], src_keytimes, dst_keytimes, src_timecodes, max_kf_distance)
             if abs(start_shift) > 0.01 or abs(end_shift) > 0.01:
                 logging.info('Snapping {0} to keyframes, start time by {1}, end: {2}'.format(format_time(group[0].start), start_shift, end_shift))
@@ -317,7 +328,7 @@ def average_shifts(events):
         return 0.0
     shifts = [x.shift for x in events]
     weights = [max(0.0, 1 - x.diff) for x in events]
-    avg = np.average(shifts, weights=weights) if sum(weights) > 0 else np.mean(shifts)
+    avg = float(np.average(shifts, weights=weights) if sum(weights) > 0 else np.mean(shifts))
     for e in events:
         e.set_shift(avg, e.diff)
     return avg
@@ -360,20 +371,21 @@ def prepare_search_groups(events, source_duration, chapter_times, max_ts_duratio
     last_unlinked = None
     for idx, event in enumerate(events):
         if event.is_comment:
-            try:
-                event.link_event(events[idx+1])
-            except IndexError:
+            if idx + 1 < len(events):
+                event.link_event(events[idx + 1])
+            elif last_unlinked is not None:
                 event.link_event(last_unlinked)
             continue
         if (event.start + event.duration / 2.0) > source_duration:
             logging.info('Event time outside of audio range, ignoring: %s' % str(event))
-            event.link_event(last_unlinked)
+            if last_unlinked is not None:
+                event.link_event(last_unlinked)
             continue
         elif event.end == event.start:
             logging.info('{0}: skipped because zero duration'.format(format_time(event.start)))
-            try:
+            if idx + 1 < len(events):
                 event.link_event(events[idx + 1])
-            except IndexError:
+            elif last_unlinked is not None:
                 event.link_event(last_unlinked)
             continue
 
@@ -386,7 +398,13 @@ def prepare_search_groups(events, source_duration, chapter_times, max_ts_duratio
         else:
             last_unlinked = event
 
-    events = (e for e in events if not e.linked)
+    events = (
+        e for e in events
+        if not e.linked
+        and not e.is_comment
+        and e.end > e.start
+        and (e.start + e.duration / 2.0) <= source_duration
+    )
 
     search_groups = merge_short_lines_into_groups(events, chapter_times, max_ts_duration, max_ts_distance)
 
@@ -556,11 +574,14 @@ def run(args):
         plt.ylabel('Shift, seconds')
         plt.xlabel('Event index')
 
+    if args.sample_rate < MIN_SAMPLE_RATE:
+        raise SushiError('Sample rate must be >= {0} Hz (got {1})'.format(MIN_SAMPLE_RATE, args.sample_rate))
+
     # first part should do all possible validation and should NOT take significant amount of time
     check_file_exists(args.source, 'Source')
     check_file_exists(args.destination, 'Destination')
     check_file_exists(args.src_timecodes, 'Source timecodes')
-    check_file_exists(args.dst_timecodes, 'Source timecodes')
+    check_file_exists(args.dst_timecodes, 'Destination timecodes')
     check_file_exists(args.script_file, 'Script')
 
     if not ignore_chapters:
@@ -699,10 +720,12 @@ def run(args):
 
         events = script.events
 
-        if write_plot:
+        if events and write_plot:
             plt.plot([x.shift for x in events], label='From audio')
 
-        if args.grouping:
+        if not events:
+            pass
+        elif args.grouping:
             if not ignore_chapters and chapter_times:
                 groups = groups_from_chapters(events, chapter_times)
                 for g in groups:
@@ -844,12 +867,18 @@ def parse_args_and_run(cmd_keys):
 
     args = create_arg_parser().parse_args(cmd_keys)
     handler = logging.StreamHandler()
-    if console_colors_supported and os.isatty(sys.stderr.fileno()):
+    is_tty = False
+    try:
+        is_tty = bool(getattr(sys.stderr, 'isatty', lambda: False)())
+    except Exception:
+        is_tty = False
+    if console_colors_supported and is_tty:
         # enable colors
         handler.setFormatter(ColoredLogFormatter())
     else:
         handler.setFormatter(logging.Formatter(fmt=ColoredLogFormatter.default_format))
-    logging.root.addHandler(handler)
+    if not logging.root.handlers:
+        logging.root.addHandler(handler)
     logging.root.setLevel(logging.DEBUG if args.verbose else logging.INFO)
 
     logging.info("Sushi's running with arguments: {0}".format(' '.join(map(format_arg, cmd_keys))))

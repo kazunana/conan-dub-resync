@@ -34,7 +34,7 @@
         <key>PATH</key>
         <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
         <key>BATCH_SIZE</key>
-        <string>6</string>
+        <string>8</string>
         <key>MAX_PARTS</key>
         <string>10</string>
         <key>REFINEMENT</key>
@@ -52,7 +52,11 @@
         <key>TURBO_CPU</key>
         <string>4</string>
         <key>GENTLE_CPU</key>
+        <string>4</string>
+        <key>TURBO_DL</key>
         <string>3</string>
+        <key>GENTLE_DL</key>
+        <string>2</string>
         <key>TURBO_PCS_P</key>
         <string>8</string>
         <key>GENTLE_PCS_P</key>

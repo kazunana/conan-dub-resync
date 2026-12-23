@@ -10,7 +10,7 @@ def get_extension(path):
 
 
 def read_all_text(path):
-    with open(path) as file:
+    with open(path, encoding='utf-8-sig') as file:
         return file.read()
 
 
@@ -21,6 +21,8 @@ def ensure_static_collection(value):
 
 
 def format_srt_time(seconds):
+    if seconds < 0:
+        seconds = 0.0
     cs = round(seconds * 1000)
     return u'{0:02d}:{1:02d}:{2:02d},{3:03d}'.format(
         int(cs // 3600000),
@@ -30,6 +32,8 @@ def format_srt_time(seconds):
 
 
 def format_time(seconds):
+    if seconds < 0:
+        seconds = 0.0
     cs = round(seconds * 100)
     return u'{0}:{1:02d}:{2:02d}.{3:02d}'.format(
             int(cs // 360000),

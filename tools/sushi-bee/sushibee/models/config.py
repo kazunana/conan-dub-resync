@@ -20,7 +20,9 @@ Shift file format::
 
 from __future__ import annotations
 
+import math
 import os
+import re
 from dataclasses import dataclass, field
 from typing import List, Optional, Tuple
 
@@ -40,6 +42,14 @@ class ShiftSegment:
     shift: float
 
     def __post_init__(self) -> None:
+        if not (
+            math.isfinite(self.start)
+            and math.isfinite(self.end)
+            and math.isfinite(self.shift)
+        ):
+            raise ValueError(
+                f"Segment values must be finite: ({self.start}, {self.end}, {self.shift})"
+            )
         if self.start > self.end:
             raise ValueError(
                 f"Segment start ({self.start}) > end ({self.end})"
@@ -61,6 +71,11 @@ class ShiftData:
     dst_duration: Optional[float] = None
     valid_ratio: Optional[str] = None  # e.g. "2965/2986 (99.3%)"
     num_segments: Optional[int] = None
+    speed_ratio: Optional[float] = None  # optional NTSC/atempo speed factor
+
+    def __post_init__(self) -> None:
+        if len(self.segments) > 1:
+            self.segments = sorted(self.segments, key=lambda s: (s.start, s.end))
 
     # ------------------------------------------------------------------
     # Lookup
@@ -78,25 +93,32 @@ class ShiftData:
         if not self.segments:
             return 0.0
 
+        segs = self.segments
+        if len(segs) > 1 and any(
+            (segs[i].start, segs[i].end) > (segs[i + 1].start, segs[i + 1].end)
+            for i in range(len(segs) - 1)
+        ):
+            segs = sorted(segs, key=lambda s: (s.start, s.end))
+
         # Before the first segment
-        if t < self.segments[0].start:
-            return self.segments[0].shift
+        if t < segs[0].start:
+            return segs[0].shift
 
         # After the last segment
-        if t >= self.segments[-1].end:
-            return self.segments[-1].shift
+        if t >= segs[-1].end:
+            return segs[-1].shift
 
         # Exact segment match
-        for seg in self.segments:
+        for seg in segs:
             if seg.contains(t):
                 return seg.shift
 
         # Gap between segments — use the preceding segment
-        for i in range(len(self.segments) - 1):
-            if self.segments[i].end < t < self.segments[i + 1].start:
-                return self.segments[i].shift
+        for i in range(len(segs) - 1):
+            if segs[i].end < t < segs[i + 1].start:
+                return segs[i].shift
 
-        return self.segments[-1].shift
+        return segs[-1].shift
 
     # ------------------------------------------------------------------
     # Properties
@@ -147,8 +169,9 @@ def parse_shift_file(path: str) -> ShiftData:
     dst_duration = None
     valid_ratio = None
     num_segments_meta = None
+    speed_ratio = None
 
-    with open(path, encoding="utf-8") as fh:
+    with open(path, encoding="utf-8-sig") as fh:
         for raw_line in fh:
             line = raw_line.strip()
             if not line:
@@ -160,8 +183,6 @@ def parse_shift_file(path: str) -> ShiftData:
                 if "时长" in line or "duration" in low:
                     # e.g. "# A日时长: 1493.077s, B日时长: 1496.571s"
                     # or   "# src duration: 1493.077s, dst duration: 1496.571s"
-                    import re
-
                     matches = list(re.finditer(r"(\d+(?:\.\d+)?)\s*s\b", line))
                     if not matches:
                         matches = list(re.finditer(r"(\d+(?:\.\d+)?)", line))
@@ -172,8 +193,6 @@ def parse_shift_file(path: str) -> ShiftData:
                         elif dst_duration is None:
                             dst_duration = val
                 elif "有效率" in line or "valid" in low:
-                    import re
-
                     m = re.search(
                         r"(\d+)\s*/\s*(\d+)\s*\(([\d.]+)%\)", line
                     )
@@ -183,18 +202,23 @@ def parse_shift_file(path: str) -> ShiftData:
                             f"({m.group(3)}%)"
                         )
                 elif "分段数" in line or "segments" in low:
-                    import re
-
                     m = re.search(r"(\d+)", line)
                     if m:
                         num_segments_meta = int(m.group(1))
+                elif "speed_ratio" in low:
+                    m = re.search(r"speed_ratio\s*[:=]\s*([+-]?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)", line, re.IGNORECASE)
+                    if m:
+                        val = float(m.group(1))
+                        if math.isfinite(val) and val > 0:
+                            speed_ratio = val
                 elif "偏移值" in line or "shift" in low:
                     if title is None:
                         title = line.lstrip("#").strip()
                 continue
 
-            # Data line: "start end shift"
-            parts = line.split()
+            # Data line: "start end shift" (strip optional inline comment)
+            data_part = line.split("#", 1)[0].strip()
+            parts = data_part.split()
             if len(parts) >= 3:
                 try:
                     start = float(parts[0])
@@ -207,6 +231,8 @@ def parse_shift_file(path: str) -> ShiftData:
     if not segments:
         raise ValueError(f"Shift file contains no valid data: {path}")
 
+    segments.sort(key=lambda s: (s.start, s.end))
+
     return ShiftData(
         segments=segments,
         title=title,
@@ -214,4 +240,5 @@ def parse_shift_file(path: str) -> ShiftData:
         dst_duration=dst_duration,
         valid_ratio=valid_ratio,
         num_segments=num_segments_meta,
+        speed_ratio=speed_ratio,
     )

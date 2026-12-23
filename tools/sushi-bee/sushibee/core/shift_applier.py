@@ -29,6 +29,8 @@ import os
 import shutil
 import subprocess
 import tempfile
+import threading
+import uuid
 from dataclasses import dataclass
 from typing import List, Optional, Sequence, Tuple, Union
 
@@ -48,6 +50,8 @@ SUBTITLE_EXTENSIONS = SUBTITLE_ASS_EXTENSIONS | SUBTITLE_SRT_EXTENSIONS
 
 MIN_CHUNK_DURATION = 1e-3  # 1 ms floor to avoid zero-length ffmpeg segments
 DEFAULT_DECLICK_SEC = 0.004  # 4 ms micro-fade at spliced cut seams
+DEFAULT_FFMPEG_TIMEOUT = 600  # 10 minutes per ffmpeg invocation
+DEFAULT_FFPROBE_TIMEOUT = 30  # 30 seconds per ffprobe invocation
 
 
 @dataclass
@@ -111,10 +115,11 @@ def plan_audio_timeline(
             return [TimelineAction(kind="silence", dst_start=0.0, dst_end=target_duration)]
         return []
 
-    ordered = sorted(segments, key=lambda s: s.start)
+    ordered = sorted(segments, key=lambda s: (s.start, s.end))
     n = len(ordered)
 
-    # 1. Build raw source/destination spans covering [0, src_duration].
+    # 1. Build raw source/destination spans covering [0, src_duration],
+    #    coalescing adjacent spans with identical shift to avoid artificial seams.
     raw_spans: List[Tuple[float, float, float]] = []  # (raw_dst_s, raw_dst_e, shift)
     for i, seg in enumerate(ordered):
         src_s = 0.0 if i == 0 else seg.start
@@ -122,7 +127,17 @@ def plan_audio_timeline(
         src_e = min(src_e, src_duration)
         if src_e <= src_s:
             continue
-        raw_spans.append((src_s + seg.shift, src_e + seg.shift, seg.shift))
+        raw_dst_s = src_s + seg.shift
+        raw_dst_e = src_e + seg.shift
+        if (
+            raw_spans
+            and abs(raw_spans[-1][2] - seg.shift) <= 1e-6
+            and abs(raw_spans[-1][1] - raw_dst_s) <= 1e-6
+        ):
+            prev_s, _, prev_shift = raw_spans[-1]
+            raw_spans[-1] = (prev_s, raw_dst_e, prev_shift)
+        else:
+            raw_spans.append((raw_dst_s, raw_dst_e, seg.shift))
 
     # 2. Backward pass: clamp each segment's dst_end so later segments are never
     #    pushed off their target timestamp when shift jumps negatively.
@@ -197,7 +212,24 @@ def plan_audio_timeline(
             TimelineAction(kind="silence", dst_start=cursor_b, dst_end=max_b)
         )
 
-    return actions
+    # 5. Merge consecutive silence chunks (if any) for cleaner ffmpeg concat.
+    merged_actions: List[TimelineAction] = []
+    for act in actions:
+        if (
+            merged_actions
+            and act.kind == "silence"
+            and merged_actions[-1].kind == "silence"
+            and abs(merged_actions[-1].dst_end - act.dst_start) <= MIN_CHUNK_DURATION
+        ):
+            merged_actions[-1] = TimelineAction(
+                kind="silence",
+                dst_start=merged_actions[-1].dst_start,
+                dst_end=act.dst_end,
+            )
+        else:
+            merged_actions.append(act)
+
+    return merged_actions
 
 
 # ----------------------------------------------------------------------
@@ -205,7 +237,7 @@ def plan_audio_timeline(
 # ----------------------------------------------------------------------
 
 def apply_shift(
-    input_path: Union[str, Sequence[str]],
+    input_path: Union[str, os.PathLike, Sequence[Union[str, os.PathLike]]],
     shift_file: str,
     output_path: str,
     time_offset: float = 0.0,
@@ -216,10 +248,12 @@ def apply_shift(
     channels: Optional[int] = None,
     audio_bitrate: str = "192k",
     declick_sec: float = DEFAULT_DECLICK_SEC,
+    file_type: Optional[str] = None,
 ) -> ApplyResult:
     """Apply a shift file to an input file (subtitle, audio, or video).
 
-    The file type is determined by the extension of *input_path*.
+    The file type is determined by *file_type* when provided, otherwise by
+    the extension of *input_path*.
     For split-episode audio merging, *input_path* may also be a sequence of
     audio paths (e.g. ``[A11_tw.mp3, A12_tw.mp3]``) which are concatenated in
     uniform PCM WAV before applying the multi-segment shift.
@@ -238,77 +272,133 @@ def apply_shift(
         channels: optional output channel count (defaults to source channels).
         audio_bitrate: target bitrate for lossy audio encoding (default ``"192k"``).
         declick_sec: micro-fade duration in seconds at internal cut seams.
+        file_type: optional explicit file type override
+            (``"ass"``, ``"ssa"``, ``"srt"``, ``"vtt"``, ``"audio"``, ``"video"``).
 
     Returns:
         ApplyResult with details of the operation.
     """
-    shift_data = parse_shift_file(shift_file)
+    shift_file_str = os.fspath(shift_file)
+    output_path_str = os.fspath(output_path)
+    shift_data = parse_shift_file(shift_file_str)
+    norm_type = file_type.lower().strip() if file_type is not None else None
 
     if isinstance(input_path, (list, tuple)):
         if not input_path:
             return ApplyResult(
                 success=False,
                 input_path="",
-                output_path=output_path,
-                shift_file=shift_file,
+                output_path=output_path_str,
+                shift_file=shift_file_str,
                 num_segments=len(shift_data),
                 error="Empty input_path list",
             )
-        ext = os.path.splitext(input_path[0])[1].lower()
-        if ext in AUDIO_EXTENSIONS:
+        paths = [os.fspath(p) for p in input_path]
+        if any(not p for p in paths):
+            return ApplyResult(
+                success=False,
+                input_path=str(paths[0]),
+                output_path=output_path_str,
+                shift_file=shift_file_str,
+                num_segments=len(shift_data),
+                error="Empty path element in input_path list",
+            )
+        if norm_type is not None:
+            is_audio = norm_type == "audio"
+        else:
+            bad_ext = next(
+                (
+                    os.path.splitext(p)[1].lower()
+                    for p in paths
+                    if os.path.splitext(p)[1].lower() not in AUDIO_EXTENSIONS
+                ),
+                None,
+            )
+            is_audio = bad_ext is None
+        if is_audio:
             return _apply_to_audio(
-                list(input_path),
+                paths,
                 shift_data,
-                output_path,
+                output_path_str,
                 ffmpeg_path,
                 ffprobe_path,
-                shift_file,
+                shift_file_str,
                 target_duration=target_duration,
                 sample_rate=sample_rate,
                 channels=channels,
                 audio_bitrate=audio_bitrate,
                 declick_sec=declick_sec,
             )
+        first_ext = norm_type or os.path.splitext(paths[0])[1].lower()
         return ApplyResult(
             success=False,
-            input_path=str(input_path[0]),
-            output_path=output_path,
-            shift_file=shift_file,
+            input_path=paths[0],
+            output_path=output_path_str,
+            shift_file=shift_file_str,
             num_segments=len(shift_data),
-            error=f"Multi-file input is only supported for audio, got: {ext}",
+            error=f"Multi-file input is only supported for audio, got: {first_ext}",
         )
 
-    ext = os.path.splitext(input_path)[1].lower()
+    input_path_str = os.fspath(input_path)
+    ext = os.path.splitext(input_path_str)[1].lower()
 
-    if ext in SUBTITLE_ASS_EXTENSIONS:
-        return _apply_to_ass(input_path, shift_data, output_path, time_offset, shift_file)
-    elif ext in SUBTITLE_SRT_EXTENSIONS:
-        return _apply_to_srt(input_path, shift_data, output_path, time_offset, shift_file)
-    elif ext in AUDIO_EXTENSIONS:
+    if norm_type is not None:
+        if norm_type in ("ass", "ssa"):
+            dispatch = "ass"
+        elif norm_type in ("srt", "vtt"):
+            dispatch = "srt"
+        elif norm_type == "audio":
+            dispatch = "audio"
+        elif norm_type == "video":
+            dispatch = "video"
+        else:
+            return ApplyResult(
+                success=False,
+                input_path=input_path_str,
+                output_path=output_path_str,
+                shift_file=shift_file_str,
+                num_segments=len(shift_data),
+                error=f"Unsupported file_type: {file_type}",
+            )
+    else:
+        if ext in SUBTITLE_ASS_EXTENSIONS:
+            dispatch = "ass"
+        elif ext in SUBTITLE_SRT_EXTENSIONS:
+            dispatch = "srt"
+        elif ext in AUDIO_EXTENSIONS:
+            dispatch = "audio"
+        elif ext in VIDEO_EXTENSIONS:
+            dispatch = "video"
+        else:
+            return ApplyResult(
+                success=False,
+                input_path=input_path_str,
+                output_path=output_path_str,
+                shift_file=shift_file_str,
+                num_segments=len(shift_data),
+                error=f"Unsupported file extension: {ext}",
+            )
+
+    if dispatch == "ass":
+        return _apply_to_ass(input_path_str, shift_data, output_path_str, time_offset, shift_file_str)
+    elif dispatch == "srt":
+        return _apply_to_srt(input_path_str, shift_data, output_path_str, time_offset, shift_file_str)
+    elif dispatch == "audio":
         return _apply_to_audio(
-            [input_path],
+            [input_path_str],
             shift_data,
-            output_path,
+            output_path_str,
             ffmpeg_path,
             ffprobe_path,
-            shift_file,
+            shift_file_str,
             target_duration=target_duration,
             sample_rate=sample_rate,
             channels=channels,
             audio_bitrate=audio_bitrate,
             declick_sec=declick_sec,
         )
-    elif ext in VIDEO_EXTENSIONS:
-        return _apply_to_video(input_path, shift_data, output_path, ffmpeg_path, shift_file)
     else:
-        return ApplyResult(
-            success=False,
-            input_path=input_path,
-            output_path=output_path,
-            shift_file=shift_file,
-            num_segments=len(shift_data),
-            error=f"Unsupported file extension: {ext}",
-        )
+        return _apply_to_video(input_path_str, shift_data, output_path_str, ffmpeg_path, shift_file_str)
 
 
 # ----------------------------------------------------------------------
@@ -381,8 +471,37 @@ def _apply_to_srt(
 # Audio handler (unified PCM WAV pipeline)
 # ----------------------------------------------------------------------
 
-def _run_ffmpeg_cmd(cmd: List[str]) -> subprocess.CompletedProcess:
-    return subprocess.run(cmd, capture_output=True, text=True, check=True)
+def _run_ffmpeg_cmd(
+    cmd: List[str],
+    *,
+    timeout: int = DEFAULT_FFMPEG_TIMEOUT,
+) -> subprocess.CompletedProcess:
+    return subprocess.run(
+        cmd,
+        capture_output=True,
+        text=True,
+        check=True,
+        timeout=timeout,
+    )
+
+
+def _atomic_tmp_output(output_path: str) -> str:
+    out_abs = os.path.abspath(output_path)
+    out_dir = os.path.dirname(out_abs)
+    os.makedirs(out_dir, exist_ok=True)
+    ext = os.path.splitext(out_abs)[1] or ".out"
+    return os.path.join(
+        out_dir,
+        f".sushibee_tmp_{os.getpid()}_{threading.get_ident()}_{uuid.uuid4().hex[:8]}{ext}",
+    )
+
+
+def _unlink_quietly(path: str) -> None:
+    if path and os.path.exists(path):
+        try:
+            os.remove(path)
+        except OSError:
+            pass
 
 
 def _channel_layout_arg(channels: int) -> str:
@@ -413,7 +532,7 @@ def _encode_args_for_output(output_path: str, audio_bitrate: str) -> List[str]:
 def _write_concat_list(list_path: str, wav_paths: Sequence[str]) -> None:
     with open(list_path, "w", encoding="utf-8") as fh:
         for wp in wav_paths:
-            escaped = wp.replace("'", r"'\''")
+            escaped = os.path.abspath(wp).replace("'", r"'\''")
             fh.write(f"file '{escaped}'\n")
 
 
@@ -466,6 +585,11 @@ def _apply_to_audio(
         for p in input_paths:
             if not os.path.exists(p):
                 raise FileNotFoundError(f"Audio input not found: {p}")
+
+        if sample_rate is not None and sample_rate <= 0:
+            raise ValueError(f"sample_rate must be > 0 (got {sample_rate})")
+        if channels is not None and channels <= 0:
+            raise ValueError(f"channels must be > 0 (got {channels})")
 
         # 1. Determine uniform PCM parameters (default to source properties).
         probed_sr, probed_ch = _probe_audio_stream_params(primary_input, ffprobe_path)
@@ -620,21 +744,26 @@ def _apply_to_audio(
                     final_wav,
                 ])
 
-        # 7. Single final high-quality encode to output_path.
-        os.makedirs(os.path.dirname(os.path.abspath(output_path)), exist_ok=True)
+        # 7. Single final high-quality encode to output_path (atomic via temp file).
         out_ext = os.path.splitext(output_path)[1].lower()
-        if out_ext == ".wav":
-            shutil.copy2(final_wav, output_path)
-        else:
-            encode_args = _encode_args_for_output(output_path, audio_bitrate)
-            _run_ffmpeg_cmd([
-                ffmpeg_path, "-y", "-v", "error",
-                "-i", final_wav,
-                "-ac", str(out_ch),
-                "-ar", str(out_sr),
-                *encode_args,
-                output_path,
-            ])
+        tmp_out = _atomic_tmp_output(output_path)
+        try:
+            if out_ext == ".wav":
+                shutil.copy2(final_wav, tmp_out)
+            else:
+                encode_args = _encode_args_for_output(output_path, audio_bitrate)
+                _run_ffmpeg_cmd([
+                    ffmpeg_path, "-y", "-v", "error",
+                    "-i", final_wav,
+                    "-ac", str(out_ch),
+                    "-ar", str(out_sr),
+                    *encode_args,
+                    tmp_out,
+                ])
+            os.replace(tmp_out, output_path)
+        except Exception:
+            _unlink_quietly(tmp_out)
+            raise
 
         return ApplyResult(
             success=True,
@@ -649,6 +778,15 @@ def _apply_to_audio(
             ),
         )
 
+    except subprocess.TimeoutExpired as exc:
+        return ApplyResult(
+            success=False,
+            input_path=primary_input,
+            output_path=output_path,
+            shift_file=shift_file,
+            num_segments=len(shift_data),
+            error=f"ffmpeg timed out after {exc.timeout}s",
+        )
     except subprocess.CalledProcessError as exc:
         err_msg = exc.stderr[:500] if exc.stderr else str(exc)
         return ApplyResult(
@@ -691,13 +829,18 @@ def _apply_to_video(
     Positive shift → add black/silence at the beginning (``-itsoffset``).
     Negative shift → trim from the start (``-ss``).
     """
+    tmp_out = ""
     try:
-        os.makedirs(os.path.dirname(os.path.abspath(output_path)), exist_ok=True)
+        if not os.path.exists(input_path):
+            raise FileNotFoundError(f"Video input not found: {input_path}")
+
+        tmp_out = _atomic_tmp_output(output_path)
         shift_val = shift_data.segments[0].shift if shift_data.segments else 0.0
 
         if shift_val == 0:
-            cmd = [ffmpeg_path, "-y", "-i", input_path, "-c", "copy", output_path]
-            subprocess.run(cmd, capture_output=True, check=True)
+            cmd = [ffmpeg_path, "-y", "-v", "error", "-i", input_path, "-c", "copy", tmp_out]
+            _run_ffmpeg_cmd(cmd)
+            os.replace(tmp_out, output_path)
             return ApplyResult(
                 success=True, input_path=input_path, output_path=output_path,
                 shift_file=shift_file, num_segments=len(shift_data),
@@ -706,23 +849,24 @@ def _apply_to_video(
 
         if shift_val > 0:
             cmd = [
-                ffmpeg_path, "-y",
+                ffmpeg_path, "-y", "-v", "error",
                 "-itsoffset", f"{shift_val:.3f}",
                 "-i", input_path,
                 "-c", "copy",
-                output_path,
+                tmp_out,
             ]
         else:
             trim_sec = abs(shift_val)
             cmd = [
-                ffmpeg_path, "-y",
+                ffmpeg_path, "-y", "-v", "error",
                 "-ss", f"{trim_sec:.3f}",
                 "-i", input_path,
                 "-c", "copy",
-                output_path,
+                tmp_out,
             ]
 
-        subprocess.run(cmd, capture_output=True, check=True)
+        _run_ffmpeg_cmd(cmd)
+        os.replace(tmp_out, output_path)
         return ApplyResult(
             success=True, input_path=input_path, output_path=output_path,
             shift_file=shift_file, num_segments=len(shift_data),
@@ -730,16 +874,29 @@ def _apply_to_video(
             message=f"Applied shift {shift_val:.3f}s to video",
         )
 
-    except subprocess.CalledProcessError as exc:
+    except subprocess.TimeoutExpired as exc:
+        _unlink_quietly(tmp_out)
         return ApplyResult(
             success=False,
             input_path=input_path,
             output_path=output_path,
             shift_file=shift_file,
             num_segments=len(shift_data),
-            error=f"ffmpeg failed: {exc.stderr[:500] if exc.stderr else str(exc)}",
+            error=f"ffmpeg timed out after {exc.timeout}s",
+        )
+    except subprocess.CalledProcessError as exc:
+        _unlink_quietly(tmp_out)
+        err_text = exc.stderr.decode("utf-8", errors="replace") if isinstance(exc.stderr, bytes) else (exc.stderr or "")
+        return ApplyResult(
+            success=False,
+            input_path=input_path,
+            output_path=output_path,
+            shift_file=shift_file,
+            num_segments=len(shift_data),
+            error=f"ffmpeg failed: {err_text[:500] if err_text else str(exc)}",
         )
     except Exception as exc:
+        _unlink_quietly(tmp_out)
         return ApplyResult(
             success=False,
             input_path=input_path,
@@ -762,8 +919,12 @@ def _get_duration(path: str, ffprobe_path: str) -> Optional[float]:
              "-show_entries", "format=duration",
              "-of", "csv=p=0", path],
             capture_output=True, text=True, check=True,
+            timeout=DEFAULT_FFPROBE_TIMEOUT,
         )
-        return float(result.stdout.strip()) if result.stdout.strip() else None
+        raw = result.stdout.strip()
+        if not raw or raw == "N/A":
+            return None
+        return float(raw)
     except Exception:
         return None
 
@@ -781,19 +942,23 @@ def _probe_audio_stream_params(
                 ffprobe_path, "-v", "quiet",
                 "-select_streams", "a:0",
                 "-show_entries", "stream=sample_rate,channels",
-                "-of", "default=noprint_wrappers=1:nokey=1",
+                "-of", "default=noprint_wrappers=1",
                 path,
             ],
             capture_output=True, text=True, check=True,
+            timeout=DEFAULT_FFPROBE_TIMEOUT,
         )
-        lines = [ln.strip() for ln in result.stdout.splitlines() if ln.strip()]
-        if len(lines) >= 2:
-            parsed_sr = int(lines[0])
-            parsed_ch = int(lines[1])
-            if parsed_sr > 0:
-                sr = parsed_sr
-            if parsed_ch > 0:
-                ch = parsed_ch
+        for line in result.stdout.splitlines():
+            line = line.strip()
+            if "=" not in line:
+                continue
+            key, val = line.split("=", 1)
+            key = key.strip()
+            val = val.strip()
+            if key == "sample_rate" and val.isdigit() and int(val) > 0:
+                sr = int(val)
+            elif key == "channels" and val.isdigit() and int(val) > 0:
+                ch = int(val)
     except Exception:
         pass
     return sr, ch

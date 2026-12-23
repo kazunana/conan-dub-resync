@@ -107,7 +107,7 @@ class EngineConfig:
     work_root: str = ""
     output_root: str = ""
     pcs_bin: Optional[str] = None
-    batch_size: int = 6                 # AGENTS.md §5: 5-10 eps/batch
+    batch_size: int = 8                 # AGENTS.md §5: 5-10 eps/batch
     max_parts_per_batch: int = 10       # caps split-special peak disk <= 5 GB
     min_free_gb: float = 8.0            # safety floor on Mac mini 55 GiB SSD
     max_work_gb: float = 5.0            # AGENTS.md §5: <= 5 GB peak work budget
@@ -125,10 +125,10 @@ class EngineConfig:
     # Time-windowed adaptive concurrency (default Turbo: 04:00-18:00, Gentle: 18:00-04:00)
     turbo_start_hour: int = 4
     turbo_end_hour: int = 18
-    turbo_download_workers: int = 2
-    gentle_download_workers: int = 1
+    turbo_download_workers: int = 3
+    gentle_download_workers: int = 2    # 2 light streams avoid 1 stalled socket starving 4 CPU cores
     turbo_compute_workers: int = 4      # utilizes Apple M4 4 P-cores
-    gentle_compute_workers: int = 3     # CPU compute uses 0 internet bandwidth
+    gentle_compute_workers: int = 4     # CPU compute uses 0 internet bandwidth
     turbo_upload_workers: int = 3
     gentle_upload_workers: int = 2
     turbo_pcs_parallel: int = 8
@@ -463,17 +463,26 @@ class Phase2Engine:
             )
             a_res, b_res = transcoder.transcode_pair(a_jp_audio, b_jp_audio, work_dir=ep_work)
             src_dur, dst_dur = a_res.duration, b_res.duration
+            dur_diff = abs(src_dur - dst_dur)
+            dynamic_max_lag = min(400.0, max(65.0, dur_diff + 60.0))
+            eff_max_window = int(min(300, max(max_window, dur_diff + 45.0)))
+            eff_window = max(window, min(90, eff_max_window // 2)) if dur_diff > max_window - 5 else window
 
             if attempt >= 2:
-                logger.info("[%s] Retry #%d: running non-chaining independent-window GCC-PHAT directly", ep_tag, attempt)
-                seg_tuples, valid_count, total_count = _independent_window_jp_align(a_res.wav_path, b_res.wav_path)
+                logger.info(
+                    "[%s] Retry #%d: running non-chaining independent-window GCC-PHAT directly (max_lag=±%.0fs)",
+                    ep_tag, attempt, dynamic_max_lag,
+                )
+                seg_tuples, valid_count, total_count = _independent_window_jp_align(
+                    a_res.wav_path, b_res.wav_path, max_lag_sec=dynamic_max_lag,
+                )
             else:
                 calc = ShiftCalculator(
                     config=SushiConfig(
                         probe_interval=0.5,
-                        window=window,
-                        max_window=max_window,
-                        max_valid_shift=max(65.0, float(max_window) + 5.0),
+                        window=eff_window,
+                        max_window=eff_max_window,
+                        max_valid_shift=max(dynamic_max_lag, float(eff_max_window) + 5.0),
                         timeout=self.cfg.sushi_timeout,
                     )
                 )
@@ -492,8 +501,13 @@ class Phase2Engine:
                 # Automatic 2.8s non-chaining GCC-PHAT rescue if Sushi diverged (<20% valid)!
                 v_rate = (valid_count / total_count) if total_count > 0 else 0.0
                 if v_rate < 0.20 or not seg_tuples:
-                    logger.warning("[%s] Sushi valid=%.1f%% — running independent-window GCC-PHAT rescue", ep_tag, v_rate * 100)
-                    r_segs, r_v, r_tot = _independent_window_jp_align(a_res.wav_path, b_res.wav_path)
+                    logger.warning(
+                        "[%s] Sushi valid=%.1f%% — running independent-window GCC-PHAT rescue (max_lag=±%.0fs)",
+                        ep_tag, v_rate * 100, dynamic_max_lag,
+                    )
+                    r_segs, r_v, r_tot = _independent_window_jp_align(
+                        a_res.wav_path, b_res.wav_path, max_lag_sec=dynamic_max_lag,
+                    )
                     if r_segs and r_tot > 0 and (r_v / r_tot) > v_rate:
                         seg_tuples, valid_count, total_count = r_segs, r_v, r_tot
 

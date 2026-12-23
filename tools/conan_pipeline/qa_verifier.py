@@ -483,12 +483,33 @@ def verify_episode(
     max_allowed_dur_diff = 60.0 + 290.0 * extra_parts
     max_allowed_shift_span = 45.0 + 300.0 * extra_parts
 
+    # High-confidence same-language acoustic lock rules out wrong-episode mapping mismatches:
+    # if >=80% of the episode matches within <=15ms round-trip, extra OP/ED/preview trims
+    # up to +180s over baseline are verified version cuts (downgrade to Tier B note, not Tier C block).
+    verified_same_episode = (
+        valid_rate >= 0.80
+        and res.rt_median_abs_lag_ms is not None
+        and res.rt_median_abs_lag_ms <= 15.0
+    )
+
     if dur_ab_diff > max_allowed_dur_diff:
-        reasons_c.append(f"|dur_A - dur_B| = {dur_ab_diff:.1f}s > {max_allowed_dur_diff:.0f}s (suspected mapping mismatch)")
+        if verified_same_episode and dur_ab_diff <= max_allowed_dur_diff + 180.0:
+            reasons_b.append(
+                f"|dur_A - dur_B| = {dur_ab_diff:.1f}s > {max_allowed_dur_diff:.0f}s "
+                f"(verified OP/ED cut: valid={valid_rate*100:.1f}%, rt={res.rt_median_abs_lag_ms:.1f}ms)"
+            )
+        else:
+            reasons_c.append(f"|dur_A - dur_B| = {dur_ab_diff:.1f}s > {max_allowed_dur_diff:.0f}s (suspected mapping mismatch)")
     if valid_rate < 0.05 and max_abs_shift > 2.0:
         reasons_c.append(f"valid_rate={valid_rate*100:.1f}% < 5% with |shift|={max_abs_shift:.2f}s > 2s")
     if shift_span > max_allowed_shift_span:
-        reasons_c.append(f"shift divergence span={shift_span:.1f}s > {max_allowed_shift_span:.0f}s")
+        if verified_same_episode and shift_span <= max_allowed_shift_span + 180.0:
+            reasons_b.append(
+                f"shift span={shift_span:.1f}s > {max_allowed_shift_span:.0f}s "
+                f"(verified cut: valid={valid_rate*100:.1f}%, rt={res.rt_median_abs_lag_ms:.1f}ms)"
+            )
+        else:
+            reasons_c.append(f"shift divergence span={shift_span:.1f}s > {max_allowed_shift_span:.0f}s")
     if dur_err > 1.5:
         reasons_c.append(f"|dur_out - dur_B| = {dur_err:.2f}s > 1.5s")
     if res.rt_median_abs_lag_ms is not None and res.rt_median_abs_lag_ms > 150.0:

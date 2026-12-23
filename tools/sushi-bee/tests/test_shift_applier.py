@@ -8,12 +8,14 @@ are marked with @pytest.mark.skipif.
 import os
 import shutil
 import subprocess
+from unittest import mock
 import pytest
 
 from sushibee.models.config import ShiftData, ShiftSegment, parse_shift_file
 from sushibee.core.shift_applier import (
     apply_shift,
     plan_audio_timeline,
+    _probe_audio_stream_params,
     ApplyResult,
     TimelineAction,
     AUDIO_EXTENSIONS,
@@ -130,6 +132,38 @@ Dialogue: 0,0:00:10.00,0:00:15.00,Default,,0,0,0,,Text
         out_path = str(tmp_path / "output.ass")
         with pytest.raises(FileNotFoundError):
             apply_shift(sample_ass, "/nonexistent/shift.txt", out_path)
+
+    def test_apply_explicit_file_type_override(self, sample_ass, shift_file, tmp_path):
+        custom_ext = tmp_path / "sub_no_ass_ext.txt"
+        shutil.copy2(sample_ass, custom_ext)
+        out_path = str(tmp_path / "output.ass")
+        res = apply_shift(str(custom_ext), shift_file, out_path, file_type="ass")
+        assert res.success
+        assert res.items_processed == 2
+
+        bad_res = apply_shift(str(custom_ext), shift_file, out_path, file_type="bogus")
+        assert not bad_res.success
+        assert "Unsupported" in (bad_res.error or "")
+
+    def test_apply_multi_file_rejects_mixed_non_audio(self, tmp_path, shift_file):
+        p1 = tmp_path / "a.mp3"
+        p2 = tmp_path / "b.txt"
+        p1.write_bytes(b"")
+        p2.write_text("hi", encoding="utf-8")
+        res = apply_shift([str(p1), str(p2)], shift_file, str(tmp_path / "out.m4a"))
+        assert not res.success
+        assert "audio" in (res.error or "").lower()
+
+    def test_probe_audio_stream_params_order_independent(self):
+        # Channels emitted BEFORE sample_rate must still parse properly
+        fake = subprocess.CompletedProcess(
+            args=["ffprobe"], returncode=0,
+            stdout="channels=1\nsample_rate=44100\n", stderr="",
+        )
+        with mock.patch("subprocess.run", return_value=fake):
+            sr, ch = _probe_audio_stream_params("dummy.mp3")
+        assert sr == 44100
+        assert ch == 1
 
 
 # ----------------------------------------------------------------------
@@ -364,6 +398,25 @@ class TestAudioShift:
         assert rms_gap < 0.01
         assert freq2 == pytest.approx(880.0, abs=15.0)
 
+    def test_audio_cjk_path_spaces_quotes_and_invalid_params(self, tmp_path):
+        cjk_dir = tmp_path / "柯南 '台配' 测试"
+        cjk_dir.mkdir()
+        src = str(cjk_dir / "01-云霄飞车 '测试'.wav")
+        self._generate_test_audio(src, duration=2.0)
+        shift_path = cjk_dir / "EP1 '偏移'.txt"
+        shift_path.write_text("0.000 2.000 0.500\n", encoding="utf-8")
+        out_m4a = str(cjk_dir / "输出 EP1.m4a")
+
+        res = apply_shift(src, str(shift_path), out_m4a, target_duration=2.5)
+        assert res.success, res.error
+        assert self._probe_duration(out_m4a) == pytest.approx(2.5, abs=0.12)
+        # No leftover temp files in output directory
+        assert not any(f.startswith(".sushibee_tmp_") for f in os.listdir(cjk_dir))
+
+        bad = apply_shift(src, str(shift_path), out_m4a, sample_rate=0)
+        assert not bad.success
+        assert "sample_rate" in (bad.error or "")
+
 
 class TestPlanAudioTimeline:
     def test_ep1_realistic_multi_segment(self):
@@ -395,6 +448,31 @@ class TestPlanAudioTimeline:
         # Verify tail padding to 1496.571s
         assert actions[-1].kind == "silence"
         assert actions[-1].dst_end == pytest.approx(1496.571, abs=1e-3)
+
+    def test_unsorted_and_equal_shift_coalescing(self):
+        segs = [
+            ShiftSegment(50.0, 100.0, -1.0),
+            ShiftSegment(0.0, 50.0, -1.0),
+        ]
+        actions = plan_audio_timeline(segs, src_duration=100.0)
+        # Coalesced into a single continuous slice (no artificial cut seam)
+        assert len(actions) == 1
+        assert actions[0].kind == "slice"
+        assert actions[0].src_start == pytest.approx(1.0)
+        assert actions[0].src_end == pytest.approx(100.0)
+
+    def test_negative_shift_exceeding_duration_emits_target_silence(self):
+        segs = [ShiftSegment(0.0, 5.0, -10.0)]
+        actions = plan_audio_timeline(segs, src_duration=5.0, target_duration=3.0)
+        assert len(actions) == 1
+        assert actions[0].kind == "silence"
+        assert actions[0].duration == pytest.approx(3.0)
+
+    def test_empty_segments_with_target_duration(self):
+        actions = plan_audio_timeline([], src_duration=10.0, target_duration=4.0)
+        assert len(actions) == 1
+        assert actions[0].kind == "silence"
+        assert actions[0].duration == pytest.approx(4.0)
 
 
 @pytest.mark.skipif(not FFMPEG_AVAILABLE, reason="ffmpeg/ffprobe not available")
@@ -437,6 +515,32 @@ class TestVideoShift:
         result = apply_shift(video_in, str(shift_path), video_out)
         assert result.success
         assert os.path.exists(video_out)
+
+    def test_video_positive_shift_and_in_place_safe(self, tmp_path):
+        shift_path = tmp_path / "pos_shift.txt"
+        shift_path.write_text("0.0 9999.0 0.5\n", encoding="utf-8")
+
+        video_path = str(tmp_path / "inplace.mp4")
+        self._generate_test_video(video_path, duration=3.0)
+        orig_size = os.path.getsize(video_path)
+        assert orig_size > 0
+
+        # In-place shift (output == input) must succeed via atomic temp file
+        result = apply_shift(video_path, str(shift_path), video_path)
+        assert result.success, result.error
+        assert os.path.getsize(video_path) > 0
+
+    def test_video_missing_input_clean_error(self, tmp_path):
+        shift_path = tmp_path / "s.txt"
+        shift_path.write_text("0.0 10.0 -0.5\n", encoding="utf-8")
+        result = apply_shift(
+            str(tmp_path / "missing.mp4"),
+            str(shift_path),
+            str(tmp_path / "out.mp4"),
+        )
+        assert not result.success
+        assert isinstance(result.error, str)
+        assert "not found" in result.error.lower()
 
 
 # ----------------------------------------------------------------------

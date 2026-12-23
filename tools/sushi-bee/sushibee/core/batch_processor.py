@@ -16,17 +16,20 @@ before the dependencies exist. A lightweight fallback is used for testing.
 
 from __future__ import annotations
 
+import math
 import os
 import time
+import uuid
 import logging
 import threading
 from concurrent.futures import ThreadPoolExecutor, as_completed, Future
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from enum import Enum
 from typing import Any, Callable, Dict, List, Optional, Tuple, Union
 
 from sushibee.utils.file_naming import (
     AUDIO_EXTENSIONS,
+    VIDEO_EXTENSIONS,
     FilePair,
     build_episode_index,
     load_mapping,
@@ -36,6 +39,10 @@ from sushibee.utils.file_naming import (
 )
 
 logger = logging.getLogger(__name__)
+
+MIN_SAMPLE_RATE = 12000  # AGENTS.md §7: <12000 Hz triggers cv2.matchTemplate crash
+_ALL_AUDIO_EXTENSIONS = AUDIO_EXTENSIONS | {".ogg", ".wma"}
+_ALL_VIDEO_EXTENSIONS = VIDEO_EXTENSIONS | {".mov", ".flv", ".webm", ".ts"}
 
 # ---------------------------------------------------------------------------
 # Optional core module imports (with fallback)
@@ -150,6 +157,41 @@ class BatchConfig:
     file_type: str = "ass"  # for apply-batch
     probe_interval: float = 0.5
     verbose: bool = False
+    window: int = 30
+    max_window: int = 60
+    audio_bitrate: str = "192k"
+    target_duration: Optional[float] = None
+    time_offset: float = 0.0
+
+    def __post_init__(self) -> None:
+        if self.sample_rate < MIN_SAMPLE_RATE:
+            raise ValueError(
+                f"sample_rate must be >= {MIN_SAMPLE_RATE} Hz (got {self.sample_rate})"
+            )
+        if self.retries < 0:
+            raise ValueError(f"retries must be >= 0 (got {self.retries})")
+        if self.timeout <= 0:
+            raise ValueError(f"timeout must be > 0 (got {self.timeout})")
+        if self.probe_interval <= 0:
+            raise ValueError(
+                f"probe_interval must be > 0 (got {self.probe_interval})"
+            )
+        if self.window <= 0:
+            raise ValueError(f"window must be > 0 (got {self.window})")
+        if self.max_window < self.window:
+            raise ValueError(
+                f"max_window ({self.max_window}) must be >= window ({self.window})"
+            )
+        if self.channels not in ("mono", "stereo", 1, 2):
+            raise ValueError(
+                f"channels must be 'mono', 'stereo', 1, or 2 (got {self.channels!r})"
+            )
+
+    @property
+    def channels_int(self) -> int:
+        if isinstance(self.channels, int):
+            return self.channels
+        return 1 if self.channels == "mono" else 2
 
 
 # ---------------------------------------------------------------------------
@@ -221,8 +263,8 @@ class BatchProcessor:
                 results.append(result)
                 self._update_progress(result)
 
-        # Sort results by episode for consistent output
-        results.sort(key=lambda r: str(r.episode))
+        # Sort results by episode (numeric order when possible)
+        results.sort(key=self._episode_sort_key)
         return results
 
     def _calc_single_with_retry(
@@ -233,103 +275,125 @@ class BatchProcessor:
         """Calculate shift for a single pair with retry logic."""
         result = TaskResult(episode=pair.episode)
 
-        for attempt in range(1, self.config.retries + 2):
-            result.attempts = attempt
-            t0 = time.time()
-            try:
-                output_path = os.path.join(
-                    output_dir, f"EP{pair.episode}_shift.txt"
-                )
+        with self._lock:
+            self._progress.running += 1
+        try:
+            ep_str = str(pair.episode)
+            ep_prefix = ep_str if ep_str.upper().startswith("EP") else f"EP{ep_str}"
+            output_path = os.path.join(output_dir, f"{ep_prefix}_shift.txt")
 
-                # If a fallback calc hook is set (e.g. in tests), use it.
-                # Otherwise, use the real Transcoder + ShiftCalculator.
-                src_dur = 0.0
-                dst_dur = 0.0
-                valid_cnt = 0
-                total_cnt = 0
-                if self._fallback_calc is not None:
-                    segments = self._fallback_calc(pair)
-                elif Transcoder is not None and ShiftCalculator is not None and SushiConfig is not None:
-                    import tempfile
+            for attempt in range(1, self.config.retries + 2):
+                result.attempts = attempt
+                t0 = time.time()
+                try:
+                    # If a fallback calc hook is set (e.g. in tests), use it.
+                    # Otherwise, use the real Transcoder + ShiftCalculator.
+                    src_dur = 0.0
+                    dst_dur = 0.0
+                    valid_cnt = 0
+                    total_cnt = 0
+                    if self._fallback_calc is not None:
+                        segments = self._fallback_calc(pair)
+                    elif Transcoder is not None and ShiftCalculator is not None and SushiConfig is not None:
+                        import tempfile
 
-                    sushi_config = SushiConfig(
-                        probe_interval=self.config.probe_interval,
-                        timeout=int(self.config.timeout),
-                    )
-                    calculator = ShiftCalculator(config=sushi_config)
-                    transcoder = Transcoder(
-                        cache_dir=os.path.join(output_dir, ".cache"),
-                        sample_rate=self.config.sample_rate,
-                        channels=1,
-                    )
-
-                    with tempfile.TemporaryDirectory() as tmpdir:
-                        a_result, b_result = transcoder.transcode_pair(
-                            pair.src_files, pair.dst_file, work_dir=tmpdir,
+                        sushi_config = SushiConfig(
+                            probe_interval=self.config.probe_interval,
+                            timeout=max(1, int(math.ceil(self.config.timeout))),
+                            window=self.config.window,
+                            max_window=self.config.max_window,
+                            sample_rate=self.config.sample_rate,
                         )
-                        result_obj = calculator.calculate(
-                            src_wav=a_result.wav_path,
-                            dst_wav=b_result.wav_path,
-                            work_dir=tmpdir,
-                            src_duration=a_result.duration,
-                            dst_duration=b_result.duration,
-                            episode=str(pair.episode),
+                        calculator = ShiftCalculator(config=sushi_config)
+                        transcoder = Transcoder(
+                            cache_dir=os.path.join(output_dir, ".cache"),
+                            sample_rate=self.config.sample_rate,
+                            channels=self.config.channels_int,
                         )
-                        segments = result_obj.segments
-                        src_dur = result_obj.source_duration
-                        dst_dur = result_obj.dest_duration
-                        valid_cnt = result_obj.valid_count
-                        total_cnt = result_obj.total_count
-                else:
-                    raise RuntimeError(
-                        "No Transcoder/ShiftCalculator available and no fallback hook set"
+
+                        with tempfile.TemporaryDirectory() as tmpdir:
+                            a_result, b_result = transcoder.transcode_pair(
+                                pair.src_files, pair.dst_file, work_dir=tmpdir,
+                            )
+                            result_obj = calculator.calculate(
+                                src_wav=a_result.wav_path,
+                                dst_wav=b_result.wav_path,
+                                work_dir=tmpdir,
+                                src_duration=a_result.duration,
+                                dst_duration=b_result.duration,
+                                episode=str(pair.episode),
+                            )
+                            segments = result_obj.segments
+                            src_dur = result_obj.source_duration
+                            dst_dur = result_obj.dest_duration
+                            valid_cnt = result_obj.valid_count
+                            total_cnt = result_obj.total_count
+                    else:
+                        raise RuntimeError(
+                            "No Transcoder/ShiftCalculator available and no fallback hook set"
+                        )
+
+                    # Write output atomically
+                    from sushibee.utils.file_naming import format_shift_file
+
+                    # Convert ShiftSegment objects to tuples if needed
+                    seg_tuples = [
+                        (s.start, s.end, s.shift) if hasattr(s, "start") else tuple(s)
+                        for s in segments
+                    ]
+                    content = format_shift_file(
+                        segments=seg_tuples,
+                        episode=pair.episode,
+                        src_duration=src_dur,
+                        dst_duration=dst_dur,
+                        valid_count=valid_cnt,
+                        total_count=total_cnt,
                     )
-
-                # Write output
-                from sushibee.utils.file_naming import format_shift_file
-
-                # Convert ShiftSegment objects to tuples if needed
-                seg_tuples = [
-                    (s.start, s.end, s.shift) if hasattr(s, "start") else tuple(s)
-                    for s in segments
-                ]
-                content = format_shift_file(
-                    segments=seg_tuples,
-                    episode=pair.episode,
-                    src_duration=src_dur,
-                    dst_duration=dst_dur,
-                    valid_count=valid_cnt,
-                    total_count=total_cnt,
-                )
-                with open(output_path, "w", encoding="utf-8") as f:
-                    f.write(content)
-
-                result.status = TaskStatus.SUCCESS
-                result.message = (
-                    f"OK: {len(segments)} segments"
-                    + (f" (attempt {attempt})" if attempt > 1 else "")
-                )
-                result.output_path = output_path
-                result.segments = segments
-                result.elapsed = time.time() - t0
-                return result
-
-            except Exception as exc:
-                result.elapsed = time.time() - t0
-                result.error = str(exc)
-                result.message = f"Attempt {attempt} failed: {exc}"
-                if attempt <= self.config.retries:
-                    result.status = TaskStatus.RETRYING
-                    logger.warning(
-                        "EP%s attempt %d failed: %s, retrying...",
-                        pair.episode, attempt, exc,
+                    tmp_out = os.path.join(
+                        output_dir,
+                        f".tmp_{os.getpid()}_{threading.get_ident()}_{uuid.uuid4().hex[:8]}.txt",
                     )
-                    time.sleep(min(2 ** attempt, 10))
-                else:
-                    result.status = TaskStatus.FAILED
-                    result.message = f"Failed after {attempt} attempts: {exc}"
+                    try:
+                        with open(tmp_out, "w", encoding="utf-8") as f:
+                            f.write(content)
+                        os.replace(tmp_out, output_path)
+                    except Exception:
+                        if os.path.exists(tmp_out):
+                            try:
+                                os.remove(tmp_out)
+                            except OSError:
+                                pass
+                        raise
 
-        return result
+                    result.status = TaskStatus.SUCCESS
+                    result.message = (
+                        f"OK: {len(segments)} segments"
+                        + (f" (attempt {attempt})" if attempt > 1 else "")
+                    )
+                    result.output_path = output_path
+                    result.segments = segments
+                    result.elapsed = time.time() - t0
+                    return result
+
+                except Exception as exc:
+                    result.elapsed = time.time() - t0
+                    result.error = str(exc)
+                    result.message = f"Attempt {attempt} failed: {exc}"
+                    if attempt <= self.config.retries:
+                        result.status = TaskStatus.RETRYING
+                        logger.warning(
+                            "EP%s attempt %d failed: %s, retrying...",
+                            pair.episode, attempt, exc,
+                        )
+                        time.sleep(min(2 ** attempt, 10))
+                    else:
+                        result.status = TaskStatus.FAILED
+                        result.message = f"Failed after {attempt} attempts: {exc}"
+
+            return result
+        finally:
+            with self._lock:
+                self._progress.running = max(0, self._progress.running - 1)
 
     # ------------------------------------------------------------------
     # Batch shift application
@@ -376,7 +440,7 @@ class BatchProcessor:
                 results.append(result)
                 self._update_progress(result)
 
-        results.sort(key=lambda r: str(r.episode))
+        results.sort(key=self._episode_sort_key)
         return results
 
     def _apply_single_with_retry(
@@ -390,55 +454,70 @@ class BatchProcessor:
         episode = os.path.splitext(os.path.basename(input_file))[0]
         result = TaskResult(episode=episode)
 
-        for attempt in range(1, self.config.retries + 2):
-            result.attempts = attempt
-            t0 = time.time()
-            try:
-                segments = parse_shift_file(shift_file)
-                if not segments:
-                    raise ValueError("Empty shift file")
+        with self._lock:
+            self._progress.running += 1
+        try:
+            for attempt in range(1, self.config.retries + 2):
+                result.attempts = attempt
+                t0 = time.time()
+                try:
+                    segments = parse_shift_file(shift_file)
+                    if not segments:
+                        raise ValueError("Empty shift file")
 
-                output_path = os.path.join(
-                    output_dir, os.path.basename(input_file)
-                )
-
-                if _apply_shift_func is not None:
-                    result_obj = _apply_shift_func(
-                        input_path=input_file,
-                        shift_file=shift_file,
-                        output_path=output_path,
+                    output_path = os.path.join(
+                        output_dir, os.path.basename(input_file)
                     )
-                    if not result_obj.success:
-                        raise RuntimeError(result_obj.error or "apply_shift failed")
-                else:
-                    # Fallback hook for testing
-                    self._fallback_apply(input_file, segments, output_path, file_type)
 
-                result.status = TaskStatus.SUCCESS
-                result.message = (
-                    f"OK: applied {len(segments)} segments"
-                    + (f" (attempt {attempt})" if attempt > 1 else "")
-                )
-                result.output_path = output_path
-                result.elapsed = time.time() - t0
-                return result
+                    if self._fallback_apply is not None:
+                        self._fallback_apply(input_file, segments, output_path, file_type)
+                    elif _apply_shift_func is not None:
+                        apply_kwargs: Dict[str, Any] = {
+                            "input_path": input_file,
+                            "shift_file": shift_file,
+                            "output_path": output_path,
+                            "time_offset": self.config.time_offset,
+                            "file_type": file_type or None,
+                        }
+                        if file_type == "audio":
+                            apply_kwargs["audio_bitrate"] = self.config.audio_bitrate
+                            apply_kwargs["target_duration"] = self.config.target_duration
+                        result_obj = _apply_shift_func(**apply_kwargs)
+                        if not result_obj.success:
+                            raise RuntimeError(result_obj.error or "apply_shift failed")
+                    else:
+                        raise RuntimeError(
+                            "No apply_shift function available and no fallback hook set"
+                        )
 
-            except Exception as exc:
-                result.elapsed = time.time() - t0
-                result.error = str(exc)
-                result.message = f"Attempt {attempt} failed: {exc}"
-                if attempt <= self.config.retries:
-                    result.status = TaskStatus.RETRYING
-                    logger.warning(
-                        "%s attempt %d failed: %s, retrying...",
-                        episode, attempt, exc,
+                    result.status = TaskStatus.SUCCESS
+                    result.message = (
+                        f"OK: applied {len(segments)} segments"
+                        + (f" (attempt {attempt})" if attempt > 1 else "")
                     )
-                    time.sleep(min(2 ** attempt, 10))
-                else:
-                    result.status = TaskStatus.FAILED
-                    result.message = f"Failed after {attempt} attempts: {exc}"
+                    result.output_path = output_path
+                    result.elapsed = time.time() - t0
+                    return result
 
-        return result
+                except Exception as exc:
+                    result.elapsed = time.time() - t0
+                    result.error = str(exc)
+                    result.message = f"Attempt {attempt} failed: {exc}"
+                    if attempt <= self.config.retries:
+                        result.status = TaskStatus.RETRYING
+                        logger.warning(
+                            "%s attempt %d failed: %s, retrying...",
+                            episode, attempt, exc,
+                        )
+                        time.sleep(min(2 ** attempt, 10))
+                    else:
+                        result.status = TaskStatus.FAILED
+                        result.message = f"Failed after {attempt} attempts: {exc}"
+
+            return result
+        finally:
+            with self._lock:
+                self._progress.running = max(0, self._progress.running - 1)
 
     # ------------------------------------------------------------------
     # Fallback hooks (for testing without core modules)
@@ -483,7 +562,7 @@ class BatchProcessor:
         return result
 
     def _update_progress(self, result: TaskResult) -> None:
-        """Update progress after a task completes."""
+        """Update progress after a task completes (thread-safe snapshot)."""
         with self._lock:
             p = self._progress
             p.completed += 1
@@ -494,16 +573,24 @@ class BatchProcessor:
             else:
                 p.failed += 1
 
-            p.running = p.completed - p.success - p.failed
-            if p.running < 0:
-                p.running = 0
+            snap = p.snapshot()
 
         if self.progress_callback:
-            self.progress_callback(self._progress.snapshot())
+            self.progress_callback(snap)
 
     # ------------------------------------------------------------------
     # Helpers
     # ------------------------------------------------------------------
+
+    @staticmethod
+    def _episode_sort_key(result: TaskResult) -> Tuple[int, Union[int, str]]:
+        ep = result.episode
+        if isinstance(ep, int):
+            return (0, ep)
+        try:
+            return (0, int(str(ep)))
+        except (ValueError, TypeError):
+            return (1, str(ep))
 
     @staticmethod
     def _clamp_workers(workers: int) -> int:
@@ -512,14 +599,15 @@ class BatchProcessor:
         return workers
 
     def get_progress(self) -> BatchProgress:
-        """Get current progress snapshot."""
+        """Get a thread-safe copy of the current progress state."""
         with self._lock:
             self._progress.elapsed = (
                 time.time() - self._progress.start_time
                 if self._progress.start_time
                 else 0.0
             )
-            return self._progress
+            self._progress.update_eta()
+            return replace(self._progress)
 
 
 # ---------------------------------------------------------------------------
@@ -583,14 +671,17 @@ def prepare_apply_batch(
     os.makedirs(output_dir, exist_ok=True)
 
     if extensions is None:
-        if file_type in ("ass",):
-            extensions = {".ass"}
-        elif file_type in ("srt",):
+        ft = (file_type or "").lower().strip()
+        if ft in ("ass", "ssa"):
+            extensions = {".ass", ".ssa"}
+        elif ft == "srt":
             extensions = {".srt"}
-        elif file_type in ("vtt",):
+        elif ft == "vtt":
             extensions = {".vtt"}
+        elif ft == "video":
+            extensions = _ALL_VIDEO_EXTENSIONS
         else:
-            extensions = AUDIO_EXTENSIONS
+            extensions = _ALL_AUDIO_EXTENSIONS
 
     mapping = None
     if mapping_path:

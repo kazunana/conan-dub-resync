@@ -17,6 +17,7 @@ import os
 import re
 import subprocess
 import sys
+import wave
 from dataclasses import dataclass, field
 from typing import List, Optional, Tuple
 
@@ -35,12 +36,14 @@ DEFAULT_PROBE_INTERVAL = 0.5  # seconds between probe subtitle lines
 DEFAULT_SUSHI_TIMEOUT = 900  # 15 minutes
 DEFAULT_SUSHI_WINDOW = 30
 DEFAULT_SUSHI_MAX_WINDOW = 60
+MIN_SAMPLE_RATE = 12000  # AGENTS.md §7: <12000 Hz triggers cv2.matchTemplate crash
 
 # Sushi verbose log line format:
 #   0:00:00.00-0:00:01.00: shift: 0.1234567890, diff: 0.0123456789
+_FLOAT_RE = r"[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?"
 _SUSHI_SHIFT_RE = re.compile(
-    r"(\d+:\d+:\d+\.\d+)-(\d+:\d+:\d+\.\d+):\s*shift:\s*"
-    r"([0-9.e+-]+),\s*diff:\s*([0-9.e+-]+)"
+    rf"(\d+:\d+:\d+\.\d+)-(\d+:\d+:\d+\.\d+):\s*shift:\s*"
+    rf"({_FLOAT_RE}),\s*diff:\s*({_FLOAT_RE})"
 )
 _SUSHI_BROKEN_RE = re.compile(
     r"Events from (\d+:\d+:\d+\.\d+) to (\d+:\d+:\d+\.\d+) will most likely be broken!"
@@ -62,11 +65,15 @@ MIN_SEGMENT_DURATION = 5.0  # seconds
 
 
 def _fmt_time(t: float) -> str:
-    """Format seconds as ``H:MM:SS.cc`` (ASS time format)."""
-    h = int(t // 3600)
-    m = int((t % 3600) // 60)
-    s = t % 60
-    return f"{h}:{m:02d}:{s:05.2f}"
+    """Format seconds as ``H:MM:SS.cc`` (ASS time format) with proper carry."""
+    if t < 0:
+        t = 0.0
+    cs = round(t * 100)
+    h = cs // 360000
+    m = (cs // 6000) % 60
+    s = (cs // 100) % 60
+    c = cs % 100
+    return f"{h}:{m:02d}:{s:02d}.{c:02d}"
 
 
 def generate_probe_ass(
@@ -80,6 +87,8 @@ def generate_probe_ass(
     One dialogue line per *interval* seconds, each 1.0s long.
     Returns the number of dialogue lines generated.
     """
+    if interval <= 0:
+        raise ValueError(f"probe interval must be > 0 (got {interval})")
     lines = [
         "[Script Info]",
         "Title: Probe",
@@ -101,14 +110,15 @@ def generate_probe_ass(
         "MarginV, Effect, Text",
     ]
 
-    t = 0.0
     count = 0
-    while t < duration:
+    while True:
+        t = count * interval
+        if t >= duration:
+            break
         lines.append(
             f"Dialogue: 0,{_fmt_time(t)},{_fmt_time(t + 1.0)},"
             f"Default,,0,0,0,,probe"
         )
-        t += interval
         count += 1
 
     os.makedirs(os.path.dirname(os.path.abspath(output_path)), exist_ok=True)
@@ -222,7 +232,7 @@ def extract_segments(
         (current_start, valid[-1][0], current_shift, current_points)
     )
 
-    # Step 2: merge short segments
+    # Step 2: merge short segments into neighbors
     merged: List[Tuple[float, float, float, list]] = []
     for seg in raw_segments:
         if seg[1] - seg[0] < min_duration and merged:
@@ -236,18 +246,63 @@ def extract_segments(
         else:
             merged.append(seg)
 
-    # Step 3: median shift per segment
-    result: List[ShiftSegment] = []
+    # Also merge a leading short glitch segment forward into its successor
+    if len(merged) > 1 and (merged[0][1] - merged[0][0]) < min_duration:
+        first = merged[0]
+        second = merged[1]
+        merged[1] = (first[0], second[1], second[2], first[3] + second[3])
+        merged.pop(0)
+
+    # Step 3: median shift per segment + coalesce adjacent same-shift segments
+    coalesced: List[Tuple[float, float, float, list]] = []
     for s, e, _, points in merged:
-        shifts = [p[1] for p in points]
-        med = float(np.median(shifts))
-        result.append((s, e, med))
+        med = float(np.median([p[1] for p in points]))
+        if coalesced and abs(coalesced[-1][2] - med) <= break_threshold:
+            prev_s, _, _, prev_pts = coalesced[-1]
+            combined = prev_pts + points
+            coalesced[-1] = (
+                prev_s,
+                e,
+                float(np.median([p[1] for p in combined])),
+                combined,
+            )
+        else:
+            coalesced.append((s, e, med, list(points)))
+
+    result: List[ShiftSegment] = [(s, e, med) for s, e, med, _ in coalesced]
 
     # Step 4: cover from 0.0 (disabled for part k > 0 of split episodes so redundant OP is not kept)
     if cover_from_zero and result and result[0][0] > 0:
-        result.insert(0, (0.0, result[0][0], result[0][2]))
+        result[0] = (0.0, result[0][1], result[0][2])
 
     return result
+
+
+# ---------------------------------------------------------------------------
+# Helpers
+# ---------------------------------------------------------------------------
+
+
+def _probe_wav_sample_rate(path: str) -> Optional[int]:
+    """Return WAV sample rate if *path* is a readable RIFF WAVE file, else None."""
+    try:
+        with open(path, "rb") as fh:
+            header = fh.read(12)
+        if len(header) < 12 or header[:4] != b"RIFF" or header[8:12] != b"WAVE":
+            return None
+        with wave.open(path, "rb") as wf:
+            return int(wf.getframerate())
+    except (OSError, wave.Error, EOFError):
+        return None
+
+
+def _decode_subprocess_output(data: object) -> str:
+    """Safely convert subprocess stdout/stderr (str, bytes, or None) to str."""
+    if data is None:
+        return ""
+    if isinstance(data, bytes):
+        return data.decode("utf-8", errors="replace")
+    return str(data)
 
 
 # ---------------------------------------------------------------------------
@@ -268,6 +323,25 @@ class SushiConfig:
     cover_from_zero: bool = True
     sushi_script: Optional[str] = None  # Path to sushi.py
     python_executable: Optional[str] = None  # Python to run sushi with
+    sample_rate: int = MIN_SAMPLE_RATE  # >= 12000 Hz (AGENTS.md §7)
+
+    def __post_init__(self) -> None:
+        if self.sample_rate < MIN_SAMPLE_RATE:
+            raise ValueError(
+                f"sample_rate must be >= {MIN_SAMPLE_RATE} Hz (got {self.sample_rate})"
+            )
+        if self.probe_interval <= 0:
+            raise ValueError(
+                f"probe_interval must be > 0 (got {self.probe_interval})"
+            )
+        if self.timeout <= 0:
+            raise ValueError(f"timeout must be > 0 (got {self.timeout})")
+        if self.window <= 0:
+            raise ValueError(f"window must be > 0 (got {self.window})")
+        if self.max_window < self.window:
+            raise ValueError(
+                f"max_window ({self.max_window}) must be >= window ({self.window})"
+            )
 
 
 class ShiftCalculator:
@@ -349,6 +423,15 @@ class ShiftCalculator:
         if not os.path.exists(dst_wav):
             raise FileNotFoundError(f"Destination WAV not found: {dst_wav}")
 
+        # Guard sample rate >= 12000 Hz on real RIFF WAV inputs
+        for label, wav_path in (("Source", src_wav), ("Destination", dst_wav)):
+            wav_sr = _probe_wav_sample_rate(wav_path)
+            if wav_sr is not None and wav_sr < MIN_SAMPLE_RATE:
+                raise ValueError(
+                    f"{label} WAV sample rate {wav_sr} Hz is below minimum "
+                    f"{MIN_SAMPLE_RATE} Hz: {wav_path}"
+                )
+
         os.makedirs(work_dir, exist_ok=True)
 
         # Probe durations if not provided
@@ -356,6 +439,11 @@ class ShiftCalculator:
             src_duration = probe_duration(src_wav)
         if dst_duration is None:
             dst_duration = probe_duration(dst_wav)
+
+        if src_duration <= 0:
+            raise ValueError(
+                f"Invalid source audio duration ({src_duration}s) for {src_wav}"
+            )
 
         # Generate probe ASS
         probe_ass = os.path.join(work_dir, "probe.ass")
@@ -372,6 +460,7 @@ class ShiftCalculator:
             "--dst", dst_wav,
             "--script", probe_ass,
             "-o", probe_out,
+            "--sample-rate", str(self.config.sample_rate),
             "--max-ts-duration", "0.01",
             "--max-ts-distance", "0.01",
             "--window", str(self.config.window),
@@ -382,11 +471,17 @@ class ShiftCalculator:
         # Set up environment so sushi can find its modules
         env = os.environ.copy()
         sushi_script = self.config.sushi_script or ""
-        sushi_src_dir = os.path.dirname(sushi_script)
-        env["PYTHONPATH"] = sushi_src_dir + os.pathsep + env.get("PYTHONPATH", "")
+        sushi_src_dir = os.path.dirname(os.path.abspath(sushi_script))
+        existing_pypath = env.get("PYTHONPATH", "")
+        env["PYTHONPATH"] = (
+            os.pathsep.join([sushi_src_dir, existing_pypath])
+            if existing_pypath
+            else sushi_src_dir
+        )
 
         logger.info("Running sushi: %s", " ".join(cmd))
 
+        log_path = os.path.join(work_dir, "sushi_log.txt")
         try:
             result = subprocess.run(
                 cmd,
@@ -395,21 +490,34 @@ class ShiftCalculator:
                 timeout=self.config.timeout,
                 env=env,
             )
-        except subprocess.TimeoutExpired:
+        except subprocess.TimeoutExpired as exc:
+            # Persist partial output for diagnostics before propagating TimeoutError
+            try:
+                with open(log_path, "w", encoding="utf-8") as fh:
+                    fh.write(_decode_subprocess_output(exc.stderr))
+                    fh.write("\n--- stdout ---\n")
+                    fh.write(_decode_subprocess_output(exc.stdout))
+                    fh.write(f"\n--- timed out after {self.config.timeout}s ---\n")
+            except OSError:
+                pass
             raise TimeoutError(
                 f"Sushi timed out after {self.config.timeout}s"
-            )
+            ) from exc
 
         # Save log
-        log_path = os.path.join(work_dir, "sushi_log.txt")
         with open(log_path, "w", encoding="utf-8") as fh:
             fh.write(result.stderr or "")
             fh.write("\n--- stdout ---\n")
             fh.write(result.stdout or "")
 
         if result.returncode != 0:
+            stderr_tail = (result.stderr or "")[-500:]
             logger.error("Sushi failed (rc=%d)", result.returncode)
-            logger.error("stderr: %s", (result.stderr or "")[-500:])
+            logger.error("stderr: %s", stderr_tail)
+            raise RuntimeError(
+                f"Sushi failed with exit code {result.returncode}. "
+                f"Check {log_path} for details. stderr: {stderr_tail}"
+            )
 
         # Parse shift lines from stderr (and stdout as fallback)
         log_text = result.stderr or ""

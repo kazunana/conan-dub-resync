@@ -25,6 +25,23 @@ class MappingError(Exception):
     """Raised when a mapping table is invalid."""
 
 
+def _parse_episode_int(value: object, context: str) -> int:
+    """Strictly parse an episode integer (rejecting booleans and floats)."""
+    if isinstance(value, bool):
+        raise MappingError(f"Invalid {context} '{value}' (boolean is not an episode number)")
+    if isinstance(value, int):
+        return value
+    if isinstance(value, str):
+        stripped = value.strip()
+        if not stripped:
+            raise MappingError(f"Invalid {context} '{value}' (empty string)")
+        try:
+            return int(stripped)
+        except ValueError:
+            raise MappingError(f"Invalid {context} '{value}' (not an integer)")
+    raise MappingError(f"Invalid {context} '{value}' (expected int or integer string)")
+
+
 @dataclass
 class MappingTable:
     """Validated B→A mapping table.
@@ -73,9 +90,11 @@ class MappingTable:
         """Return the single A episode for *b_episode*.
 
         Raises :class:`MappingError` if it's a split-episode
-        (multiple A episodes).
+        (multiple A episodes) or empty.
         """
         a_list = self.get_a_episodes(b_episode)
+        if not a_list:
+            raise MappingError(f"EP{b_episode} maps to an empty A episode list")
         if len(a_list) > 1:
             raise MappingError(
                 f"EP{b_episode} is a split-episode mapping to "
@@ -94,8 +113,11 @@ class MappingTable:
         """Load and validate a JSON mapping file."""
         if not os.path.exists(path):
             raise MappingError(f"Mapping file not found: {path}")
-        with open(path, "r", encoding="utf-8") as fh:
-            raw = json.load(fh)
+        try:
+            with open(path, "r", encoding="utf-8-sig") as fh:
+                raw = json.load(fh)
+        except (OSError, json.JSONDecodeError) as exc:
+            raise MappingError(f"Failed to read mapping file '{path}': {exc}") from exc
         return cls.from_dict(raw, source=path)
 
     @classmethod
@@ -106,30 +128,22 @@ class MappingTable:
         source: Optional[str] = None,
     ) -> "MappingTable":
         """Build from a raw dict with string→int|list values."""
+        if not isinstance(raw, dict):
+            raise MappingError(
+                f"Mapping table must be a JSON object/dict, got {type(raw).__name__}"
+            )
         entries: Dict[int, List[int]] = {}
         for key, value in raw.items():
-            try:
-                b_ep = int(key)
-            except (ValueError, TypeError):
-                raise MappingError(
-                    f"Invalid B episode key '{key}' (not an integer)"
-                )
+            b_ep = _parse_episode_int(key, "B episode key")
+            if b_ep in entries:
+                raise MappingError(f"Duplicate B episode key: {b_ep} (from '{key}')")
             if isinstance(value, (list, tuple)):
-                a_list = []
-                for v in value:
-                    try:
-                        a_list.append(int(v))
-                    except (ValueError, TypeError):
-                        raise MappingError(
-                            f"Invalid A episode '{v}' in entry '{key}'"
-                        )
+                a_list = [
+                    _parse_episode_int(v, f"A episode in entry '{key}'")
+                    for v in value
+                ]
             else:
-                try:
-                    a_list = [int(value)]
-                except (ValueError, TypeError):
-                    raise MappingError(
-                        f"Invalid A episode '{value}' in entry '{key}'"
-                    )
+                a_list = [_parse_episode_int(value, f"A episode in entry '{key}'")]
             if not a_list:
                 raise MappingError(f"Empty A episode list for '{key}'")
             entries[b_ep] = a_list
@@ -140,28 +154,39 @@ class MappingTable:
     def validate(self) -> List[str]:
         """Run consistency checks.  Returns list of warning messages.
 
-        Raises :class:`MappingError` on hard errors (duplicate B entries,
+        Raises :class:`MappingError` on hard errors (empty A episode lists,
         non-positive episode numbers).
         """
         warnings: List[str] = []
 
-        # Check for duplicates (shouldn't happen with dict, but check A
-        # episode collisions across different B episodes — this is legal
-        # but unusual and worth warning about).
         a_to_b: Dict[int, List[int]] = {}
-        for b_ep, a_list in self.entries.items():
+        for b_ep, a_list in sorted(self.entries.items()):
             if b_ep <= 0:
                 raise MappingError(
                     f"Non-positive B episode number: {b_ep}"
                 )
+            if not a_list:
+                raise MappingError(f"Empty A episode list for B:{b_ep}")
+
+            seen_in_entry: set[int] = set()
+            dup_in_entry = False
             for a_ep in a_list:
                 if a_ep <= 0:
                     raise MappingError(
                         f"Non-positive A episode number: {a_ep} (in B:{b_ep})"
                     )
-                a_to_b.setdefault(a_ep, []).append(b_ep)
+                if a_ep in seen_in_entry:
+                    dup_in_entry = True
+                else:
+                    seen_in_entry.add(a_ep)
+                    a_to_b.setdefault(a_ep, []).append(b_ep)
 
-        for a_ep, b_list in a_to_b.items():
+            if dup_in_entry:
+                warnings.append(
+                    f"Split episode B:{b_ep} contains duplicate A episodes: {a_list}"
+                )
+
+        for a_ep, b_list in sorted(a_to_b.items()):
             if len(b_list) > 1:
                 warnings.append(
                     f"A episode {a_ep} is referenced by multiple B "
@@ -200,6 +225,9 @@ class MappingTable:
         """Serialize to JSON string (and optionally write to *path*)."""
         text = json.dumps(self.to_dict(), indent=2, ensure_ascii=False)
         if path:
+            parent = os.path.dirname(os.path.abspath(path))
+            if parent:
+                os.makedirs(parent, exist_ok=True)
             with open(path, "w", encoding="utf-8") as fh:
                 fh.write(text + "\n")
         return text
@@ -211,9 +239,11 @@ class MappingTable:
         each A episode in a split maps to the same B episode.
         """
         reversed_entries: Dict[int, List[int]] = {}
-        for b_ep, a_list in self.entries.items():
+        for b_ep, a_list in sorted(self.entries.items()):
             for a_ep in a_list:
-                reversed_entries.setdefault(a_ep, []).append(b_ep)
+                b_list = reversed_entries.setdefault(a_ep, [])
+                if b_ep not in b_list:
+                    b_list.append(b_ep)
         return MappingTable(entries=reversed_entries)
 
     def __len__(self) -> int:

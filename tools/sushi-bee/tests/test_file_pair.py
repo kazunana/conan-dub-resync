@@ -63,3 +63,11 @@ class TestFilePair:
         assert pair.a_episode_nums == []
         assert pair.b_episode_num is None
         assert pair.episode is None
+
+    def test_invalid_pair_blank_a_element(self):
+        pair = FilePair(a_paths=[""], b_path="/path/to/B.m4a")
+        assert pair.is_valid is False
+
+    def test_repr_zero_episode_num(self):
+        pair = FilePair(a_paths=["/A.mp3"], b_path="/B.m4a", b_episode_num=0)
+        assert "EP0" in repr(pair)

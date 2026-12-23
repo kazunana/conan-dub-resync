@@ -9,13 +9,15 @@ def parse_times(times):
         result.append(hours * 3600 + minutes * 60 + seconds)
 
     result.sort()
+    if not result:
+        return []
     if result[0] != 0:
         result.insert(0, 0)
     return result
 
 
 def parse_xml_start_times(text):
-    times = re.findall(r'<ChapterTimeStart>(\d+:\d+:\d+\.\d+)</ChapterTimeStart>', text)
+    times = re.findall(r'<ChapterTimeStart>(\d+:\d+:\d+(?:\.\d+)?)</ChapterTimeStart>', text)
     return parse_times(times)
 
 
@@ -24,7 +26,7 @@ def get_xml_start_times(path):
 
 
 def parse_ogm_start_times(text):
-    times = re.findall(r'CHAPTER\d+=(\d+:\d+:\d+\.\d+)', text, flags=re.IGNORECASE)
+    times = re.findall(r'CHAPTER\d+=(\d+:\d+:\d+(?:\.\d+)?)', text, flags=re.IGNORECASE)
     return parse_times(times)
 
 

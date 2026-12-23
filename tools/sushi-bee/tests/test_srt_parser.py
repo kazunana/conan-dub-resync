@@ -45,6 +45,29 @@ class TestSrtTimeConversion:
         assert seconds_to_srt_time(1.0006) == "00:00:01,001"
         assert seconds_to_srt_time(1.005) == "00:00:01,005"
 
+    def test_format_rounding_carry_boundaries(self):
+        assert seconds_to_srt_time(0.9995) == "00:00:01,000"
+        assert seconds_to_srt_time(59.9995) == "00:01:00,000"
+        assert seconds_to_srt_time(1024.9995) == "00:17:05,000"
+        assert seconds_to_srt_time(3599.9995) == "01:00:00,000"
+        assert seconds_to_srt_time(3599.9996) == "01:00:00,000"
+        assert seconds_to_srt_time(-0.0) == "00:00:00,000"
+
+    def test_format_non_finite_raises(self):
+        with pytest.raises(ValueError):
+            seconds_to_srt_time(float("nan"))
+        with pytest.raises(ValueError):
+            seconds_to_srt_time(float("inf"))
+
+    def test_parse_dot_separator_and_fractional_ms(self):
+        assert srt_time_to_seconds("00:00:01.500") == pytest.approx(1.5)
+        assert srt_time_to_seconds("00:00:01,5") == pytest.approx(1.5)
+        assert srt_time_to_seconds("00:00:01,05") == pytest.approx(1.05)
+        assert srt_time_to_seconds("100:00:00,000") == pytest.approx(360000.0)
+        for bad in ("00:00:01,500garbage", "00:01,500", "invalid"):
+            with pytest.raises(ValueError):
+                srt_time_to_seconds(bad)
+
 
 # ----------------------------------------------------------------------
 # SrtEvent tests
@@ -111,6 +134,118 @@ Third subtitle
             assert orig.end == pytest.approx(rt.end)
             assert orig.text == rt.text
 
+    def test_crlf_and_bom_no_stray_cr(self, tmp_path):
+        content = (
+            "1\r\n"
+            "00:00:01,000 --> 00:00:02,500\r\n"
+            "Line A\r\nLine B\r\n\r\n"
+            "2\r\n"
+            "00:00:03,000 --> 00:00:04,000\r\n"
+            "Second\r\n"
+        )
+        path = tmp_path / "crlf.srt"
+        path.write_bytes(content.encode("utf-8-sig"))
+        script = SrtScript.from_file(str(path))
+        assert len(script.events) == 2
+        assert script.events[0].text == "Line A\nLine B"
+        assert "\r" not in script.events[0].text
+        assert script.events[1].text == "Second"
+
+    def test_numeric_lines_inside_cue_not_split(self):
+        content = (
+            "1\n"
+            "00:00:01,000 --> 00:00:05,000\n"
+            "Countdown:\n"
+            "3\n"
+            "2\n"
+            "1\n\n"
+            "2\n"
+            "00:00:06,000 --> 00:00:08,000\n"
+            "Go!\n"
+        )
+        script = SrtScript.from_text(content)
+        assert len(script.events) == 2
+        assert script.events[0].text == "Countdown:\n3\n2\n1"
+        assert script.events[1].text == "Go!"
+
+    def test_empty_cues_preserved_without_eating_next_cue(self):
+        content = (
+            "1\n"
+            "00:00:01,000 --> 00:00:02,000\n"
+            "\n"
+            "2\n"
+            "00:00:03,000 --> 00:00:04,000\n"
+            "Visible\n\n"
+            "3\n"
+            "00:00:05,000 --> 00:00:06,000"
+        )
+        script = SrtScript.from_text(content)
+        assert len(script.events) == 3
+        assert script.events[0].text == ""
+        assert script.events[1].text == "Visible"
+        assert script.events[2].text == ""
+
+    def test_missing_blank_lines_and_malformed_indices(self):
+        content = (
+            "#1\n"
+            "00:00:01.000 --> 00:00:02.000 align:middle\n"
+            "First\n"
+            "2\n"
+            "00:00:03,000 --> 00:00:04,000\n"
+            "Second\n\n"
+            "bad_idx\n"
+            "00:00:05,000 --> 00:00:06,000\n"
+            "Third\n\n"
+            "00:00:07.250 --> 00:00:08.750\n"
+            "Fourth (no index)\n"
+        )
+        script = SrtScript.from_text(content)
+        assert len(script.events) == 4
+        assert [e.text for e in script.events] == [
+            "First",
+            "Second",
+            "Third",
+            "Fourth (no index)",
+        ]
+        assert script.events[0].index == 1
+        assert script.events[1].index == 2
+        assert script.events[2].index == 3
+        assert script.events[3].index == 4
+        assert script.events[3].start == pytest.approx(7.25)
+
+    def test_superscript_digit_in_cue_does_not_crash(self):
+        content = (
+            "1\n"
+            "00:00:01,000 --> 00:00:02,000\n"
+            "²\n"
+            "00:00:03,000 --> 00:00:04,000\n"
+            "Next\n"
+        )
+        script = SrtScript.from_text(content)
+        assert len(script.events) == 2
+        assert script.events[0].text == "²"
+
+    @pytest.mark.parametrize(
+        "encoding,sample_text",
+        [
+            ("utf-8-sig", "第一句话"),
+            ("utf-16", "名偵探柯南 雲霄飛車殺人事件"),
+            ("utf-16-le", "這樣下去會來不及的，小蘭！"),
+            ("gbk", "江户川柯南，是个侦探！"),
+            ("big5", "江戶川柯南，是個偵探！"),
+        ],
+    )
+    def test_encoding_fallbacks(self, tmp_path, encoding, sample_text):
+        srt_text = f"1\n00:00:01,000 --> 00:00:03,000\n{sample_text}\n"
+        path = tmp_path / f"sub_{encoding}.srt"
+        raw = srt_text.encode(encoding)
+        if encoding in ("gbk", "big5") and len(raw) % 2 != 0:
+            raw += b" "
+        path.write_bytes(raw)
+        script = SrtScript.from_file(str(path))
+        assert len(script.events) == 1
+        assert script.events[0].text == sample_text
+
 
 # ----------------------------------------------------------------------
 # Shift application tests
@@ -165,6 +300,17 @@ class TestApplyShiftToSrtEvent:
         shifted = apply_shift_to_srt_event(ev, sd)
         assert shifted.start == pytest.approx(98.0 - 0.176)
         assert shifted.end == pytest.approx(110.0 - 5.098)
+
+    def test_inverted_cross_segment_event_clamped(self):
+        sd = ShiftData(segments=[
+            ShiftSegment(0, 100, -0.1),
+            ShiftSegment(101, 200, -10.0),
+        ])
+        ev = SrtEvent(index=1, start=99.0, end=105.0, text="Jump")
+        shifted = apply_shift_to_srt_event(ev, sd)
+        assert shifted.start == pytest.approx(98.9)
+        assert shifted.end == pytest.approx(98.9)
+        assert shifted.end >= shifted.start
 
 
 class TestApplyShiftToSrt:

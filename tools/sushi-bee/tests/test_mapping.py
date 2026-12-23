@@ -67,6 +67,36 @@ class TestLoading:
         with pytest.raises(MappingError):
             MappingTable.from_dict({"1": []})
 
+    def test_rejects_non_dict_and_invalid_json_file(self, tmp_path):
+        with pytest.raises(MappingError):
+            MappingTable.from_dict([1, 2])  # type: ignore[arg-type]
+
+        bad_json = tmp_path / "bad.json"
+        bad_json.write_text("{not valid json", encoding="utf-8")
+        with pytest.raises(MappingError):
+            MappingTable.from_file(str(bad_json))
+
+        list_json = tmp_path / "list.json"
+        list_json.write_text("[1, 2, 3]", encoding="utf-8")
+        with pytest.raises(MappingError):
+            MappingTable.from_file(str(list_json))
+
+    def test_from_file_with_utf8_bom(self, tmp_path):
+        path = tmp_path / "bom.json"
+        path.write_text('\ufeff{"1": [1, 2]}', encoding="utf-8")
+        table = MappingTable.from_file(str(path))
+        assert table.get_a_episodes(1) == [1, 2]
+
+    def test_rejects_bool_float_and_duplicate_keys(self):
+        with pytest.raises(MappingError):
+            MappingTable.from_dict({"1": [True]})  # type: ignore[list-item]
+        with pytest.raises(MappingError):
+            MappingTable.from_dict({True: [1]})  # type: ignore[dict-item]
+        with pytest.raises(MappingError):
+            MappingTable.from_dict({"1": [1.5]})  # type: ignore[list-item]
+        with pytest.raises(MappingError):
+            MappingTable.from_dict({"1": [1], "01": [2]})
+
 
 # ---------------------------------------------------------------------------
 # Lookup
@@ -92,6 +122,11 @@ class TestLookup:
         table = MappingTable.from_dict({"1": [1]})
         assert 1 in table
         assert 2 not in table
+
+    def test_get_a_episode_empty_entry_raises(self):
+        table = MappingTable(entries={1: []})
+        with pytest.raises(MappingError):
+            table.get_a_episode(1)
 
 
 # ---------------------------------------------------------------------------
@@ -128,6 +163,17 @@ class TestValidation:
         assert len(warnings) > 0
         assert any("multiple B" in w for w in warnings)
 
+    def test_duplicate_a_within_single_split_entry(self):
+        table = MappingTable.from_dict({"44": [44, 44]})
+        warnings = table.validate()
+        assert any("duplicate A" in w for w in warnings)
+        assert not any("multiple B" in w for w in warnings)
+
+    def test_validate_empty_entry_raises(self):
+        table = MappingTable(entries={1: []})
+        with pytest.raises(MappingError):
+            table.validate()
+
 
 # ---------------------------------------------------------------------------
 # Serialization
@@ -152,6 +198,12 @@ class TestSerialization:
         text = table.to_json()
         assert '"1"' in text
 
+    def test_to_json_creates_parent_dir(self, tmp_path):
+        table = MappingTable.from_dict({"1": [1]})
+        path = str(tmp_path / "nested" / "dir" / "map.json")
+        table.to_json(path)
+        assert os.path.exists(path)
+
 
 # ---------------------------------------------------------------------------
 # Reverse
@@ -171,6 +223,11 @@ class TestReverse:
         rev = table.reverse()
         assert rev.get_a_episodes(44) == [44]
         assert rev.get_a_episodes(45) == [44]
+
+    def test_reverse_deduplicates_and_sorts(self):
+        table = MappingTable.from_dict({"10": [5, 5], "2": [5]})
+        rev = table.reverse()
+        assert rev.get_a_episodes(5) == [2, 10]
 
 
 # ---------------------------------------------------------------------------

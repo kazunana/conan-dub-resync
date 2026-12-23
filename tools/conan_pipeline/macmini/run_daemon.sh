@@ -21,7 +21,7 @@ export PATH="/opt/homebrew/bin:/usr/local/bin:${HOME}/.local/bin:/usr/bin:/bin:$
 unset http_proxy https_proxy HTTP_PROXY HTTPS_PROXY ALL_PROXY all_proxy || true
 
 # Configurable via environment variables (hardened Mac mini EP1..800 defaults)
-BATCH_SIZE="${BATCH_SIZE:-6}"           # 6 eps/batch (<= 3 GB peak with 4 CPU workers)
+BATCH_SIZE="${BATCH_SIZE:-8}"           # 8 eps/batch (<= 3 GB peak with 4 CPU workers)
 MAX_PARTS="${MAX_PARTS:-10}"            # cap total A-parts per batch
 MAX_BATCHES="${MAX_BATCHES:-0}"         # 0 = run continuously until range done
 REFINEMENT="${REFINEMENT:-alg2}"        # alg2 (2.5s zero-ML) | alg2_then_alg1 | none
@@ -31,9 +31,9 @@ END_EP="${END_EP:-800}"
 TURBO_START="${TURBO_START:-4}"         # 04:00 (after sleep)
 TURBO_END="${TURBO_END:-18}"            # 18:00 (before off work)
 TURBO_CPU="${TURBO_CPU:-4}"
-GENTLE_CPU="${GENTLE_CPU:-3}"
-TURBO_DL="${TURBO_DL:-2}"
-GENTLE_DL="${GENTLE_DL:-1}"
+GENTLE_CPU="${GENTLE_CPU:-4}"
+TURBO_DL="${TURBO_DL:-3}"
+GENTLE_DL="${GENTLE_DL:-2}"
 TURBO_UP="${TURBO_UP:-3}"
 GENTLE_UP="${GENTLE_UP:-2}"
 TURBO_PCS_P="${TURBO_PCS_P:-8}"

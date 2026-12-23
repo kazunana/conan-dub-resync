@@ -4,6 +4,7 @@ import os
 import time
 import json
 import tempfile
+import threading
 import pytest
 from unittest.mock import patch, MagicMock
 
@@ -247,6 +248,105 @@ class TestCalcBatch:
         assert len(results) == 1
         assert results[0].status == TaskStatus.SUCCESS
 
+    def test_numeric_episode_sorting_and_ep_prefix_dedup(self, tmp_path):
+        pairs = []
+        for ep in [10, 2, 1]:
+            src = str(tmp_path / f"A{ep}.mp3")
+            dst = str(tmp_path / f"B{ep}.m4a")
+            open(src, "w").close()
+            open(dst, "w").close()
+            pairs.append(FilePair(episode=ep, dst_file=dst, src_files=[src]))
+        # Also test string episode already prefixed with "EP"
+        src_s = str(tmp_path / "As.mp3")
+        dst_s = str(tmp_path / "Bs.m4a")
+        open(src_s, "w").close()
+        open(dst_s, "w").close()
+        pairs.append(FilePair(episode="EP99", dst_file=dst_s, src_files=[src_s]))
+
+        out_dir = str(tmp_path / "out")
+        processor = BatchProcessor(config=BatchConfig(workers=2, retries=0))
+        processor._fallback_calc = lambda p: [(0.0, 10.0, 0.0)]
+        results = processor.calc_batch(pairs, out_dir)
+
+        assert [r.episode for r in results[:3]] == [1, 2, 10]
+        ep99_res = [r for r in results if r.episode == "EP99"][0]
+        assert os.path.basename(ep99_res.output_path) == "EP99_shift.txt"
+
+    def test_running_counter_and_thread_safe_progress(self, tmp_path):
+        pairs = []
+        for i in range(1, 5):
+            src = str(tmp_path / f"A{i}.mp3")
+            dst = str(tmp_path / f"B{i}.m4a")
+            open(src, "w").close()
+            open(dst, "w").close()
+            pairs.append(FilePair(episode=i, dst_file=dst, src_files=[src]))
+
+        seen_running = []
+        barrier = threading.Barrier(2)
+
+        processor = BatchProcessor(config=BatchConfig(workers=2, retries=0))
+
+        def slow_calc(p):
+            try:
+                barrier.wait(timeout=2.0)
+            except threading.BrokenBarrierError:
+                pass
+            prog_copy = processor.get_progress()
+            seen_running.append(prog_copy.running)
+            return [(0.0, 10.0, 0.0)]
+
+        processor._fallback_calc = slow_calc
+        results = processor.calc_batch(pairs, str(tmp_path / "out"))
+
+        assert all(r.status == TaskStatus.SUCCESS for r in results)
+        assert max(seen_running) >= 2
+        final = processor.get_progress()
+        assert final.running == 0
+        assert final.completed == 4
+        # Mutating returned snapshot copy does not affect internal progress
+        final.completed = 999
+        assert processor.get_progress().completed == 4
+
+    def test_calc_forwards_channels_sample_rate_and_windows(self, tmp_path):
+        src = str(tmp_path / "A1.mp3")
+        dst = str(tmp_path / "B1.m4a")
+        open(src, "w").close()
+        open(dst, "w").close()
+        pair = FilePair(episode=1, dst_file=dst, src_files=[src])
+
+        fake_tc_inst = MagicMock()
+        fake_tc_inst.transcode_pair.return_value = (
+            MagicMock(wav_path=src, duration=10.0),
+            MagicMock(wav_path=dst, duration=10.0),
+        )
+        fake_calc_inst = MagicMock()
+        fake_calc_inst.calculate.return_value = MagicMock(
+            segments=[(0.0, 10.0, -0.5)],
+            source_duration=10.0,
+            dest_duration=10.0,
+            valid_count=10,
+            total_count=10,
+        )
+
+        cfg = BatchConfig(
+            workers=1, retries=0, sample_rate=16000, channels="stereo",
+            window=25, max_window=50, timeout=120,
+        )
+        processor = BatchProcessor(config=cfg)
+        with (
+            patch("sushibee.core.batch_processor.Transcoder", return_value=fake_tc_inst) as tc_cls,
+            patch("sushibee.core.batch_processor.ShiftCalculator", return_value=fake_calc_inst) as sc_cls,
+        ):
+            results = processor.calc_batch([pair], str(tmp_path / "out"))
+
+        assert results[0].status == TaskStatus.SUCCESS
+        assert tc_cls.call_args.kwargs["sample_rate"] == 16000
+        assert tc_cls.call_args.kwargs["channels"] == 2
+        passed_cfg = sc_cls.call_args.kwargs["config"]
+        assert passed_cfg.sample_rate == 16000
+        assert passed_cfg.window == 25
+        assert passed_cfg.max_window == 50
+
 
 # ---------------------------------------------------------------------------
 # BatchProcessor - apply_batch
@@ -278,6 +378,7 @@ class TestApplyBatch:
         assert len(results) == 1
         assert results[0].status == TaskStatus.SUCCESS
         assert os.path.exists(results[0].output_path)
+        assert (tmp_path / "output" / "EP1.ass").read_text() == "shifted content"
 
     def test_multiple_files(self, tmp_path):
         """Test apply_batch with multiple files."""
@@ -397,6 +498,54 @@ class TestPrepareFunctions:
 
         assert len(pairs) == 1
         assert os.path.isdir(str(out_dir))
+
+    def test_prepare_apply_batch_video_and_ssa(self, tmp_path):
+        input_dir = tmp_path / "input"
+        shift_dir = tmp_path / "shifts"
+        out_dir = tmp_path / "out"
+        input_dir.mkdir()
+        shift_dir.mkdir()
+
+        (input_dir / "EP1.mkv").write_text("")
+        (input_dir / "EP2.ssa").write_text("")
+        (shift_dir / "EP1_shift.txt").write_text("0.0 10.0 0.0\n")
+        (shift_dir / "EP2_shift.txt").write_text("0.0 10.0 0.0\n")
+
+        video_pairs = prepare_apply_batch(
+            input_dir=str(input_dir),
+            shift_dir=str(shift_dir),
+            output_dir=str(out_dir),
+            file_type="video",
+        )
+        assert len(video_pairs) == 1
+        assert video_pairs[0][0].endswith("EP1.mkv")
+
+        ass_pairs = prepare_apply_batch(
+            input_dir=str(input_dir),
+            shift_dir=str(shift_dir),
+            output_dir=str(out_dir),
+            file_type="ass",
+        )
+        assert len(ass_pairs) == 1
+        assert ass_pairs[0][0].endswith("EP2.ssa")
+
+
+class TestBatchConfigValidation:
+    def test_rejects_invalid_params(self):
+        with pytest.raises(ValueError, match="12000"):
+            BatchConfig(sample_rate=8000)
+        with pytest.raises(ValueError):
+            BatchConfig(retries=-1)
+        with pytest.raises(ValueError):
+            BatchConfig(timeout=0)
+        with pytest.raises(ValueError):
+            BatchConfig(window=40, max_window=20)
+        with pytest.raises(ValueError):
+            BatchConfig(channels="5.1")
+
+    def test_channels_int(self):
+        assert BatchConfig(channels="mono").channels_int == 1
+        assert BatchConfig(channels="stereo").channels_int == 2
 
 
 # ---------------------------------------------------------------------------
