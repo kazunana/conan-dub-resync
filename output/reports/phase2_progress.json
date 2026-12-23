@@ -1,10 +1,10 @@
 {
-  "updated_at": "2026-12-23T20:27:04.616657+00:00",
+  "updated_at": "2026-12-23T20:36:20.676831+00:00",
   "total_episodes": 800,
-  "completed_or_skipped": 787,
-  "completion_pct": 98.38,
+  "completed_or_skipped": 788,
+  "completion_pct": 98.5,
   "states": {
-    "pending": 12,
+    "pending": 11,
     "downloaded": 0,
     "shifted": 0,
     "applied": 0,
@@ -12,16 +12,16 @@
     "retry_or_review": 0,
     "needs_mbp": 0,
     "uploaded": 1,
-    "cleaned": 787,
+    "cleaned": 788,
     "skipped_no_source": 0
   },
   "tiers": {
     "A": 734,
-    "B": 54,
+    "B": 55,
     "C": 0
   },
   "refinement_methods": {
-    "alg2_dsp_dp": 195,
+    "alg2_dsp_dp": 196,
     "l1_baseline": 593
   },
   "needs_mbp": [],
@@ -461,10 +461,19 @@
     {
       "b_ep": 250,
       "title_cn": "偶像们的秘密（下集）",
-      "state": "uploaded",
+      "state": "cleaned",
       "tier": "B",
       "valid_rate": 0.7401,
       "tw_median_lag_ms": 68.47,
+      "error_reason": null
+    },
+    {
+      "b_ep": 251,
+      "title_cn": "OK牧场的悲剧",
+      "state": "uploaded",
+      "tier": "B",
+      "valid_rate": 0.8051,
+      "tw_median_lag_ms": 5.79,
       "error_reason": null
     },
     {
