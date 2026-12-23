@@ -1,6 +1,6 @@
 # 柯南全集三档质量分类校对总表（tier_report.md）
 
-> 更新时间：`2026-12-23T17:41:08.593037+00:00` | 已处理 **`771`** 集： **Tier A（优）`726`** / **Tier B（建议抽检）`45`** / **Tier C（异常阻断）`0`**
+> 更新时间：`2026-12-23T17:50:01.949392+00:00` | 已处理 **`772`** 集： **Tier A（优）`727`** / **Tier B（建议抽检）`45`** / **Tier C（异常阻断）`0`**
 
 ## 1. Tier C — 异常阻断 / 待 MBP 排查（0 集）
 _暂无_
@@ -47,14 +47,14 @@ _暂无_
 | EP0229 | `[248]` | 暗藏杀机的陶艺教室（下集） | `cleaned` | `l1_baseline` | 97.3% | 47.7 | +46 → **+46** | round-trip median lag=47.7ms > 40ms |
 | EP0230 | `[249]` | 神秘乘客（上集） | `cleaned` | `alg2_dsp_dp` | 54.4% | 44.5 | +67 → **+2** | round-trip median lag=44.5ms > 40ms |
 | EP0232 | `[251]` | 公寓坠落事件 | `cleaned` | `alg2_dsp_dp` | 56.2% | 45.3 | +26 → **+7** | round-trip median lag=45.3ms > 40ms |
-| EP0233 | `[252]` | 未消失的证据（上集） | `uploaded` | `alg2_dsp_dp` | 59.5% | 42.8 | -1035 → **-3** | round-trip median lag=42.8ms > 40ms |
+| EP0233 | `[252]` | 未消失的证据（上集） | `cleaned` | `alg2_dsp_dp` | 59.5% | 42.8 | -1035 → **-3** | round-trip median lag=42.8ms > 40ms |
 | EP0437 | `[475]` | 上户彩与新一 四年前的约定 | `cleaned` | `l1_baseline` | 97.0% | 0.4 | +208 → **+208** | direct B台↔B日 acoustic lag=+208ms (possible A台 vs A日 source offset!); direct B台↔B日 drift=+253ms across episode |
 | EP0489 | `[534, 535]` | 法庭的对决Ⅲ检察官是目击者（1小时特别版） | `cleaned` | `l1_baseline` | 89.5% | 1.7 | +36 → **+36** | /dur_A - dur_B/ = 351.7s > 350s (verified OP/ED cut: valid=89.5%, rt=1.7ms); shift span=367.6s > 345s (verified cut: valid=89.5%, rt=1.7ms) |
 | EP0602 | `[653]` | 隐藏在网球场的恶魔 | `cleaned` | `alg2_dsp_dp` | 94.8% | 0.1 | +66 → **-1** | /dur_A - dur_B/ = 61.2s > 60s (verified OP/ED cut: valid=94.8%, rt=0.1ms) |
 | EP0642 | `[693]` | 纸牌游戏千钧一发（上集） | `cleaned` | `l1_baseline` | 93.3% | 0.2 | +24 → **+24** | /dur_A - dur_B/ = 102.4s > 60s (verified OP/ED cut: valid=93.3%, rt=0.2ms) |
 | EP0724 | `[776]` | 怪盗基德、赤面人鱼（上集） | `cleaned` | `l1_baseline` | 91.1% | 0.8 | +2 → **+2** | /dur_A - dur_B/ = 149.5s > 60s (verified OP/ED cut: valid=91.1%, rt=0.8ms) |
 
-## 3. Tier A — 自动达标（726 集）
+## 3. Tier A — 自动达标（727 集）
 | B日集号 | A源 | 标题 | 状态 | 方案 | 有效率 | 回环(ms) | L1→最终直检(ms) | 备注 |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
 | EP0001 | `[1]` | 云霄飞车杀人事件 | `cleaned` | `alg2_dsp_dp (24→23.976)` | 99.6% | 0.0 | -120 → **-4** | All deterministic & acoustic sync gates passed |
@@ -250,6 +250,7 @@ _暂无_
 | EP0225 | `[244]` | 生意兴隆的秘密 | `cleaned` | `l1_baseline` | 74.0% | 28.9 | +90 → **+90** | All deterministic & acoustic sync gates passed |
 | EP0226 | `[245]` | 格斗游戏的陷阱（上集） | `cleaned` | `l1_baseline` | 67.6% | 18.4 | +51 → **+51** | All deterministic & acoustic sync gates passed |
 | EP0231 | `[250]` | 神秘乘客（下集） | `cleaned` | `alg2_dsp_dp` | 70.6% | 36.6 | +6 → **+21** | All deterministic & acoustic sync gates passed |
+| EP0234 | `[253]` | 未消失的证据（下集） | `uploaded` | `l1_baseline` | 73.0% | 34.6 | +28 → **+28** | All deterministic & acoustic sync gates passed |
 | EP0263 | `[282, 283, 284, 285]` | 大阪双重谜案浪花剑客与太阁之城（2小时特别版） | `cleaned` | `alg2_dsp_dp` | 88.5% | 0.2 | +66 → **-0** | All deterministic & acoustic sync gates passed |
 | EP0264 | `[286]` | 法庭的对决 妃VS小五郎（上集） | `cleaned` | `l1_baseline` | 59.0% | 1.3 | +28 → **+28** | All deterministic & acoustic sync gates passed |
 | EP0265 | `[287]` | 法庭的对决 妃VS小五郎（下集） | `cleaned` | `alg2_dsp_dp` | 59.8% | 1.4 | +129 → **+1** | All deterministic & acoustic sync gates passed |
