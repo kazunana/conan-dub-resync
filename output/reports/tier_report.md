@@ -1,16 +1,11 @@
 # 柯南全集三档质量分类校对总表（tier_report.md）
 
-> 更新时间：`2026-12-23T13:50:11.311085+00:00` | 已处理 **`710`** 集： **Tier A（优）`671`** / **Tier B（建议抽检）`35`** / **Tier C（异常阻断）`4`**
+> 更新时间：`2026-12-23T14:14:31.802803+00:00` | 已处理 **`714`** 集： **Tier A（优）`675`** / **Tier B（建议抽检）`39`** / **Tier C（异常阻断）`0`**
 
-## 1. Tier C — 异常阻断 / 待 MBP 排查（4 集）
-| B日集号 | A源 | 标题 | 状态 | 方案 | 有效率 | 回环(ms) | L1→最终直检(ms) | 备注 |
-| :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
-| EP0489 | `[534, 535]` | 法庭的对决Ⅲ检察官是目击者（1小时特别版） | `needs_mbp` | `l1_baseline` | 88.9% | 1.8 | +37 → **+37** | /dur_A - dur_B/ = 351.7s > 350s (suspected mapping mismatch); shift divergence span=367.6s > 345s |
-| EP0602 | `[653]` | 隐藏在网球场的恶魔 | `needs_mbp` | `l1_baseline` | 95.9% | 0.1 | +66 → **+66** | /dur_A - dur_B/ = 61.2s > 60s (suspected mapping mismatch) |
-| EP0642 | `[693]` | 纸牌游戏千钧一发（上集） | `needs_mbp` | `l1_baseline` | 92.6% | 0.2 | +24 → **+24** | /dur_A - dur_B/ = 102.4s > 60s (suspected mapping mismatch) |
-| EP0724 | `[776]` | 怪盗基德、赤面人鱼（上集） | `needs_mbp` | `l1_baseline` | 7.5% | 0.3 | +1991 → **+1991** | /dur_A - dur_B/ = 149.5s > 60s (suspected mapping mismatch) |
+## 1. Tier C — 异常阻断 / 待 MBP 排查（0 集）
+_暂无_
 
-## 2. Tier B — 已上传但建议抽检（35 集）
+## 2. Tier B — 已上传但建议抽检（39 集）
 | B日集号 | A源 | 标题 | 状态 | 方案 | 有效率 | 回环(ms) | L1→最终直检(ms) | 备注 |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
 | EP0010 | `[10]` | 足球选手恐吓事件 | `cleaned` | `alg2_dsp_dp` | 38.4% | 21.8 | +44 → **+5** | valid_rate=38.4% < 50% |
@@ -48,8 +43,12 @@
 | EP0218 | `[234]` | 目暮尘封的秘密（下集） | `cleaned` | `l1_baseline` | 47.0% | 29.7 | +32 → **+32** | valid_rate=47.0% < 50% |
 | EP0224 | `[243]` | 人鱼失踪记（解决篇） | `cleaned` | `l1_baseline` | 40.8% | 24.1 | +13 → **+13** | valid_rate=40.8% < 50% |
 | EP0437 | `[475]` | 上户彩与新一 四年前的约定 | `cleaned` | `l1_baseline` | 97.0% | 0.4 | +208 → **+208** | direct B台↔B日 acoustic lag=+208ms (possible A台 vs A日 source offset!); direct B台↔B日 drift=+253ms across episode |
+| EP0489 | `[534, 535]` | 法庭的对决Ⅲ检察官是目击者（1小时特别版） | `uploaded` | `l1_baseline` | 89.5% | 1.7 | +36 → **+36** | /dur_A - dur_B/ = 351.7s > 350s (verified OP/ED cut: valid=89.5%, rt=1.7ms); shift span=367.6s > 345s (verified cut: valid=89.5%, rt=1.7ms) |
+| EP0602 | `[653]` | 隐藏在网球场的恶魔 | `uploaded` | `alg2_dsp_dp` | 94.8% | 0.1 | +66 → **-1** | /dur_A - dur_B/ = 61.2s > 60s (verified OP/ED cut: valid=94.8%, rt=0.1ms) |
+| EP0642 | `[693]` | 纸牌游戏千钧一发（上集） | `uploaded` | `l1_baseline` | 93.3% | 0.2 | +24 → **+24** | /dur_A - dur_B/ = 102.4s > 60s (verified OP/ED cut: valid=93.3%, rt=0.2ms) |
+| EP0724 | `[776]` | 怪盗基德、赤面人鱼（上集） | `uploaded` | `l1_baseline` | 91.1% | 0.8 | +2 → **+2** | /dur_A - dur_B/ = 149.5s > 60s (verified OP/ED cut: valid=91.1%, rt=0.8ms) |
 
-## 3. Tier A — 自动达标（671 集）
+## 3. Tier A — 自动达标（675 集）
 | B日集号 | A源 | 标题 | 状态 | 方案 | 有效率 | 回环(ms) | L1→最终直检(ms) | 备注 |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
 | EP0001 | `[1]` | 云霄飞车杀人事件 | `cleaned` | `alg2_dsp_dp (24→23.976)` | 99.6% | 0.0 | -120 → **-4** | All deterministic & acoustic sync gates passed |
@@ -717,10 +716,14 @@
 | EP0738 | `[791]` | 小五郎在BAR（上集） | `cleaned` | `l1_baseline` | 97.8% | 0.8 | +2 → **+2** | All deterministic & acoustic sync gates passed |
 | EP0739 | `[792]` | 小五郎在BAR（下集） | `cleaned` | `l1_baseline` | 96.9% | 0.8 | +5 → **+5** | All deterministic & acoustic sync gates passed |
 | EP0740 | `[793]` | 小兰也昏倒的浴室（上集） | `cleaned` | `l1_baseline` | 98.1% | 0.8 | +0 → **+0** | All deterministic & acoustic sync gates passed |
-| EP0741 | `[794]` | 小兰也昏倒的浴室（下集） | `uploaded` | `l1_baseline` | 96.9% | 1.0 | +1 → **+1** | All deterministic & acoustic sync gates passed |
-| EP0742 | `[795]` | 与J联盟球员的约定 | `uploaded` | `l1_baseline` | 97.0% | 1.0 | +0 → **+0** | All deterministic & acoustic sync gates passed |
-| EP0743 | `[796]` | 2次的巧合 | `uploaded` | `l1_baseline` | 97.0% | 1.4 | -35 → **-35** | All deterministic & acoustic sync gates passed |
-| EP0744 | `[797]` | 嫌疑犯是京极真（上集） | `uploaded` | `l1_baseline` | 97.9% | 0.8 | +0 → **+0** | All deterministic & acoustic sync gates passed |
-| EP0745 | `[798]` | 嫌疑犯是京极真（下集） | `uploaded` | `l1_baseline` | 97.0% | 0.8 | -0 → **-0** | All deterministic & acoustic sync gates passed |
-| EP0746 | `[799]` | 怪盗基德VS京极真（上集） | `uploaded` | `l1_baseline` | 97.9% | 0.7 | -13 → **-13** | All deterministic & acoustic sync gates passed |
+| EP0741 | `[794]` | 小兰也昏倒的浴室（下集） | `cleaned` | `l1_baseline` | 96.9% | 1.0 | +1 → **+1** | All deterministic & acoustic sync gates passed |
+| EP0742 | `[795]` | 与J联盟球员的约定 | `cleaned` | `l1_baseline` | 97.0% | 1.0 | +0 → **+0** | All deterministic & acoustic sync gates passed |
+| EP0743 | `[796]` | 2次的巧合 | `cleaned` | `l1_baseline` | 97.0% | 1.4 | -35 → **-35** | All deterministic & acoustic sync gates passed |
+| EP0744 | `[797]` | 嫌疑犯是京极真（上集） | `cleaned` | `l1_baseline` | 97.9% | 0.8 | +0 → **+0** | All deterministic & acoustic sync gates passed |
+| EP0745 | `[798]` | 嫌疑犯是京极真（下集） | `cleaned` | `l1_baseline` | 97.0% | 0.8 | -0 → **-0** | All deterministic & acoustic sync gates passed |
+| EP0746 | `[799]` | 怪盗基德VS京极真（上集） | `cleaned` | `l1_baseline` | 97.9% | 0.7 | -13 → **-13** | All deterministic & acoustic sync gates passed |
+| EP0747 | `[800]` | 怪盗基德VS京极真（下集） | `uploaded` | `l1_baseline` | 96.4% | 0.8 | +1 → **+1** | All deterministic & acoustic sync gates passed |
+| EP0748 | `[801]` | 总局刑警恋爱物语（表白） | `uploaded` | `l1_baseline` | 97.3% | 0.8 | +1 → **+1** | All deterministic & acoustic sync gates passed |
+| EP0749 | `[802]` | 总局刑警恋爱物语（真相） | `uploaded` | `l1_baseline` | 96.9% | 0.8 | -15 → **-15** | All deterministic & acoustic sync gates passed |
+| EP0750 | `[803]` | 被大海背叛的男子 | `uploaded` | `l1_baseline` | 96.6% | 0.6 | +2 → **+2** | All deterministic & acoustic sync gates passed |
 
