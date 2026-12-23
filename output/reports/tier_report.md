@@ -1,6 +1,6 @@
 # 柯南全集三档质量分类校对总表（tier_report.md）
 
-> 更新时间：`2026-12-23T21:23:04.637476+00:00` | 已处理 **`794`** 集： **Tier A（优）`737`** / **Tier B（建议抽检）`57`** / **Tier C（异常阻断）`0`**
+> 更新时间：`2026-12-23T21:33:08.060709+00:00` | 已处理 **`795`** 集： **Tier A（优）`738`** / **Tier B（建议抽检）`57`** / **Tier C（异常阻断）`0`**
 
 ## 1. Tier C — 异常阻断 / 待 MBP 排查（0 集）
 _暂无_
@@ -66,7 +66,7 @@ _暂无_
 | EP0642 | `[693]` | 纸牌游戏千钧一发（上集） | `cleaned` | `l1_baseline` | 93.3% | 0.2 | +24 → **+24** | /dur_A - dur_B/ = 102.4s > 60s (verified OP/ED cut: valid=93.3%, rt=0.2ms) |
 | EP0724 | `[776]` | 怪盗基德、赤面人鱼（上集） | `cleaned` | `l1_baseline` | 91.1% | 0.8 | +2 → **+2** | /dur_A - dur_B/ = 149.5s > 60s (verified OP/ED cut: valid=91.1%, rt=0.8ms) |
 
-## 3. Tier A — 自动达标（737 集）
+## 3. Tier A — 自动达标（738 集）
 | B日集号 | A源 | 标题 | 状态 | 方案 | 有效率 | 回环(ms) | L1→最终直检(ms) | 备注 |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
 | EP0001 | `[1]` | 云霄飞车杀人事件 | `cleaned` | `alg2_dsp_dp (24→23.976)` | 99.6% | 0.0 | -120 → **-4** | All deterministic & acoustic sync gates passed |
@@ -272,7 +272,8 @@ _暂无_
 | EP0248 | `[267]` | 疗养森林的不在场证明 | `cleaned` | `l1_baseline` | 81.5% | 39.8 | +26 → **+26** | All deterministic & acoustic sync gates passed |
 | EP0252 | `[271]` | 画中的绑架犯 | `cleaned` | `l1_baseline` | 66.3% | 32.0 | +82 → **+82** | All deterministic & acoustic sync gates passed |
 | EP0253 | `[272]` | 总局刑警恋爱物语4（上集） | `cleaned` | `l1_baseline` | 54.6% | 26.1 | +30 → **+30** | All deterministic & acoustic sync gates passed |
-| EP0256 | `[275]` | 松江玉造连句大战14回合（下集） | `uploaded` | `l1_baseline` | 61.2% | 33.2 | +44 → **+44** | All deterministic & acoustic sync gates passed |
+| EP0256 | `[275]` | 松江玉造连句大战14回合（下集） | `cleaned` | `l1_baseline` | 61.2% | 33.2 | +44 → **+44** | All deterministic & acoustic sync gates passed |
+| EP0257 | `[276]` | 世界奇妙天谴 | `uploaded` | `l1_baseline` | 70.2% | 1.0 | +53 → **+53** | All deterministic & acoustic sync gates passed |
 | EP0263 | `[282, 283, 284, 285]` | 大阪双重谜案浪花剑客与太阁之城（2小时特别版） | `cleaned` | `alg2_dsp_dp` | 88.5% | 0.2 | +66 → **-0** | All deterministic & acoustic sync gates passed |
 | EP0264 | `[286]` | 法庭的对决 妃VS小五郎（上集） | `cleaned` | `l1_baseline` | 59.0% | 1.3 | +28 → **+28** | All deterministic & acoustic sync gates passed |
 | EP0265 | `[287]` | 法庭的对决 妃VS小五郎（下集） | `cleaned` | `alg2_dsp_dp` | 59.8% | 1.4 | +129 → **+1** | All deterministic & acoustic sync gates passed |
