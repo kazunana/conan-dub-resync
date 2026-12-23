@@ -1,12 +1,13 @@
 # 柯南全集三档质量分类校对总表（tier_report.md）
 
-> 更新时间：`2026-12-23T10:09:07.417523+00:00` | 已处理 **`602`** 集： **Tier A（优）`565`** / **Tier B（建议抽检）`35`** / **Tier C（异常阻断）`2`**
+> 更新时间：`2026-12-23T10:15:48.747050+00:00` | 已处理 **`608`** 集： **Tier A（优）`570`** / **Tier B（建议抽检）`35`** / **Tier C（异常阻断）`3`**
 
-## 1. Tier C — 异常阻断 / 待 MBP 排查（2 集）
+## 1. Tier C — 异常阻断 / 待 MBP 排查（3 集）
 | B日集号 | A源 | 标题 | 状态 | 方案 | 有效率 | 回环(ms) | L1→最终直检(ms) | 备注 |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
 | EP0489 | `[534, 535]` | 法庭的对决Ⅲ检察官是目击者（1小时特别版） | `needs_mbp` | `l1_baseline` | 88.9% | 1.8 | +37 → **+37** | /dur_A - dur_B/ = 351.7s > 350s (suspected mapping mismatch); shift divergence span=367.6s > 345s |
 | EP0602 | `[653]` | 隐藏在网球场的恶魔 | `needs_mbp` | `l1_baseline` | 95.9% | 0.1 | +66 → **+66** | /dur_A - dur_B/ = 61.2s > 60s (suspected mapping mismatch) |
+| EP0642 | `[693]` | 纸牌游戏千钧一发（上集） | `retry_or_review` | `l1_baseline` | 92.1% | 0.2 | +24 → **+24** | /dur_A - dur_B/ = 102.4s > 60s (suspected mapping mismatch) |
 
 ## 2. Tier B — 已上传但建议抽检（35 集）
 | B日集号 | A源 | 标题 | 状态 | 方案 | 有效率 | 回环(ms) | L1→最终直检(ms) | 备注 |
@@ -47,7 +48,7 @@
 | EP0224 | `[243]` | 人鱼失踪记（解决篇） | `cleaned` | `l1_baseline` | 40.8% | 24.1 | +13 → **+13** | valid_rate=40.8% < 50% |
 | EP0437 | `[475]` | 上户彩与新一 四年前的约定 | `cleaned` | `l1_baseline` | 97.0% | 0.4 | +208 → **+208** | direct B台↔B日 acoustic lag=+208ms (possible A台 vs A日 source offset!); direct B台↔B日 drift=+253ms across episode |
 
-## 3. Tier A — 自动达标（565 集）
+## 3. Tier A — 自动达标（570 集）
 | B日集号 | A源 | 标题 | 状态 | 方案 | 有效率 | 回环(ms) | L1→最终直检(ms) | 备注 |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
 | EP0001 | `[1]` | 云霄飞车杀人事件 | `cleaned` | `alg2_dsp_dp (24→23.976)` | 99.6% | 0.0 | -120 → **-4** | All deterministic & acoustic sync gates passed |
@@ -609,10 +610,15 @@
 | EP0630 | `[681]` | 宣传片拍摄事件（下集） | `cleaned` | `l1_baseline` | 97.0% | 0.0 | +26 → **+26** | All deterministic & acoustic sync gates passed |
 | EP0631 | `[682]` | 花钟见证的真相 | `cleaned` | `l1_baseline` | 99.4% | 0.2 | +45 → **+45** | All deterministic & acoustic sync gates passed |
 | EP0632 | `[683]` | 时间守护者之剑（上集） | `cleaned` | `l1_baseline` | 96.9% | 0.2 | +72 → **+72** | All deterministic & acoustic sync gates passed |
-| EP0633 | `[684]` | 时间守护者之剑（下集） | `uploaded` | `l1_baseline` | 95.9% | 0.4 | +29 → **+29** | All deterministic & acoustic sync gates passed |
-| EP0634 | `[685]` | 犯罪现场是超级小店 | `uploaded` | `l1_baseline` | 98.7% | 0.5 | +30 → **+30** | All deterministic & acoustic sync gates passed |
-| EP0635 | `[686]` | 小心减肥的陷阱 | `uploaded` | `l1_baseline` | 96.9% | 0.2 | +30 → **+30** | All deterministic & acoustic sync gates passed |
-| EP0636 | `[687]` | 世界上最想听的一堂课（上集） | `uploaded` | `l1_baseline` | 94.3% | 0.0 | +52 → **+52** | All deterministic & acoustic sync gates passed |
-| EP0637 | `[688]` | 世界上最想听的一堂课（下集） | `uploaded` | `alg2_dsp_dp` | 93.9% | 0.2 | +7 → **+1** | All deterministic & acoustic sync gates passed |
-| EP0638 | `[689]` | 解开红叶公馆之谜（上集） | `uploaded` | `l1_baseline` | 96.5% | 0.5 | -9 → **-9** | All deterministic & acoustic sync gates passed |
+| EP0633 | `[684]` | 时间守护者之剑（下集） | `cleaned` | `l1_baseline` | 95.9% | 0.4 | +29 → **+29** | All deterministic & acoustic sync gates passed |
+| EP0634 | `[685]` | 犯罪现场是超级小店 | `cleaned` | `l1_baseline` | 98.7% | 0.5 | +30 → **+30** | All deterministic & acoustic sync gates passed |
+| EP0635 | `[686]` | 小心减肥的陷阱 | `cleaned` | `l1_baseline` | 96.9% | 0.2 | +30 → **+30** | All deterministic & acoustic sync gates passed |
+| EP0636 | `[687]` | 世界上最想听的一堂课（上集） | `cleaned` | `l1_baseline` | 94.3% | 0.0 | +52 → **+52** | All deterministic & acoustic sync gates passed |
+| EP0637 | `[688]` | 世界上最想听的一堂课（下集） | `cleaned` | `alg2_dsp_dp` | 93.9% | 0.2 | +7 → **+1** | All deterministic & acoustic sync gates passed |
+| EP0638 | `[689]` | 解开红叶公馆之谜（上集） | `cleaned` | `l1_baseline` | 96.5% | 0.5 | -9 → **-9** | All deterministic & acoustic sync gates passed |
+| EP0639 | `[690]` | 解开红叶公馆之谜（下集） | `uploaded` | `l1_baseline` | 97.0% | 0.4 | +27 → **+27** | All deterministic & acoustic sync gates passed |
+| EP0640 | `[691]` | 八张素描画的记忆之旅（冈山篇） | `uploaded` | `l1_baseline` | 97.0% | 0.2 | +32 → **+32** | All deterministic & acoustic sync gates passed |
+| EP0641 | `[692]` | 八张素描画的记忆之旅（仓敷篇） | `uploaded` | `l1_baseline` | 98.0% | 0.2 | +20 → **+20** | All deterministic & acoustic sync gates passed |
+| EP0643 | `[694]` | 纸牌游戏千钧一发（下集） | `uploaded` | `l1_baseline` | 97.6% | 0.2 | +11 → **+11** | All deterministic & acoustic sync gates passed |
+| EP0644 | `[695]` | 好吃到要命的拉面（上集） | `uploaded` | `l1_baseline` | 97.0% | 0.1 | -8 → **-8** | All deterministic & acoustic sync gates passed |
 
