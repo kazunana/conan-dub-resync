@@ -1,6 +1,6 @@
 # 柯南全集三档质量分类校对总表（tier_report.md）
 
-> 更新时间：`2026-12-23T15:25:33.430396+00:00` | 已处理 **`754`** 集： **Tier A（优）`715`** / **Tier B（建议抽检）`39`** / **Tier C（异常阻断）`0`**
+> 更新时间：`2026-12-23T15:42:24.044964+00:00` | 已处理 **`762`** 集： **Tier A（优）`723`** / **Tier B（建议抽检）`39`** / **Tier C（异常阻断）`0`**
 
 ## 1. Tier C — 异常阻断 / 待 MBP 排查（0 集）
 _暂无_
@@ -48,7 +48,7 @@ _暂无_
 | EP0642 | `[693]` | 纸牌游戏千钧一发（上集） | `cleaned` | `l1_baseline` | 93.3% | 0.2 | +24 → **+24** | /dur_A - dur_B/ = 102.4s > 60s (verified OP/ED cut: valid=93.3%, rt=0.2ms) |
 | EP0724 | `[776]` | 怪盗基德、赤面人鱼（上集） | `cleaned` | `l1_baseline` | 91.1% | 0.8 | +2 → **+2** | /dur_A - dur_B/ = 149.5s > 60s (verified OP/ED cut: valid=91.1%, rt=0.8ms) |
 
-## 3. Tier A — 自动达标（715 集）
+## 3. Tier A — 自动达标（723 集）
 | B日集号 | A源 | 标题 | 状态 | 方案 | 有效率 | 回环(ms) | L1→最终直检(ms) | 备注 |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
 | EP0001 | `[1]` | 云霄飞车杀人事件 | `cleaned` | `alg2_dsp_dp (24→23.976)` | 99.6% | 0.0 | -120 → **-4** | All deterministic & acoustic sync gates passed |
@@ -758,12 +758,20 @@ _暂无_
 | EP0780 | `[833]` | 绯色的追求 | `cleaned` | `l1_baseline` | 97.0% | 0.2 | +5 → **+5** | All deterministic & acoustic sync gates passed |
 | EP0781 | `[834]` | 绯色的交错 | `cleaned` | `l1_baseline` | 96.5% | 0.2 | +3 → **+3** | All deterministic & acoustic sync gates passed |
 | EP0782 | `[835]` | 绯色的归还 | `cleaned` | `l1_baseline` | 96.9% | 0.2 | +4 → **+4** | All deterministic & acoustic sync gates passed |
-| EP0783 | `[836]` | 绯色的真相 | `uploaded` | `l1_baseline` | 97.9% | 0.2 | +4 → **+4** | All deterministic & acoustic sync gates passed |
-| EP0784 | `[837]` | 欢迎来到织女俱乐部 | `uploaded` | `l1_baseline` | 97.9% | 0.0 | +2 → **+2** | All deterministic & acoustic sync gates passed |
-| EP0785 | `[838]` | 太阁恋爱的名人战（上集） | `uploaded` | `l1_baseline` | 97.5% | 0.3 | +14 → **+14** | All deterministic & acoustic sync gates passed |
-| EP0786 | `[839]` | 太阁恋爱的名人战（下集） | `uploaded` | `l1_baseline` | 97.4% | 0.3 | +13 → **+13** | All deterministic & acoustic sync gates passed |
-| EP0787 | `[840]` | 沉入盛夏游泳池的谜团（上集） | `uploaded` | `l1_baseline` | 97.4% | 0.1 | +14 → **+14** | All deterministic & acoustic sync gates passed |
-| EP0788 | `[841]` | 沉入盛夏游泳池的谜团（下集） | `uploaded` | `l1_baseline` | 96.5% | 0.6 | +14 → **+14** | All deterministic & acoustic sync gates passed |
-| EP0789 | `[842]` | 女王陛下的气象预报 | `uploaded` | `l1_baseline` | 97.4% | 0.3 | +13 → **+13** | All deterministic & acoustic sync gates passed |
-| EP0790 | `[843]` | 米花宝 出血大降价 | `uploaded` | `alg2_dsp_dp` | 95.9% | 0.2 | +89 → **+4** | All deterministic & acoustic sync gates passed |
+| EP0783 | `[836]` | 绯色的真相 | `cleaned` | `l1_baseline` | 97.9% | 0.2 | +4 → **+4** | All deterministic & acoustic sync gates passed |
+| EP0784 | `[837]` | 欢迎来到织女俱乐部 | `cleaned` | `l1_baseline` | 97.9% | 0.0 | +2 → **+2** | All deterministic & acoustic sync gates passed |
+| EP0785 | `[838]` | 太阁恋爱的名人战（上集） | `cleaned` | `l1_baseline` | 97.5% | 0.3 | +14 → **+14** | All deterministic & acoustic sync gates passed |
+| EP0786 | `[839]` | 太阁恋爱的名人战（下集） | `cleaned` | `l1_baseline` | 97.4% | 0.3 | +13 → **+13** | All deterministic & acoustic sync gates passed |
+| EP0787 | `[840]` | 沉入盛夏游泳池的谜团（上集） | `cleaned` | `l1_baseline` | 97.4% | 0.1 | +14 → **+14** | All deterministic & acoustic sync gates passed |
+| EP0788 | `[841]` | 沉入盛夏游泳池的谜团（下集） | `cleaned` | `l1_baseline` | 96.5% | 0.6 | +14 → **+14** | All deterministic & acoustic sync gates passed |
+| EP0789 | `[842]` | 女王陛下的气象预报 | `cleaned` | `l1_baseline` | 97.4% | 0.3 | +13 → **+13** | All deterministic & acoustic sync gates passed |
+| EP0790 | `[843]` | 米花宝 出血大降价 | `cleaned` | `alg2_dsp_dp` | 95.9% | 0.2 | +89 → **+4** | All deterministic & acoustic sync gates passed |
+| EP0791 | `[844]` | 高木刑警，戴着手铐逃走 | `uploaded` | `l1_baseline` | 96.5% | 0.3 | +14 → **+14** | All deterministic & acoustic sync gates passed |
+| EP0792 | `[845]` | 三个第一发现者（上集） | `uploaded` | `l1_baseline` | 97.4% | 0.6 | +15 → **+15** | All deterministic & acoustic sync gates passed |
+| EP0793 | `[846]` | 三个第一发现者（下集） | `uploaded` | `l1_baseline` | 96.4% | 0.3 | +13 → **+13** | All deterministic & acoustic sync gates passed |
+| EP0794 | `[847]` | 保镖毛利小五郎 | `uploaded` | `l1_baseline` | 97.4% | 0.1 | +12 → **+12** | All deterministic & acoustic sync gates passed |
+| EP0795 | `[848]` | 年轻太太消失的秘密 | `uploaded` | `l1_baseline` | 97.4% | 0.3 | +20 → **+20** | All deterministic & acoustic sync gates passed |
+| EP0796 | `[849]` | 鸳鸯夫妻的策略 | `uploaded` | `l1_baseline` | 96.5% | 0.3 | +23 → **+23** | All deterministic & acoustic sync gates passed |
+| EP0797 | `[850]` | 白日梦少女的糊涂推理 | `uploaded` | `alg2_dsp_dp` | 96.4% | 0.3 | +79 → **-0** | All deterministic & acoustic sync gates passed |
+| EP0798 | `[851]` | 移动的目标 | `uploaded` | `alg2_dsp_dp` | 97.5% | 0.3 | +88 → **+1** | All deterministic & acoustic sync gates passed |
 
