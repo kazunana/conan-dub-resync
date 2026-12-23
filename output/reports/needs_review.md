@@ -1,6 +1,6 @@
 # 柯南对齐质量复核清单（needs_review.md）
 
-> 更新时间：`2026-12-23T16:46:04.718322+00:00`  |  总计 `767` 集：Tier A `725` / Tier B `41` / Tier C `1`
+> 更新时间：`2026-12-23T16:50:49.288196+00:00`  |  总计 `767` 集：Tier A `725` / Tier B `41` / Tier C `1`
 
 | B日集号 | A源集号 | 标题 | 等级 | 有效率 | 时长差 | 回环延迟(A日→B日) | 直检延迟(B台↔B日) | 异常说明 |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
@@ -40,7 +40,7 @@
 | EP0224 | [243] | 人鱼失踪记（解决篇） | **Tier B** | 40.8% | 0.000s | 24.12ms | +13ms | valid_rate=40.8% < 50% |
 | EP0227 | [246] | 格斗游戏的陷阱（下集） | **Tier B** | 30.2% | 0.000s | 18.58ms | +22ms | valid_rate=30.2% < 50% |
 | EP0228 | [247] | 暗藏杀机的陶艺教室（上集） | **Tier B** | 63.8% | 0.000s | 54.17ms | +46ms | round-trip median lag=54.2ms > 40ms |
-| EP0229 | [248] | 暗藏杀机的陶艺教室（下集） | **Tier C** | 48.0% | 0.000s | 28.8ms | +30ms | shift divergence span=49.1s > 45s |
+| EP0229 | [248] | 暗藏杀机的陶艺教室（下集） | **Tier C** | 44.0% | 0.000s | 31.67ms | +42ms | shift divergence span=54.2s > 45s |
 | EP0437 | [475] | 上户彩与新一 四年前的约定 | **Tier B** | 97.0% | 0.000s | 0.42ms | +208ms | direct B台↔B日 acoustic lag=+208ms (possible A台 vs A日 source offset!)；direct B台↔B日 drift=+253ms across episode |
 | EP0489 | [534, 535] | 法庭的对决Ⅲ检察官是目击者（1小时特别版） | **Tier B** | 89.5% | 0.000s | 1.71ms | +36ms | |dur_A - dur_B| = 351.7s > 350s (verified OP/ED cut: valid=89.5%, rt=1.7ms)；shift span=367.6s > 345s (verified cut: valid=89.5%, rt=1.7ms) |
 | EP0602 | [653] | 隐藏在网球场的恶魔 | **Tier B** | 94.8% | 0.000s | 0.08ms | -1ms | |dur_A - dur_B| = 61.2s > 60s (verified OP/ED cut: valid=94.8%, rt=0.1ms) |
