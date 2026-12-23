@@ -1,10 +1,10 @@
 {
-  "updated_at": "2026-12-23T20:17:02.586339+00:00",
+  "updated_at": "2026-12-23T20:27:04.616657+00:00",
   "total_episodes": 800,
-  "completed_or_skipped": 786,
-  "completion_pct": 98.25,
+  "completed_or_skipped": 787,
+  "completion_pct": 98.38,
   "states": {
-    "pending": 13,
+    "pending": 12,
     "downloaded": 0,
     "shifted": 0,
     "applied": 0,
@@ -12,17 +12,17 @@
     "retry_or_review": 0,
     "needs_mbp": 0,
     "uploaded": 1,
-    "cleaned": 786,
+    "cleaned": 787,
     "skipped_no_source": 0
   },
   "tiers": {
     "A": 734,
-    "B": 53,
+    "B": 54,
     "C": 0
   },
   "refinement_methods": {
     "alg2_dsp_dp": 195,
-    "l1_baseline": 592
+    "l1_baseline": 593
   },
   "needs_mbp": [],
   "tier_b_review": [
@@ -452,10 +452,19 @@
     {
       "b_ep": 249,
       "title_cn": "偶像们的秘密（上集）",
-      "state": "uploaded",
+      "state": "cleaned",
       "tier": "B",
       "valid_rate": 0.258,
       "tw_median_lag_ms": -8.89,
+      "error_reason": null
+    },
+    {
+      "b_ep": 250,
+      "title_cn": "偶像们的秘密（下集）",
+      "state": "uploaded",
+      "tier": "B",
+      "valid_rate": 0.7401,
+      "tw_median_lag_ms": 68.47,
       "error_reason": null
     },
     {
