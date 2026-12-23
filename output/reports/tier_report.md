@@ -1,6 +1,6 @@
 # 柯南全集三档质量分类校对总表（tier_report.md）
 
-> 更新时间：`2026-12-23T21:11:39.225787+00:00` | 已处理 **`793`** 集： **Tier A（优）`736`** / **Tier B（建议抽检）`57`** / **Tier C（异常阻断）`0`**
+> 更新时间：`2026-12-23T21:23:04.637476+00:00` | 已处理 **`794`** 集： **Tier A（优）`737`** / **Tier B（建议抽检）`57`** / **Tier C（异常阻断）`0`**
 
 ## 1. Tier C — 异常阻断 / 待 MBP 排查（0 集）
 _暂无_
@@ -59,14 +59,14 @@ _暂无_
 | EP0250 | `[269]` | 偶像们的秘密（下集） | `cleaned` | `l1_baseline` | 74.0% | 46.3 | +68 → **+68** | round-trip median lag=46.3ms > 40ms |
 | EP0251 | `[270]` | OK牧场的悲剧 | `cleaned` | `alg2_dsp_dp` | 80.5% | 40.8 | +190 → **+6** | round-trip median lag=40.8ms > 40ms |
 | EP0254 | `[273]` | 总局刑警恋爱物语4（下集） | `cleaned` | `alg2_dsp_dp` | 42.3% | 35.2 | +15 → **+1** | valid_rate=42.3% < 50% |
-| EP0255 | `[274]` | 松江玉造连句大战14回合（上集） | `uploaded` | `l1_baseline` | 40.7% | 52.0 | +27 → **+27** | valid_rate=40.7% < 50%; round-trip median lag=52.0ms > 40ms |
+| EP0255 | `[274]` | 松江玉造连句大战14回合（上集） | `cleaned` | `l1_baseline` | 40.7% | 52.0 | +27 → **+27** | valid_rate=40.7% < 50%; round-trip median lag=52.0ms > 40ms |
 | EP0437 | `[475]` | 上户彩与新一 四年前的约定 | `cleaned` | `l1_baseline` | 97.0% | 0.4 | +208 → **+208** | direct B台↔B日 acoustic lag=+208ms (possible A台 vs A日 source offset!); direct B台↔B日 drift=+253ms across episode |
 | EP0489 | `[534, 535]` | 法庭的对决Ⅲ检察官是目击者（1小时特别版） | `cleaned` | `l1_baseline` | 89.5% | 1.7 | +36 → **+36** | /dur_A - dur_B/ = 351.7s > 350s (verified OP/ED cut: valid=89.5%, rt=1.7ms); shift span=367.6s > 345s (verified cut: valid=89.5%, rt=1.7ms) |
 | EP0602 | `[653]` | 隐藏在网球场的恶魔 | `cleaned` | `alg2_dsp_dp` | 94.8% | 0.1 | +66 → **-1** | /dur_A - dur_B/ = 61.2s > 60s (verified OP/ED cut: valid=94.8%, rt=0.1ms) |
 | EP0642 | `[693]` | 纸牌游戏千钧一发（上集） | `cleaned` | `l1_baseline` | 93.3% | 0.2 | +24 → **+24** | /dur_A - dur_B/ = 102.4s > 60s (verified OP/ED cut: valid=93.3%, rt=0.2ms) |
 | EP0724 | `[776]` | 怪盗基德、赤面人鱼（上集） | `cleaned` | `l1_baseline` | 91.1% | 0.8 | +2 → **+2** | /dur_A - dur_B/ = 149.5s > 60s (verified OP/ED cut: valid=91.1%, rt=0.8ms) |
 
-## 3. Tier A — 自动达标（736 集）
+## 3. Tier A — 自动达标（737 集）
 | B日集号 | A源 | 标题 | 状态 | 方案 | 有效率 | 回环(ms) | L1→最终直检(ms) | 备注 |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
 | EP0001 | `[1]` | 云霄飞车杀人事件 | `cleaned` | `alg2_dsp_dp (24→23.976)` | 99.6% | 0.0 | -120 → **-4** | All deterministic & acoustic sync gates passed |
@@ -272,6 +272,7 @@ _暂无_
 | EP0248 | `[267]` | 疗养森林的不在场证明 | `cleaned` | `l1_baseline` | 81.5% | 39.8 | +26 → **+26** | All deterministic & acoustic sync gates passed |
 | EP0252 | `[271]` | 画中的绑架犯 | `cleaned` | `l1_baseline` | 66.3% | 32.0 | +82 → **+82** | All deterministic & acoustic sync gates passed |
 | EP0253 | `[272]` | 总局刑警恋爱物语4（上集） | `cleaned` | `l1_baseline` | 54.6% | 26.1 | +30 → **+30** | All deterministic & acoustic sync gates passed |
+| EP0256 | `[275]` | 松江玉造连句大战14回合（下集） | `uploaded` | `l1_baseline` | 61.2% | 33.2 | +44 → **+44** | All deterministic & acoustic sync gates passed |
 | EP0263 | `[282, 283, 284, 285]` | 大阪双重谜案浪花剑客与太阁之城（2小时特别版） | `cleaned` | `alg2_dsp_dp` | 88.5% | 0.2 | +66 → **-0** | All deterministic & acoustic sync gates passed |
 | EP0264 | `[286]` | 法庭的对决 妃VS小五郎（上集） | `cleaned` | `l1_baseline` | 59.0% | 1.3 | +28 → **+28** | All deterministic & acoustic sync gates passed |
 | EP0265 | `[287]` | 法庭的对决 妃VS小五郎（下集） | `cleaned` | `alg2_dsp_dp` | 59.8% | 1.4 | +129 → **+1** | All deterministic & acoustic sync gates passed |
