@@ -1,10 +1,10 @@
 {
-  "updated_at": "2026-12-23T17:50:01.949392+00:00",
+  "updated_at": "2026-12-23T18:06:06.802766+00:00",
   "total_episodes": 800,
-  "completed_or_skipped": 771,
-  "completion_pct": 96.38,
+  "completed_or_skipped": 772,
+  "completion_pct": 96.5,
   "states": {
-    "pending": 28,
+    "pending": 27,
     "downloaded": 0,
     "shifted": 0,
     "applied": 0,
@@ -12,16 +12,16 @@
     "retry_or_review": 0,
     "needs_mbp": 0,
     "uploaded": 1,
-    "cleaned": 771,
+    "cleaned": 772,
     "skipped_no_source": 0
   },
   "tiers": {
     "A": 727,
-    "B": 45,
+    "B": 46,
     "C": 0
   },
   "refinement_methods": {
-    "alg2_dsp_dp": 190,
+    "alg2_dsp_dp": 191,
     "l1_baseline": 582
   },
   "needs_mbp": [],
@@ -384,6 +384,15 @@
       "tier": "B",
       "valid_rate": 0.5946,
       "tw_median_lag_ms": -3.32,
+      "error_reason": null
+    },
+    {
+      "b_ep": 235,
+      "title_cn": "地下酒窖密室",
+      "state": "uploaded",
+      "tier": "B",
+      "valid_rate": 0.3746,
+      "tw_median_lag_ms": -21.53,
       "error_reason": null
     },
     {
