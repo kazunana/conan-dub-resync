@@ -1,6 +1,6 @@
 # 柯南对齐质量复核清单（needs_review.md）
 
-> 更新时间：`2026-12-23T10:16:44.788252+00:00`  |  总计 `608` 集：Tier A `570` / Tier B `35` / Tier C `3`
+> 更新时间：`2026-12-23T10:17:23.158297+00:00`  |  总计 `608` 集：Tier A `570` / Tier B `35` / Tier C `3`
 
 | B日集号 | A源集号 | 标题 | 等级 | 有效率 | 时长差 | 回环延迟(A日→B日) | 直检延迟(B台↔B日) | 异常说明 |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
@@ -41,4 +41,4 @@
 | EP0437 | [475] | 上户彩与新一 四年前的约定 | **Tier B** | 97.0% | 0.000s | 0.42ms | +208ms | direct B台↔B日 acoustic lag=+208ms (possible A台 vs A日 source offset!)；direct B台↔B日 drift=+253ms across episode |
 | EP0489 | [534, 535] | 法庭的对决Ⅲ检察官是目击者（1小时特别版） | **Tier C** | 88.9% | 0.000s | 1.75ms | +37ms | |dur_A - dur_B| = 351.7s > 350s (suspected mapping mismatch)；shift divergence span=367.6s > 345s |
 | EP0602 | [653] | 隐藏在网球场的恶魔 | **Tier C** | 95.9% | 0.000s | 0.08ms | +66ms | |dur_A - dur_B| = 61.2s > 60s (suspected mapping mismatch) |
-| EP0642 | [693] | 纸牌游戏千钧一发（上集） | **Tier C** | 92.1% | 0.000s | 0.25ms | +24ms | |dur_A - dur_B| = 102.4s > 60s (suspected mapping mismatch) |
+| EP0642 | [693] | 纸牌游戏千钧一发（上集） | **Tier C** | 92.6% | 0.000s | 0.25ms | +24ms | |dur_A - dur_B| = 102.4s > 60s (suspected mapping mismatch) |

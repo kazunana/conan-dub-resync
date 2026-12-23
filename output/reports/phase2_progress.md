@@ -1,10 +1,10 @@
 # Phase 2 Mac mini 批处理进度快照
 
-> 更新时间：`2026-12-23T10:16:44.967553+00:00` | 进度：**`605 / 800` (75.62%)**
+> 更新时间：`2026-12-23T10:17:23.367707+00:00` | 进度：**`605 / 800` (75.62%)**
 
 ## 状态分布
 - `cleaned`: **605** | `uploaded`: 0 | `verified`: 0 | `pending`: 192
-- `retry_or_review`: 1 | `needs_mbp`: **2** | `skipped_no_source`: 0
+- `retry_or_review`: 0 | `needs_mbp`: **3** | `skipped_no_source`: 0
 - 质量分级：Tier A **`570`** / Tier B `35` / Tier C `3`
 
 ## 待 MBP 人工/AI 排查队列 (`needs_mbp`)
@@ -12,4 +12,5 @@
 | :--- | :---: | :--- | :---: | :--- |
 | EP0489 | `[534, 535]` | 法庭的对决Ⅲ检察官是目击者（1小时特别版） | 3 | |dur_A - dur_B| = 351.7s > 350s (suspected mapping mismatch); shift divergence span=367.6s > 345s |
 | EP0602 | `[653]` | 隐藏在网球场的恶魔 | 3 | |dur_A - dur_B| = 61.2s > 60s (suspected mapping mismatch) |
+| EP0642 | `[693]` | 纸牌游戏千钧一发（上集） | 3 | |dur_A - dur_B| = 102.4s > 60s (suspected mapping mismatch) |
 
