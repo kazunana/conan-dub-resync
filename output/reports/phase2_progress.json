@@ -1,27 +1,27 @@
 {
-  "updated_at": "2026-12-23T15:45:39.629956+00:00",
+  "updated_at": "2026-12-23T16:05:10.932906+00:00",
   "total_episodes": 800,
-  "completed_or_skipped": 762,
-  "completion_pct": 95.25,
+  "completed_or_skipped": 764,
+  "completion_pct": 95.5,
   "states": {
-    "pending": 36,
+    "pending": 35,
     "downloaded": 0,
     "shifted": 0,
     "applied": 0,
     "verified": 0,
     "retry_or_review": 0,
     "needs_mbp": 0,
-    "uploaded": 2,
-    "cleaned": 762,
+    "uploaded": 1,
+    "cleaned": 764,
     "skipped_no_source": 0
   },
   "tiers": {
     "A": 725,
-    "B": 39,
+    "B": 40,
     "C": 0
   },
   "refinement_methods": {
-    "alg2_dsp_dp": 185,
+    "alg2_dsp_dp": 186,
     "l1_baseline": 579
   },
   "needs_mbp": [],
@@ -330,6 +330,15 @@
       "tier": "B",
       "valid_rate": 0.4081,
       "tw_median_lag_ms": 13.36,
+      "error_reason": null
+    },
+    {
+      "b_ep": 227,
+      "title_cn": "格斗游戏的陷阱（下集）",
+      "state": "uploaded",
+      "tier": "B",
+      "valid_rate": 0.3022,
+      "tw_median_lag_ms": 22.31,
       "error_reason": null
     },
     {

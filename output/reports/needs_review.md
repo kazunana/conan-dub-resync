@@ -1,6 +1,6 @@
 # 柯南对齐质量复核清单（needs_review.md）
 
-> 更新时间：`2026-12-23T15:45:11.315647+00:00`  |  总计 `764` 集：Tier A `725` / Tier B `39` / Tier C `0`
+> 更新时间：`2026-12-23T16:04:51.563315+00:00`  |  总计 `765` 集：Tier A `725` / Tier B `40` / Tier C `0`
 
 | B日集号 | A源集号 | 标题 | 等级 | 有效率 | 时长差 | 回环延迟(A日→B日) | 直检延迟(B台↔B日) | 异常说明 |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
@@ -38,6 +38,7 @@
 | EP0207 | [222] | 无与伦比的名推理 | **Tier B** | 43.7% | 0.000s | 52.33ms | -25ms | valid_rate=43.7% < 50%；round-trip median lag=52.3ms > 40ms |
 | EP0218 | [234] | 目暮尘封的秘密（下集） | **Tier B** | 47.0% | 0.000s | 29.67ms | +32ms | valid_rate=47.0% < 50% |
 | EP0224 | [243] | 人鱼失踪记（解决篇） | **Tier B** | 40.8% | 0.000s | 24.12ms | +13ms | valid_rate=40.8% < 50% |
+| EP0227 | [246] | 格斗游戏的陷阱（下集） | **Tier B** | 30.2% | 0.000s | 18.58ms | +22ms | valid_rate=30.2% < 50% |
 | EP0437 | [475] | 上户彩与新一 四年前的约定 | **Tier B** | 97.0% | 0.000s | 0.42ms | +208ms | direct B台↔B日 acoustic lag=+208ms (possible A台 vs A日 source offset!)；direct B台↔B日 drift=+253ms across episode |
 | EP0489 | [534, 535] | 法庭的对决Ⅲ检察官是目击者（1小时特别版） | **Tier B** | 89.5% | 0.000s | 1.71ms | +36ms | |dur_A - dur_B| = 351.7s > 350s (verified OP/ED cut: valid=89.5%, rt=1.7ms)；shift span=367.6s > 345s (verified cut: valid=89.5%, rt=1.7ms) |
 | EP0602 | [653] | 隐藏在网球场的恶魔 | **Tier B** | 94.8% | 0.000s | 0.08ms | -1ms | |dur_A - dur_B| = 61.2s > 60s (verified OP/ED cut: valid=94.8%, rt=0.1ms) |
