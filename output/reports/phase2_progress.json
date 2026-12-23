@@ -1,10 +1,10 @@
 {
-  "updated_at": "2026-12-23T17:18:57.782343+00:00",
+  "updated_at": "2026-12-23T17:29:59.869181+00:00",
   "total_episodes": 800,
-  "completed_or_skipped": 768,
-  "completion_pct": 96.0,
+  "completed_or_skipped": 769,
+  "completion_pct": 96.12,
   "states": {
-    "pending": 31,
+    "pending": 30,
     "downloaded": 0,
     "shifted": 0,
     "applied": 0,
@@ -12,16 +12,16 @@
     "retry_or_review": 0,
     "needs_mbp": 0,
     "uploaded": 1,
-    "cleaned": 768,
+    "cleaned": 769,
     "skipped_no_source": 0
   },
   "tiers": {
     "A": 726,
-    "B": 43,
+    "B": 44,
     "C": 0
   },
   "refinement_methods": {
-    "alg2_dsp_dp": 188,
+    "alg2_dsp_dp": 189,
     "l1_baseline": 581
   },
   "needs_mbp": [],
@@ -366,6 +366,15 @@
       "tier": "B",
       "valid_rate": 0.5435,
       "tw_median_lag_ms": 1.94,
+      "error_reason": null
+    },
+    {
+      "b_ep": 232,
+      "title_cn": "公寓坠落事件",
+      "state": "uploaded",
+      "tier": "B",
+      "valid_rate": 0.5622,
+      "tw_median_lag_ms": 6.95,
       "error_reason": null
     },
     {

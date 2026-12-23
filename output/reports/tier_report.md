@@ -1,11 +1,11 @@
 # 柯南全集三档质量分类校对总表（tier_report.md）
 
-> 更新时间：`2026-12-23T17:18:57.782343+00:00` | 已处理 **`769`** 集： **Tier A（优）`726`** / **Tier B（建议抽检）`43`** / **Tier C（异常阻断）`0`**
+> 更新时间：`2026-12-23T17:29:59.869181+00:00` | 已处理 **`770`** 集： **Tier A（优）`726`** / **Tier B（建议抽检）`44`** / **Tier C（异常阻断）`0`**
 
 ## 1. Tier C — 异常阻断 / 待 MBP 排查（0 集）
 _暂无_
 
-## 2. Tier B — 已上传但建议抽检（43 集）
+## 2. Tier B — 已上传但建议抽检（44 集）
 | B日集号 | A源 | 标题 | 状态 | 方案 | 有效率 | 回环(ms) | L1→最终直检(ms) | 备注 |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
 | EP0010 | `[10]` | 足球选手恐吓事件 | `cleaned` | `alg2_dsp_dp` | 38.4% | 21.8 | +44 → **+5** | valid_rate=38.4% < 50% |
@@ -46,6 +46,7 @@ _暂无_
 | EP0228 | `[247]` | 暗藏杀机的陶艺教室（上集） | `cleaned` | `l1_baseline` | 63.8% | 54.2 | +46 → **+46** | round-trip median lag=54.2ms > 40ms |
 | EP0229 | `[248]` | 暗藏杀机的陶艺教室（下集） | `cleaned` | `l1_baseline` | 97.3% | 47.7 | +46 → **+46** | round-trip median lag=47.7ms > 40ms |
 | EP0230 | `[249]` | 神秘乘客（上集） | `cleaned` | `alg2_dsp_dp` | 54.4% | 44.5 | +67 → **+2** | round-trip median lag=44.5ms > 40ms |
+| EP0232 | `[251]` | 公寓坠落事件 | `uploaded` | `alg2_dsp_dp` | 56.2% | 45.3 | +26 → **+7** | round-trip median lag=45.3ms > 40ms |
 | EP0437 | `[475]` | 上户彩与新一 四年前的约定 | `cleaned` | `l1_baseline` | 97.0% | 0.4 | +208 → **+208** | direct B台↔B日 acoustic lag=+208ms (possible A台 vs A日 source offset!); direct B台↔B日 drift=+253ms across episode |
 | EP0489 | `[534, 535]` | 法庭的对决Ⅲ检察官是目击者（1小时特别版） | `cleaned` | `l1_baseline` | 89.5% | 1.7 | +36 → **+36** | /dur_A - dur_B/ = 351.7s > 350s (verified OP/ED cut: valid=89.5%, rt=1.7ms); shift span=367.6s > 345s (verified cut: valid=89.5%, rt=1.7ms) |
 | EP0602 | `[653]` | 隐藏在网球场的恶魔 | `cleaned` | `alg2_dsp_dp` | 94.8% | 0.1 | +66 → **-1** | /dur_A - dur_B/ = 61.2s > 60s (verified OP/ED cut: valid=94.8%, rt=0.1ms) |
@@ -247,7 +248,7 @@ _暂无_
 | EP0223 | `[242]` | 人鱼失踪记（推理篇） | `cleaned` | `l1_baseline` | 64.1% | 24.7 | +29 → **+29** | All deterministic & acoustic sync gates passed |
 | EP0225 | `[244]` | 生意兴隆的秘密 | `cleaned` | `l1_baseline` | 74.0% | 28.9 | +90 → **+90** | All deterministic & acoustic sync gates passed |
 | EP0226 | `[245]` | 格斗游戏的陷阱（上集） | `cleaned` | `l1_baseline` | 67.6% | 18.4 | +51 → **+51** | All deterministic & acoustic sync gates passed |
-| EP0231 | `[250]` | 神秘乘客（下集） | `uploaded` | `alg2_dsp_dp` | 70.6% | 36.6 | +6 → **+21** | All deterministic & acoustic sync gates passed |
+| EP0231 | `[250]` | 神秘乘客（下集） | `cleaned` | `alg2_dsp_dp` | 70.6% | 36.6 | +6 → **+21** | All deterministic & acoustic sync gates passed |
 | EP0263 | `[282, 283, 284, 285]` | 大阪双重谜案浪花剑客与太阁之城（2小时特别版） | `cleaned` | `alg2_dsp_dp` | 88.5% | 0.2 | +66 → **-0** | All deterministic & acoustic sync gates passed |
 | EP0264 | `[286]` | 法庭的对决 妃VS小五郎（上集） | `cleaned` | `l1_baseline` | 59.0% | 1.3 | +28 → **+28** | All deterministic & acoustic sync gates passed |
 | EP0265 | `[287]` | 法庭的对决 妃VS小五郎（下集） | `cleaned` | `alg2_dsp_dp` | 59.8% | 1.4 | +129 → **+1** | All deterministic & acoustic sync gates passed |
