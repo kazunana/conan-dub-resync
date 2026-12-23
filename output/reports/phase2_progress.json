@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-23T16:50:49.503432+00:00",
+  "updated_at": "2026-12-23T16:51:50.681137+00:00",
   "total_episodes": 800,
   "completed_or_skipped": 766,
   "completion_pct": 95.75,
@@ -9,20 +9,20 @@
     "shifted": 0,
     "applied": 0,
     "verified": 0,
-    "retry_or_review": 1,
+    "retry_or_review": 0,
     "needs_mbp": 0,
-    "uploaded": 0,
+    "uploaded": 1,
     "cleaned": 766,
     "skipped_no_source": 0
   },
   "tiers": {
     "A": 725,
-    "B": 41,
-    "C": 1
+    "B": 42,
+    "C": 0
   },
   "refinement_methods": {
     "alg2_dsp_dp": 186,
-    "l1_baseline": 580
+    "l1_baseline": 581
   },
   "needs_mbp": [],
   "tier_b_review": [
@@ -348,6 +348,15 @@
       "tier": "B",
       "valid_rate": 0.6379,
       "tw_median_lag_ms": 45.8,
+      "error_reason": null
+    },
+    {
+      "b_ep": 229,
+      "title_cn": "暗藏杀机的陶艺教室（下集）",
+      "state": "uploaded",
+      "tier": "B",
+      "valid_rate": 0.9726,
+      "tw_median_lag_ms": 46.08,
       "error_reason": null
     },
     {
