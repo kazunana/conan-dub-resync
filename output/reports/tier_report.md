@@ -1,6 +1,6 @@
 # 柯南全集三档质量分类校对总表（tier_report.md）
 
-> 更新时间：`2026-12-23T10:57:26.167818+00:00` | 已处理 **`644`** 集： **Tier A（优）`606`** / **Tier B（建议抽检）`35`** / **Tier C（异常阻断）`3`**
+> 更新时间：`2026-12-23T11:04:30.495165+00:00` | 已处理 **`650`** 集： **Tier A（优）`612`** / **Tier B（建议抽检）`35`** / **Tier C（异常阻断）`3`**
 
 ## 1. Tier C — 异常阻断 / 待 MBP 排查（3 集）
 | B日集号 | A源 | 标题 | 状态 | 方案 | 有效率 | 回环(ms) | L1→最终直检(ms) | 备注 |
@@ -48,7 +48,7 @@
 | EP0224 | `[243]` | 人鱼失踪记（解决篇） | `cleaned` | `l1_baseline` | 40.8% | 24.1 | +13 → **+13** | valid_rate=40.8% < 50% |
 | EP0437 | `[475]` | 上户彩与新一 四年前的约定 | `cleaned` | `l1_baseline` | 97.0% | 0.4 | +208 → **+208** | direct B台↔B日 acoustic lag=+208ms (possible A台 vs A日 source offset!); direct B台↔B日 drift=+253ms across episode |
 
-## 3. Tier A — 自动达标（606 集）
+## 3. Tier A — 自动达标（612 集）
 | B日集号 | A源 | 标题 | 状态 | 方案 | 有效率 | 回环(ms) | L1→最终直检(ms) | 备注 |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
 | EP0001 | `[1]` | 云霄飞车杀人事件 | `cleaned` | `alg2_dsp_dp (24→23.976)` | 99.6% | 0.0 | -120 → **-4** | All deterministic & acoustic sync gates passed |
@@ -651,10 +651,16 @@
 | EP0672 | `[724]` | 侦探们的夜想曲（诱拐） | `cleaned` | `l1_baseline` | 97.0% | 0.4 | +12 → **+12** | All deterministic & acoustic sync gates passed |
 | EP0673 | `[725]` | 侦探们的夜想曲（推理） | `cleaned` | `l1_baseline` | 96.6% | 0.4 | +15 → **+15** | All deterministic & acoustic sync gates passed |
 | EP0674 | `[726]` | 侦探们的夜想曲（波本） | `cleaned` | `l1_baseline` | 97.0% | 0.2 | +15 → **+15** | All deterministic & acoustic sync gates passed |
-| EP0675 | `[727]` | 一点都不能原谅（上集） | `uploaded` | `l1_baseline` | 96.9% | 0.2 | +17 → **+17** | All deterministic & acoustic sync gates passed |
-| EP0676 | `[728]` | 一点都不能原谅（下集） | `uploaded` | `l1_baseline` | 96.2% | 0.3 | +16 → **+16** | All deterministic & acoustic sync gates passed |
-| EP0677 | `[729]` | 没有足迹的沙滩 | `uploaded` | `l1_baseline` | 97.0% | 0.2 | +16 → **+16** | All deterministic & acoustic sync gates passed |
-| EP0678 | `[730]` | 长崎推理剧场（幕末篇） | `uploaded` | `l1_baseline` | 97.8% | 0.5 | +17 → **+17** | All deterministic & acoustic sync gates passed |
-| EP0679 | `[731]` | 长崎推理剧场（现代篇） | `uploaded` | `l1_baseline` | 96.9% | 0.2 | +9 → **+9** | All deterministic & acoustic sync gates passed |
-| EP0680 | `[732]` | 仙人掌狂想曲 | `uploaded` | `l1_baseline` | 98.0% | 0.2 | +13 → **+13** | All deterministic & acoustic sync gates passed |
+| EP0675 | `[727]` | 一点都不能原谅（上集） | `cleaned` | `l1_baseline` | 96.9% | 0.2 | +17 → **+17** | All deterministic & acoustic sync gates passed |
+| EP0676 | `[728]` | 一点都不能原谅（下集） | `cleaned` | `l1_baseline` | 96.2% | 0.3 | +16 → **+16** | All deterministic & acoustic sync gates passed |
+| EP0677 | `[729]` | 没有足迹的沙滩 | `cleaned` | `l1_baseline` | 97.0% | 0.2 | +16 → **+16** | All deterministic & acoustic sync gates passed |
+| EP0678 | `[730]` | 长崎推理剧场（幕末篇） | `cleaned` | `l1_baseline` | 97.8% | 0.5 | +17 → **+17** | All deterministic & acoustic sync gates passed |
+| EP0679 | `[731]` | 长崎推理剧场（现代篇） | `cleaned` | `l1_baseline` | 96.9% | 0.2 | +9 → **+9** | All deterministic & acoustic sync gates passed |
+| EP0680 | `[732]` | 仙人掌狂想曲 | `cleaned` | `l1_baseline` | 98.0% | 0.2 | +13 → **+13** | All deterministic & acoustic sync gates passed |
+| EP0681 | `[733]` | 赌上性命的恋爱转播（转播开始） | `uploaded` | `l1_baseline` | 96.9% | 0.0 | +26 → **+26** | All deterministic & acoustic sync gates passed |
+| EP0682 | `[734]` | 赌上性命的恋爱转播（穷途末路） | `uploaded` | `l1_baseline` | 97.0% | 0.3 | +4 → **+4** | All deterministic & acoustic sync gates passed |
+| EP0683 | `[735]` | 赌上性命的恋爱转播（冲入现场） | `uploaded` | `l1_baseline` | 96.5% | 0.2 | +5 → **+5** | All deterministic & acoustic sync gates passed |
+| EP0684 | `[736]` | 泡沫、热气、烟（上集） | `uploaded` | `l1_baseline` | 97.0% | 0.3 | +5 → **+5** | All deterministic & acoustic sync gates passed |
+| EP0685 | `[737]` | 泡沫、热气、烟（下集） | `uploaded` | `l1_baseline` | 95.8% | 0.3 | +7 → **+7** | All deterministic & acoustic sync gates passed |
+| EP0686 | `[738]` | 安装计时炸弹的车 | `uploaded` | `l1_baseline` | 97.0% | 0.3 | +6 → **+6** | All deterministic & acoustic sync gates passed |
 
