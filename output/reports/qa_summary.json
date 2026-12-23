@@ -1,8 +1,8 @@
 {
-  "updated_at": "2026-12-23T07:40:01.480169+00:00",
+  "updated_at": "2026-12-23T07:49:56.512999+00:00",
   "counts": {
-    "total": 581,
-    "tier_a": 546,
+    "total": 582,
+    "tier_a": 547,
     "tier_b": 33,
     "tier_c": 2
   },
@@ -83122,6 +83122,719 @@
       "l1_tw_median_lag_ms": null,
       "l1_tw_drift_ms": null,
       "verified_at": "2026-12-23T07:39:56.303109+00:00"
+    },
+    {
+      "b_ep": 117,
+      "a_eps": [
+        123
+      ],
+      "title": "推理作家失踪事件（下集）",
+      "tier": "A",
+      "reasons": [
+        "All deterministic & acoustic sync gates passed"
+      ],
+      "valid_count": 2363,
+      "total_count": 2941,
+      "valid_rate": 0.8035,
+      "dur_a": 1470.976,
+      "dur_b": 1496.572,
+      "dur_out": 1496.572,
+      "dur_err": 0.0,
+      "dur_ab_diff": 25.596,
+      "segments": [
+        [
+          0.0,
+          68.5,
+          -0.013
+        ],
+        [
+          99.0,
+          196.5,
+          15.147
+        ],
+        [
+          197.0,
+          296.0,
+          15.249
+        ],
+        [
+          296.5,
+          394.5,
+          15.35
+        ],
+        [
+          395.0,
+          495.5,
+          15.444
+        ],
+        [
+          496.0,
+          600.0,
+          15.546
+        ],
+        [
+          600.5,
+          701.0,
+          15.654
+        ],
+        [
+          701.5,
+          801.5,
+          15.756
+        ],
+        [
+          802.0,
+          900.0,
+          15.852
+        ],
+        [
+          900.5,
+          919.0,
+          15.911
+        ],
+        [
+          919.5,
+          932.0,
+          15.927
+        ],
+        [
+          932.5,
+          1033.5,
+          16.983
+        ],
+        [
+          1034.0,
+          1137.0,
+          17.071
+        ],
+        [
+          1137.5,
+          1234.5,
+          17.179
+        ],
+        [
+          1268.0,
+          1364.0,
+          17.328
+        ],
+        [
+          1364.5,
+          1422.5,
+          17.385
+        ],
+        [
+          1423.0,
+          1463.5,
+          17.861
+        ]
+      ],
+      "rt_median_abs_lag_ms": 30.46,
+      "rt_max_abs_lag_ms": 56.75,
+      "rt_confident_count": 18,
+      "rt_anchors": [
+        {
+          "time_sec": 20.0,
+          "kind": "op_ed",
+          "lag_ms": 31.08,
+          "peak_corr": 0.0291,
+          "zscore": 18.61,
+          "confident": false
+        },
+        {
+          "time_sec": 83.3,
+          "kind": "op_ed",
+          "lag_ms": -46.75,
+          "peak_corr": 0.0188,
+          "zscore": 14.02,
+          "confident": false
+        },
+        {
+          "time_sec": 128.1,
+          "kind": "boundary",
+          "lag_ms": 38.25,
+          "peak_corr": 0.0406,
+          "zscore": 31.78,
+          "confident": true
+        },
+        {
+          "time_sec": 146.7,
+          "kind": "grid",
+          "lag_ms": 9.58,
+          "peak_corr": 0.0328,
+          "zscore": 24.38,
+          "confident": false
+        },
+        {
+          "time_sec": 210.0,
+          "kind": "grid",
+          "lag_ms": 50.08,
+          "peak_corr": 0.0531,
+          "zscore": 39.73,
+          "confident": true
+        },
+        {
+          "time_sec": 226.2,
+          "kind": "boundary",
+          "lag_ms": 42.0,
+          "peak_corr": 0.0393,
+          "zscore": 31.41,
+          "confident": false
+        },
+        {
+          "time_sec": 273.3,
+          "kind": "grid",
+          "lag_ms": -14.83,
+          "peak_corr": 0.0475,
+          "zscore": 33.57,
+          "confident": true
+        },
+        {
+          "time_sec": 325.9,
+          "kind": "boundary",
+          "lag_ms": 28.08,
+          "peak_corr": 0.0289,
+          "zscore": 17.36,
+          "confident": false
+        },
+        {
+          "time_sec": 400.0,
+          "kind": "grid",
+          "lag_ms": -31.25,
+          "peak_corr": 0.0389,
+          "zscore": 29.59,
+          "confident": false
+        },
+        {
+          "time_sec": 424.4,
+          "kind": "boundary",
+          "lag_ms": 26.92,
+          "peak_corr": 0.0408,
+          "zscore": 30.01,
+          "confident": true
+        },
+        {
+          "time_sec": 463.3,
+          "kind": "grid",
+          "lag_ms": 2.17,
+          "peak_corr": 0.0525,
+          "zscore": 41.83,
+          "confident": true
+        },
+        {
+          "time_sec": 525.5,
+          "kind": "boundary",
+          "lag_ms": 40.17,
+          "peak_corr": 0.0418,
+          "zscore": 32.69,
+          "confident": true
+        },
+        {
+          "time_sec": 590.0,
+          "kind": "grid",
+          "lag_ms": -34.0,
+          "peak_corr": 0.0537,
+          "zscore": 42.03,
+          "confident": true
+        },
+        {
+          "time_sec": 630.2,
+          "kind": "boundary",
+          "lag_ms": 44.58,
+          "peak_corr": 0.0654,
+          "zscore": 48.39,
+          "confident": true
+        },
+        {
+          "time_sec": 653.3,
+          "kind": "grid",
+          "lag_ms": 13.42,
+          "peak_corr": 0.0524,
+          "zscore": 37.91,
+          "confident": true
+        },
+        {
+          "time_sec": 716.6,
+          "kind": "grid",
+          "lag_ms": 46.0,
+          "peak_corr": 0.0328,
+          "zscore": 19.82,
+          "confident": false
+        },
+        {
+          "time_sec": 731.3,
+          "kind": "boundary",
+          "lag_ms": 37.17,
+          "peak_corr": 0.0322,
+          "zscore": 23.74,
+          "confident": false
+        },
+        {
+          "time_sec": 780.0,
+          "kind": "grid",
+          "lag_ms": -11.25,
+          "peak_corr": 0.0402,
+          "zscore": 29.85,
+          "confident": true
+        },
+        {
+          "time_sec": 831.9,
+          "kind": "boundary",
+          "lag_ms": 40.08,
+          "peak_corr": 0.0298,
+          "zscore": 22.06,
+          "confident": false
+        },
+        {
+          "time_sec": 906.6,
+          "kind": "grid",
+          "lag_ms": -45.33,
+          "peak_corr": 0.0421,
+          "zscore": 32.51,
+          "confident": true
+        },
+        {
+          "time_sec": 930.4,
+          "kind": "boundary",
+          "lag_ms": 2.67,
+          "peak_corr": 0.0354,
+          "zscore": 24.74,
+          "confident": false
+        },
+        {
+          "time_sec": 949.4,
+          "kind": "boundary",
+          "lag_ms": -6.75,
+          "peak_corr": 0.0393,
+          "zscore": 25.38,
+          "confident": false
+        },
+        {
+          "time_sec": 963.5,
+          "kind": "boundary",
+          "lag_ms": 44.5,
+          "peak_corr": 0.0327,
+          "zscore": 22.14,
+          "confident": false
+        },
+        {
+          "time_sec": 1033.3,
+          "kind": "grid",
+          "lag_ms": -24.08,
+          "peak_corr": 0.0547,
+          "zscore": 39.42,
+          "confident": true
+        },
+        {
+          "time_sec": 1065.1,
+          "kind": "boundary",
+          "lag_ms": 36.08,
+          "peak_corr": 0.04,
+          "zscore": 28.39,
+          "confident": true
+        },
+        {
+          "time_sec": 1096.6,
+          "kind": "grid",
+          "lag_ms": 3.42,
+          "peak_corr": 0.0432,
+          "zscore": 30.74,
+          "confident": true
+        },
+        {
+          "time_sec": 1159.9,
+          "kind": "grid",
+          "lag_ms": -56.75,
+          "peak_corr": 0.0432,
+          "zscore": 29.87,
+          "confident": true
+        },
+        {
+          "time_sec": 1168.7,
+          "kind": "boundary",
+          "lag_ms": 38.58,
+          "peak_corr": 0.0478,
+          "zscore": 32.57,
+          "confident": true
+        },
+        {
+          "time_sec": 1223.3,
+          "kind": "grid",
+          "lag_ms": -17.75,
+          "peak_corr": 0.0289,
+          "zscore": 21.57,
+          "confident": false
+        },
+        {
+          "time_sec": 1286.6,
+          "kind": "grid",
+          "lag_ms": -73.08,
+          "peak_corr": 0.0237,
+          "zscore": 16.76,
+          "confident": false
+        },
+        {
+          "time_sec": 1299.3,
+          "kind": "boundary",
+          "lag_ms": 46.92,
+          "peak_corr": 0.0245,
+          "zscore": 17.97,
+          "confident": false
+        },
+        {
+          "time_sec": 1349.9,
+          "kind": "grid",
+          "lag_ms": 5.83,
+          "peak_corr": 0.0569,
+          "zscore": 39.57,
+          "confident": true
+        },
+        {
+          "time_sec": 1395.9,
+          "kind": "boundary",
+          "lag_ms": 15.17,
+          "peak_corr": 0.052,
+          "zscore": 38.44,
+          "confident": true
+        },
+        {
+          "time_sec": 1413.2,
+          "kind": "op_ed",
+          "lag_ms": 5.75,
+          "peak_corr": 0.039,
+          "zscore": 30.58,
+          "confident": false
+        },
+        {
+          "time_sec": 1454.9,
+          "kind": "boundary",
+          "lag_ms": 1.25,
+          "peak_corr": 0.0319,
+          "zscore": 21.16,
+          "confident": false
+        },
+        {
+          "time_sec": 1476.6,
+          "kind": "op_ed",
+          "lag_ms": -15.75,
+          "peak_corr": 0.0176,
+          "zscore": 12.67,
+          "confident": false
+        }
+      ],
+      "tw_median_lag_ms": 56.48,
+      "tw_median_abs_lag_ms": 58.86,
+      "tw_p90_abs_lag_ms": 188.01,
+      "tw_drift_ms": 5.49,
+      "tw_confident_count": 20,
+      "tw_anchors": [
+        {
+          "time_sec": 20.0,
+          "kind": "op_ed",
+          "lag_ms": 40.59,
+          "peak_corr": 0.2256,
+          "zscore": 3.48,
+          "confident": false
+        },
+        {
+          "time_sec": 83.3,
+          "kind": "op_ed",
+          "lag_ms": -36.55,
+          "peak_corr": 0.396,
+          "zscore": 7.2,
+          "confident": true
+        },
+        {
+          "time_sec": 128.1,
+          "kind": "boundary",
+          "lag_ms": 49.7,
+          "peak_corr": 0.1605,
+          "zscore": 6.21,
+          "confident": true
+        },
+        {
+          "time_sec": 146.7,
+          "kind": "grid",
+          "lag_ms": 21.67,
+          "peak_corr": 0.287,
+          "zscore": 4.89,
+          "confident": false
+        },
+        {
+          "time_sec": 210.0,
+          "kind": "grid",
+          "lag_ms": 139.55,
+          "peak_corr": 0.2231,
+          "zscore": 4.8,
+          "confident": false
+        },
+        {
+          "time_sec": 226.2,
+          "kind": "boundary",
+          "lag_ms": 122.22,
+          "peak_corr": 0.2396,
+          "zscore": 7.72,
+          "confident": true
+        },
+        {
+          "time_sec": 273.3,
+          "kind": "grid",
+          "lag_ms": 15.18,
+          "peak_corr": 0.2469,
+          "zscore": 7.79,
+          "confident": true
+        },
+        {
+          "time_sec": 325.9,
+          "kind": "boundary",
+          "lag_ms": 63.26,
+          "peak_corr": 0.4329,
+          "zscore": 13.71,
+          "confident": true
+        },
+        {
+          "time_sec": 400.0,
+          "kind": "grid",
+          "lag_ms": 187.28,
+          "peak_corr": 0.1869,
+          "zscore": 6.65,
+          "confident": true
+        },
+        {
+          "time_sec": 424.4,
+          "kind": "boundary",
+          "lag_ms": -54.45,
+          "peak_corr": 0.2203,
+          "zscore": 5.34,
+          "confident": true
+        },
+        {
+          "time_sec": 463.3,
+          "kind": "grid",
+          "lag_ms": 194.59,
+          "peak_corr": 0.2796,
+          "zscore": 5.6,
+          "confident": true
+        },
+        {
+          "time_sec": 525.5,
+          "kind": "boundary",
+          "lag_ms": 296.16,
+          "peak_corr": 0.3038,
+          "zscore": 3.5,
+          "confident": false
+        },
+        {
+          "time_sec": 590.0,
+          "kind": "grid",
+          "lag_ms": 141.84,
+          "peak_corr": 0.2257,
+          "zscore": 5.59,
+          "confident": true
+        },
+        {
+          "time_sec": 630.2,
+          "kind": "boundary",
+          "lag_ms": 54.76,
+          "peak_corr": 0.3528,
+          "zscore": 4.76,
+          "confident": false
+        },
+        {
+          "time_sec": 653.3,
+          "kind": "grid",
+          "lag_ms": 33.24,
+          "peak_corr": 0.3981,
+          "zscore": 5.27,
+          "confident": true
+        },
+        {
+          "time_sec": 716.6,
+          "kind": "grid",
+          "lag_ms": 148.77,
+          "peak_corr": 0.2959,
+          "zscore": 5.28,
+          "confident": true
+        },
+        {
+          "time_sec": 731.3,
+          "kind": "boundary",
+          "lag_ms": 141.95,
+          "peak_corr": 0.2414,
+          "zscore": 3.65,
+          "confident": false
+        },
+        {
+          "time_sec": 780.0,
+          "kind": "grid",
+          "lag_ms": 68.51,
+          "peak_corr": 0.2203,
+          "zscore": 3.86,
+          "confident": false
+        },
+        {
+          "time_sec": 831.9,
+          "kind": "boundary",
+          "lag_ms": 593.89,
+          "peak_corr": 0.0909,
+          "zscore": 2.51,
+          "confident": false
+        },
+        {
+          "time_sec": 906.6,
+          "kind": "grid",
+          "lag_ms": 16.77,
+          "peak_corr": 0.2538,
+          "zscore": 4.51,
+          "confident": false
+        },
+        {
+          "time_sec": 930.4,
+          "kind": "boundary",
+          "lag_ms": 22.13,
+          "peak_corr": 0.3343,
+          "zscore": 6.93,
+          "confident": true
+        },
+        {
+          "time_sec": 949.4,
+          "kind": "boundary",
+          "lag_ms": 101.09,
+          "peak_corr": 0.6123,
+          "zscore": 4.0,
+          "confident": false
+        },
+        {
+          "time_sec": 963.5,
+          "kind": "boundary",
+          "lag_ms": 99.47,
+          "peak_corr": 0.5829,
+          "zscore": 8.13,
+          "confident": true
+        },
+        {
+          "time_sec": 1033.3,
+          "kind": "grid",
+          "lag_ms": 358.31,
+          "peak_corr": 0.278,
+          "zscore": 3.34,
+          "confident": false
+        },
+        {
+          "time_sec": 1065.1,
+          "kind": "boundary",
+          "lag_ms": 86.8,
+          "peak_corr": 0.3323,
+          "zscore": 3.71,
+          "confident": false
+        },
+        {
+          "time_sec": 1096.6,
+          "kind": "grid",
+          "lag_ms": 48.46,
+          "peak_corr": 0.4037,
+          "zscore": 7.47,
+          "confident": true
+        },
+        {
+          "time_sec": 1159.9,
+          "kind": "grid",
+          "lag_ms": 238.27,
+          "peak_corr": 0.2103,
+          "zscore": 4.4,
+          "confident": false
+        },
+        {
+          "time_sec": 1168.7,
+          "kind": "boundary",
+          "lag_ms": 244.68,
+          "peak_corr": 0.167,
+          "zscore": 7.31,
+          "confident": true
+        },
+        {
+          "time_sec": 1223.3,
+          "kind": "grid",
+          "lag_ms": 29.26,
+          "peak_corr": 0.1733,
+          "zscore": 6.69,
+          "confident": true
+        },
+        {
+          "time_sec": 1286.6,
+          "kind": "grid",
+          "lag_ms": 81.47,
+          "peak_corr": 0.5999,
+          "zscore": 10.31,
+          "confident": true
+        },
+        {
+          "time_sec": 1299.3,
+          "kind": "boundary",
+          "lag_ms": 75.48,
+          "peak_corr": 0.8446,
+          "zscore": 14.72,
+          "confident": true
+        },
+        {
+          "time_sec": 1349.9,
+          "kind": "grid",
+          "lag_ms": 38.48,
+          "peak_corr": 0.4645,
+          "zscore": 4.31,
+          "confident": false
+        },
+        {
+          "time_sec": 1395.9,
+          "kind": "boundary",
+          "lag_ms": 62.1,
+          "peak_corr": 0.1973,
+          "zscore": 2.93,
+          "confident": false
+        },
+        {
+          "time_sec": 1413.2,
+          "kind": "op_ed",
+          "lag_ms": 232.6,
+          "peak_corr": 0.0834,
+          "zscore": 3.08,
+          "confident": false
+        },
+        {
+          "time_sec": 1454.9,
+          "kind": "boundary",
+          "lag_ms": -1.82,
+          "peak_corr": 0.6727,
+          "zscore": 6.99,
+          "confident": true
+        },
+        {
+          "time_sec": 1476.6,
+          "kind": "op_ed",
+          "lag_ms": -9.68,
+          "peak_corr": 0.322,
+          "zscore": 10.83,
+          "confident": true
+        }
+      ],
+      "dur_a_tw": 1470.976,
+      "dur_a_jp_vs_tw_diff": 0.0,
+      "audio_path": "/Users/dingyi/Projects/conan-align/output/audio/EP0117_tw.m4a",
+      "shift_path": "/Users/dingyi/Projects/conan-align/output/shifts/EP0117_shift.txt",
+      "subtitle_ass": "/Users/dingyi/Projects/conan-align/output/subtitles/EP0117_tw.ass",
+      "subtitle_srt": "/Users/dingyi/Projects/conan-align/output/subtitles/EP0117_tw.srt",
+      "danmaku_tw": "/Users/dingyi/Projects/conan-align/output/danmaku/EP0117_danmaku_tw.ass",
+      "danmaku_jp": "/Users/dingyi/Projects/conan-align/output/danmaku/EP0117_danmaku_jp.ass",
+      "plot_path": "/Users/dingyi/Projects/conan-align/output/reports/plots/EP0117_sync_qa.png",
+      "subtitle_stats": null,
+      "danmaku_stats": null,
+      "retry_count": 0,
+      "error_reason": null,
+      "refinement_method": null,
+      "refinement_speed_ratio": 1.0,
+      "refinement_summary": null,
+      "l1_tw_median_lag_ms": null,
+      "l1_tw_drift_ms": null,
+      "verified_at": "2026-12-23T07:49:48.720568+00:00"
     },
     {
       "b_ep": 124,
