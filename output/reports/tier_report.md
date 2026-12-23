@@ -1,6 +1,6 @@
 # 柯南全集三档质量分类校对总表（tier_report.md）
 
-> 更新时间：`2026-12-23T09:12:44.525266+00:00` | 已处理 **`589`** 集： **Tier A（优）`553`** / **Tier B（建议抽检）`34`** / **Tier C（异常阻断）`2`**
+> 更新时间：`2026-12-23T09:19:02.999170+00:00` | 已处理 **`590`** 集： **Tier A（优）`554`** / **Tier B（建议抽检）`34`** / **Tier C（异常阻断）`2`**
 
 ## 1. Tier C — 异常阻断 / 待 MBP 排查（2 集）
 | B日集号 | A源 | 标题 | 状态 | 方案 | 有效率 | 回环(ms) | L1→最终直检(ms) | 备注 |
@@ -46,7 +46,7 @@
 | EP0218 | `[234]` | 目暮尘封的秘密（下集） | `cleaned` | `l1_baseline` | 47.0% | 29.7 | +32 → **+32** | valid_rate=47.0% < 50% |
 | EP0437 | `[475]` | 上户彩与新一 四年前的约定 | `cleaned` | `l1_baseline` | 97.0% | 0.4 | +208 → **+208** | direct B台↔B日 acoustic lag=+208ms (possible A台 vs A日 source offset!); direct B台↔B日 drift=+253ms across episode |
 
-## 3. Tier A — 自动达标（553 集）
+## 3. Tier A — 自动达标（554 集）
 | B日集号 | A源 | 标题 | 状态 | 方案 | 有效率 | 回环(ms) | L1→最终直检(ms) | 备注 |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
 | EP0001 | `[1]` | 云霄飞车杀人事件 | `cleaned` | `alg2_dsp_dp (24→23.976)` | 99.6% | 0.0 | -120 → **-4** | All deterministic & acoustic sync gates passed |
@@ -234,7 +234,8 @@
 | EP0215 | `[231]` | 复仇海湾（上集） | `cleaned` | `alg2_dsp_dp` | 76.4% | 31.2 | +88 → **+8** | All deterministic & acoustic sync gates passed |
 | EP0216 | `[232]` | 复仇海湾（下集） | `cleaned` | `alg2_dsp_dp` | 76.9% | 32.0 | +110 → **+41** | All deterministic & acoustic sync gates passed |
 | EP0217 | `[233]` | 目暮尘封的秘密（上集） | `cleaned` | `l1_baseline` | 75.1% | 25.5 | +40 → **+40** | All deterministic & acoustic sync gates passed |
-| EP0219 | `[235, 236, 237, 238]` | 名侦探齐聚一堂！工藤新一VS怪盗基德（2小时特别篇） | `uploaded` | `alg2_dsp_dp` | 94.6% | 0.4 | -4 → **-2** | All deterministic & acoustic sync gates passed |
+| EP0219 | `[235, 236, 237, 238]` | 名侦探齐聚一堂！工藤新一VS怪盗基德（2小时特别篇） | `cleaned` | `alg2_dsp_dp` | 94.6% | 0.4 | -4 → **-2** | All deterministic & acoustic sync gates passed |
+| EP0220 | `[239]` | 满口谎言的委托人（上集） | `uploaded` | `l1_baseline` | 76.0% | 32.8 | +64 → **+64** | All deterministic & acoustic sync gates passed |
 | EP0263 | `[282, 283, 284, 285]` | 大阪双重谜案浪花剑客与太阁之城（2小时特别版） | `cleaned` | `alg2_dsp_dp` | 88.5% | 0.2 | +66 → **-0** | All deterministic & acoustic sync gates passed |
 | EP0264 | `[286]` | 法庭的对决 妃VS小五郎（上集） | `cleaned` | `l1_baseline` | 59.0% | 1.3 | +28 → **+28** | All deterministic & acoustic sync gates passed |
 | EP0265 | `[287]` | 法庭的对决 妃VS小五郎（下集） | `cleaned` | `alg2_dsp_dp` | 59.8% | 1.4 | +129 → **+1** | All deterministic & acoustic sync gates passed |
