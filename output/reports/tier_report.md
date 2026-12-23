@@ -1,6 +1,6 @@
 # 柯南全集三档质量分类校对总表（tier_report.md）
 
-> 更新时间：`2026-12-23T10:26:05.716997+00:00` | 已处理 **`614`** 集： **Tier A（优）`576`** / **Tier B（建议抽检）`35`** / **Tier C（异常阻断）`3`**
+> 更新时间：`2026-12-23T10:32:44.391846+00:00` | 已处理 **`620`** 集： **Tier A（优）`582`** / **Tier B（建议抽检）`35`** / **Tier C（异常阻断）`3`**
 
 ## 1. Tier C — 异常阻断 / 待 MBP 排查（3 集）
 | B日集号 | A源 | 标题 | 状态 | 方案 | 有效率 | 回环(ms) | L1→最终直检(ms) | 备注 |
@@ -48,7 +48,7 @@
 | EP0224 | `[243]` | 人鱼失踪记（解决篇） | `cleaned` | `l1_baseline` | 40.8% | 24.1 | +13 → **+13** | valid_rate=40.8% < 50% |
 | EP0437 | `[475]` | 上户彩与新一 四年前的约定 | `cleaned` | `l1_baseline` | 97.0% | 0.4 | +208 → **+208** | direct B台↔B日 acoustic lag=+208ms (possible A台 vs A日 source offset!); direct B台↔B日 drift=+253ms across episode |
 
-## 3. Tier A — 自动达标（576 集）
+## 3. Tier A — 自动达标（582 集）
 | B日集号 | A源 | 标题 | 状态 | 方案 | 有效率 | 回环(ms) | L1→最终直检(ms) | 备注 |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
 | EP0001 | `[1]` | 云霄飞车杀人事件 | `cleaned` | `alg2_dsp_dp (24→23.976)` | 99.6% | 0.0 | -120 → **-4** | All deterministic & acoustic sync gates passed |
@@ -621,10 +621,16 @@
 | EP0641 | `[692]` | 八张素描画的记忆之旅（仓敷篇） | `cleaned` | `l1_baseline` | 98.0% | 0.2 | +20 → **+20** | All deterministic & acoustic sync gates passed |
 | EP0643 | `[694]` | 纸牌游戏千钧一发（下集） | `cleaned` | `l1_baseline` | 97.6% | 0.2 | +11 → **+11** | All deterministic & acoustic sync gates passed |
 | EP0644 | `[695]` | 好吃到要命的拉面（上集） | `cleaned` | `l1_baseline` | 97.0% | 0.1 | -8 → **-8** | All deterministic & acoustic sync gates passed |
-| EP0645 | `[696]` | 好吃到要命的拉面（下集） | `uploaded` | `l1_baseline` | 96.9% | 0.3 | +25 → **+25** | All deterministic & acoustic sync gates passed |
-| EP0646 | `[697]` | 幽灵饭店的推理对决（上集） | `uploaded` | `l1_baseline` | 97.0% | 0.4 | +28 → **+28** | All deterministic & acoustic sync gates passed |
-| EP0647 | `[698]` | 幽灵饭店的推理对决（下集） | `uploaded` | `l1_baseline` | 96.9% | 0.2 | +20 → **+20** | All deterministic & acoustic sync gates passed |
-| EP0648 | `[699]` | 侦探事务所挟持事件（突发） | `uploaded` | `l1_baseline` | 97.0% | 0.1 | +73 → **+73** | All deterministic & acoustic sync gates passed |
-| EP0649 | `[700]` | 侦探事务所挟持事件（狙击） | `uploaded` | `l1_baseline` | 100.0% | 0.4 | +2 → **+2** | All deterministic & acoustic sync gates passed |
-| EP0650 | `[701]` | 侦探事务所挟持事件（解放） | `uploaded` | `alg2_dsp_dp` | 96.9% | 0.2 | +59 → **-1** | All deterministic & acoustic sync gates passed |
+| EP0645 | `[696]` | 好吃到要命的拉面（下集） | `cleaned` | `l1_baseline` | 96.9% | 0.3 | +25 → **+25** | All deterministic & acoustic sync gates passed |
+| EP0646 | `[697]` | 幽灵饭店的推理对决（上集） | `cleaned` | `l1_baseline` | 97.0% | 0.4 | +28 → **+28** | All deterministic & acoustic sync gates passed |
+| EP0647 | `[698]` | 幽灵饭店的推理对决（下集） | `cleaned` | `l1_baseline` | 96.9% | 0.2 | +20 → **+20** | All deterministic & acoustic sync gates passed |
+| EP0648 | `[699]` | 侦探事务所挟持事件（突发） | `cleaned` | `l1_baseline` | 97.0% | 0.1 | +73 → **+73** | All deterministic & acoustic sync gates passed |
+| EP0649 | `[700]` | 侦探事务所挟持事件（狙击） | `cleaned` | `l1_baseline` | 100.0% | 0.4 | +2 → **+2** | All deterministic & acoustic sync gates passed |
+| EP0650 | `[701]` | 侦探事务所挟持事件（解放） | `cleaned` | `alg2_dsp_dp` | 96.9% | 0.2 | +59 → **-1** | All deterministic & acoustic sync gates passed |
+| EP0651 | `[702, 703]` | 柯南VS平次东西侦探推理对决（1小时特别版） | `uploaded` | `alg2_dsp_dp` | 97.6% | 0.2 | +92 → **+1** | All deterministic & acoustic sync gates passed |
+| EP0652 | `[704]` | 毒和幻的设计（EYE） | `uploaded` | `alg2_dsp_dp` | 97.0% | 0.4 | +10 → **+1** | All deterministic & acoustic sync gates passed |
+| EP0653 | `[705]` | 毒和幻的设计（S） | `uploaded` | `l1_baseline` | 97.0% | 0.3 | +2 → **+2** | All deterministic & acoustic sync gates passed |
+| EP0654 | `[706]` | 毒和幻的设计（Poison） | `uploaded` | `l1_baseline` | 97.9% | 0.2 | +14 → **+14** | All deterministic & acoustic sync gates passed |
+| EP0655 | `[707]` | 毒和幻的设计（Illusion） | `uploaded` | `l1_baseline` | 96.7% | 0.4 | -1 → **-1** | All deterministic & acoustic sync gates passed |
+| EP0656 | `[708]` | 博士的影音网站（上集） | `uploaded` | `l1_baseline` | 97.8% | 0.3 | -6 → **-6** | All deterministic & acoustic sync gates passed |
 
