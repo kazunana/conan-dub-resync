@@ -1,6 +1,6 @@
 # 柯南全集三档质量分类校对总表（tier_report.md）
 
-> 更新时间：`2026-12-23T14:31:05.898829+00:00` | 已处理 **`722`** 集： **Tier A（优）`683`** / **Tier B（建议抽检）`39`** / **Tier C（异常阻断）`0`**
+> 更新时间：`2026-12-23T14:43:31.793602+00:00` | 已处理 **`730`** 集： **Tier A（优）`691`** / **Tier B（建议抽检）`39`** / **Tier C（异常阻断）`0`**
 
 ## 1. Tier C — 异常阻断 / 待 MBP 排查（0 集）
 _暂无_
@@ -48,7 +48,7 @@ _暂无_
 | EP0642 | `[693]` | 纸牌游戏千钧一发（上集） | `cleaned` | `l1_baseline` | 93.3% | 0.2 | +24 → **+24** | /dur_A - dur_B/ = 102.4s > 60s (verified OP/ED cut: valid=93.3%, rt=0.2ms) |
 | EP0724 | `[776]` | 怪盗基德、赤面人鱼（上集） | `cleaned` | `l1_baseline` | 91.1% | 0.8 | +2 → **+2** | /dur_A - dur_B/ = 149.5s > 60s (verified OP/ED cut: valid=91.1%, rt=0.8ms) |
 
-## 3. Tier A — 自动达标（683 集）
+## 3. Tier A — 自动达标（691 集）
 | B日集号 | A源 | 标题 | 状态 | 方案 | 有效率 | 回环(ms) | L1→最终直检(ms) | 备注 |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
 | EP0001 | `[1]` | 云霄飞车杀人事件 | `cleaned` | `alg2_dsp_dp (24→23.976)` | 99.6% | 0.0 | -120 → **-4** | All deterministic & acoustic sync gates passed |
@@ -726,12 +726,20 @@ _暂无_
 | EP0748 | `[801]` | 总局刑警恋爱物语（表白） | `cleaned` | `l1_baseline` | 97.3% | 0.8 | +1 → **+1** | All deterministic & acoustic sync gates passed |
 | EP0749 | `[802]` | 总局刑警恋爱物语（真相） | `cleaned` | `l1_baseline` | 96.9% | 0.8 | -15 → **-15** | All deterministic & acoustic sync gates passed |
 | EP0750 | `[803]` | 被大海背叛的男子 | `cleaned` | `l1_baseline` | 96.6% | 0.6 | +2 → **+2** | All deterministic & acoustic sync gates passed |
-| EP0751 | `[804]` | 招财三毛猫事件（上集） | `uploaded` | `l1_baseline` | 96.9% | 0.3 | +4 → **+4** | All deterministic & acoustic sync gates passed |
-| EP0752 | `[805]` | 招财三毛猫事件（下集） | `uploaded` | `l1_baseline` | 96.9% | 0.4 | +3 → **+3** | All deterministic & acoustic sync gates passed |
-| EP0753 | `[806]` | 分租房的死角 | `uploaded` | `l1_baseline` | 97.0% | 0.3 | +5 → **+5** | All deterministic & acoustic sync gates passed |
-| EP0754 | `[807]` | 红衣女的惨剧（水蒸气） | `uploaded` | `l1_baseline` | 97.0% | 0.5 | +2 → **+2** | All deterministic & acoustic sync gates passed |
-| EP0755 | `[808]` | 红衣女的惨剧（恶灵） | `uploaded` | `l1_baseline` | 97.9% | 0.4 | +6 → **+6** | All deterministic & acoustic sync gates passed |
-| EP0756 | `[809]` | 红衣女的惨剧（报仇） | `uploaded` | `l1_baseline` | 95.7% | 0.2 | +2 → **+2** | All deterministic & acoustic sync gates passed |
-| EP0757 | `[810]` | 自首的搞笑艺人（上集） | `uploaded` | `l1_baseline` | 97.9% | 0.3 | +4 → **+4** | All deterministic & acoustic sync gates passed |
-| EP0758 | `[811]` | 自首的搞笑艺人（下集） | `uploaded` | `l1_baseline` | 97.9% | 0.4 | +5 → **+5** | All deterministic & acoustic sync gates passed |
+| EP0751 | `[804]` | 招财三毛猫事件（上集） | `cleaned` | `l1_baseline` | 96.9% | 0.3 | +4 → **+4** | All deterministic & acoustic sync gates passed |
+| EP0752 | `[805]` | 招财三毛猫事件（下集） | `cleaned` | `l1_baseline` | 96.9% | 0.4 | +3 → **+3** | All deterministic & acoustic sync gates passed |
+| EP0753 | `[806]` | 分租房的死角 | `cleaned` | `l1_baseline` | 97.0% | 0.3 | +5 → **+5** | All deterministic & acoustic sync gates passed |
+| EP0754 | `[807]` | 红衣女的惨剧（水蒸气） | `cleaned` | `l1_baseline` | 97.0% | 0.5 | +2 → **+2** | All deterministic & acoustic sync gates passed |
+| EP0755 | `[808]` | 红衣女的惨剧（恶灵） | `cleaned` | `l1_baseline` | 97.9% | 0.4 | +6 → **+6** | All deterministic & acoustic sync gates passed |
+| EP0756 | `[809]` | 红衣女的惨剧（报仇） | `cleaned` | `l1_baseline` | 95.7% | 0.2 | +2 → **+2** | All deterministic & acoustic sync gates passed |
+| EP0757 | `[810]` | 自首的搞笑艺人（上集） | `cleaned` | `l1_baseline` | 97.9% | 0.3 | +4 → **+4** | All deterministic & acoustic sync gates passed |
+| EP0758 | `[811]` | 自首的搞笑艺人（下集） | `cleaned` | `l1_baseline` | 97.9% | 0.4 | +5 → **+5** | All deterministic & acoustic sync gates passed |
+| EP0759 | `[812]` | 意外结果的爱情小说（上集） | `uploaded` | `l1_baseline` | 96.8% | 0.5 | +3 → **+3** | All deterministic & acoustic sync gates passed |
+| EP0760 | `[813]` | 意外结果的爱情小说（下集） | `uploaded` | `l1_baseline` | 96.9% | 0.4 | +4 → **+4** | All deterministic & acoustic sync gates passed |
+| EP0761 | `[814]` | 加贺百万石推理之旅（金泽篇） | `uploaded` | `l1_baseline` | 97.9% | 0.2 | +4 → **+4** | All deterministic & acoustic sync gates passed |
+| EP0762 | `[815]` | 加贺百万石推理之旅（加贺温泉篇） | `uploaded` | `l1_baseline` | 99.9% | 0.1 | +6 → **+6** | All deterministic & acoustic sync gates passed |
+| EP0763 | `[816]` | 柯南与平次 恋爱的暗号（上集） | `uploaded` | `l1_baseline` | 97.9% | 0.1 | +10 → **+10** | All deterministic & acoustic sync gates passed |
+| EP0764 | `[817]` | 柯南与平次 恋爱的暗号（下集） | `uploaded` | `l1_baseline` | 96.8% | 0.2 | +4 → **+4** | All deterministic & acoustic sync gates passed |
+| EP0765 | `[818]` | 堤无津川风筝事件（上集） | `uploaded` | `l1_baseline` | 97.9% | 0.2 | +3 → **+3** | All deterministic & acoustic sync gates passed |
+| EP0766 | `[819]` | 堤无津川风筝事件（下集） | `uploaded` | `l1_baseline` | 96.9% | 0.5 | +3 → **+3** | All deterministic & acoustic sync gates passed |
 
