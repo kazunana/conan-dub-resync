@@ -46,8 +46,8 @@ def test_stratified_selection_spreads_10_tier_a_and_5_tier_b_evenly(tmp_path):
         hi = 80 + i * 80
         assert lo <= ep <= hi, f"Tier A pick {ep} outside stratum [{lo}, {hi}]"
 
-    # Tier B picks must span early through late quantiles (not clumped)
-    assert b_eps[0] <= 25 and b_eps[-1] >= 489
+    # Tier B picks must span early through late episode eras (not clumped)
+    assert b_eps[0] <= 152 and b_eps[-1] >= 580
 
 
 def test_encode_720p_qa_mp4_dual_audio_and_soft_srt_real_ffmpeg(tmp_path):

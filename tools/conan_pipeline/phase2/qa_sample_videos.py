@@ -185,7 +185,12 @@ def select_stratified_samples(
     rng = random.Random(seed)
 
     picked_a = _stratified_pick_by_range(tier_a, n_tier_a, start_ep=start_ep, end_ep=end_ep, rng=rng)
-    picked_b = _stratified_pick_by_quantile(tier_b, n_tier_b, rng=rng)
+    if tier_b:
+        tb_lo = min(int(r["b_ep"]) for r in tier_b)
+        tb_hi = max(int(r["b_ep"]) for r in tier_b)
+        picked_b = _stratified_pick_by_range(tier_b, n_tier_b, start_ep=tb_lo, end_ep=tb_hi, rng=rng)
+    else:
+        picked_b = []
 
     # Order Tier A first (ascending b_ep), then Tier B (ascending b_ep) for tidy review
     selected = picked_a + picked_b
