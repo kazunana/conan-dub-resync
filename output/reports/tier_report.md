@@ -1,6 +1,6 @@
 # 柯南全集三档质量分类校对总表（tier_report.md）
 
-> 更新时间：`2026-12-23T10:15:48.747050+00:00` | 已处理 **`608`** 集： **Tier A（优）`570`** / **Tier B（建议抽检）`35`** / **Tier C（异常阻断）`3`**
+> 更新时间：`2026-12-23T10:16:44.967553+00:00` | 已处理 **`608`** 集： **Tier A（优）`570`** / **Tier B（建议抽检）`35`** / **Tier C（异常阻断）`3`**
 
 ## 1. Tier C — 异常阻断 / 待 MBP 排查（3 集）
 | B日集号 | A源 | 标题 | 状态 | 方案 | 有效率 | 回环(ms) | L1→最终直检(ms) | 备注 |
@@ -616,9 +616,9 @@
 | EP0636 | `[687]` | 世界上最想听的一堂课（上集） | `cleaned` | `l1_baseline` | 94.3% | 0.0 | +52 → **+52** | All deterministic & acoustic sync gates passed |
 | EP0637 | `[688]` | 世界上最想听的一堂课（下集） | `cleaned` | `alg2_dsp_dp` | 93.9% | 0.2 | +7 → **+1** | All deterministic & acoustic sync gates passed |
 | EP0638 | `[689]` | 解开红叶公馆之谜（上集） | `cleaned` | `l1_baseline` | 96.5% | 0.5 | -9 → **-9** | All deterministic & acoustic sync gates passed |
-| EP0639 | `[690]` | 解开红叶公馆之谜（下集） | `uploaded` | `l1_baseline` | 97.0% | 0.4 | +27 → **+27** | All deterministic & acoustic sync gates passed |
-| EP0640 | `[691]` | 八张素描画的记忆之旅（冈山篇） | `uploaded` | `l1_baseline` | 97.0% | 0.2 | +32 → **+32** | All deterministic & acoustic sync gates passed |
-| EP0641 | `[692]` | 八张素描画的记忆之旅（仓敷篇） | `uploaded` | `l1_baseline` | 98.0% | 0.2 | +20 → **+20** | All deterministic & acoustic sync gates passed |
-| EP0643 | `[694]` | 纸牌游戏千钧一发（下集） | `uploaded` | `l1_baseline` | 97.6% | 0.2 | +11 → **+11** | All deterministic & acoustic sync gates passed |
-| EP0644 | `[695]` | 好吃到要命的拉面（上集） | `uploaded` | `l1_baseline` | 97.0% | 0.1 | -8 → **-8** | All deterministic & acoustic sync gates passed |
+| EP0639 | `[690]` | 解开红叶公馆之谜（下集） | `cleaned` | `l1_baseline` | 97.0% | 0.4 | +27 → **+27** | All deterministic & acoustic sync gates passed |
+| EP0640 | `[691]` | 八张素描画的记忆之旅（冈山篇） | `cleaned` | `l1_baseline` | 97.0% | 0.2 | +32 → **+32** | All deterministic & acoustic sync gates passed |
+| EP0641 | `[692]` | 八张素描画的记忆之旅（仓敷篇） | `cleaned` | `l1_baseline` | 98.0% | 0.2 | +20 → **+20** | All deterministic & acoustic sync gates passed |
+| EP0643 | `[694]` | 纸牌游戏千钧一发（下集） | `cleaned` | `l1_baseline` | 97.6% | 0.2 | +11 → **+11** | All deterministic & acoustic sync gates passed |
+| EP0644 | `[695]` | 好吃到要命的拉面（上集） | `cleaned` | `l1_baseline` | 97.0% | 0.1 | -8 → **-8** | All deterministic & acoustic sync gates passed |
 
