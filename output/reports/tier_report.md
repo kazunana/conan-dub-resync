@@ -1,6 +1,6 @@
 # 柯南全集三档质量分类校对总表（tier_report.md）
 
-> 更新时间：`2026-12-23T11:10:43.792824+00:00` | 已处理 **`656`** 集： **Tier A（优）`618`** / **Tier B（建议抽检）`35`** / **Tier C（异常阻断）`3`**
+> 更新时间：`2026-12-23T11:18:21.695499+00:00` | 已处理 **`662`** 集： **Tier A（优）`624`** / **Tier B（建议抽检）`35`** / **Tier C（异常阻断）`3`**
 
 ## 1. Tier C — 异常阻断 / 待 MBP 排查（3 集）
 | B日集号 | A源 | 标题 | 状态 | 方案 | 有效率 | 回环(ms) | L1→最终直检(ms) | 备注 |
@@ -48,7 +48,7 @@
 | EP0224 | `[243]` | 人鱼失踪记（解决篇） | `cleaned` | `l1_baseline` | 40.8% | 24.1 | +13 → **+13** | valid_rate=40.8% < 50% |
 | EP0437 | `[475]` | 上户彩与新一 四年前的约定 | `cleaned` | `l1_baseline` | 97.0% | 0.4 | +208 → **+208** | direct B台↔B日 acoustic lag=+208ms (possible A台 vs A日 source offset!); direct B台↔B日 drift=+253ms across episode |
 
-## 3. Tier A — 自动达标（618 集）
+## 3. Tier A — 自动达标（624 集）
 | B日集号 | A源 | 标题 | 状态 | 方案 | 有效率 | 回环(ms) | L1→最终直检(ms) | 备注 |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
 | EP0001 | `[1]` | 云霄飞车杀人事件 | `cleaned` | `alg2_dsp_dp (24→23.976)` | 99.6% | 0.0 | -120 → **-4** | All deterministic & acoustic sync gates passed |
@@ -663,10 +663,16 @@
 | EP0684 | `[736]` | 泡沫、热气、烟（上集） | `cleaned` | `l1_baseline` | 97.0% | 0.3 | +5 → **+5** | All deterministic & acoustic sync gates passed |
 | EP0685 | `[737]` | 泡沫、热气、烟（下集） | `cleaned` | `l1_baseline` | 95.8% | 0.3 | +7 → **+7** | All deterministic & acoustic sync gates passed |
 | EP0686 | `[738]` | 安装计时炸弹的车 | `cleaned` | `l1_baseline` | 97.0% | 0.3 | +6 → **+6** | All deterministic & acoustic sync gates passed |
-| EP0687 | `[739]` | 无人能解的冰之陷阱 | `uploaded` | `l1_baseline` | 96.9% | 0.6 | +5 → **+5** | All deterministic & acoustic sync gates passed |
-| EP0688 | `[740]` | 高木刑事捡到3000万日圆 | `uploaded` | `alg2_dsp_dp` | 96.9% | 12.2 | +120 → **-1** | All deterministic & acoustic sync gates passed |
-| EP0689 | `[741]` | 委托人送来的留言 | `uploaded` | `l1_baseline` | 96.9% | 0.4 | +6 → **+6** | All deterministic & acoustic sync gates passed |
-| EP0690 | `[742]` | 工藤优作的未解决事件（上集） | `uploaded` | `l1_baseline` | 96.9% | 0.4 | +8 → **+8** | All deterministic & acoustic sync gates passed |
-| EP0691 | `[743]` | 工藤优作的未解决事件（下集） | `uploaded` | `l1_baseline` | 97.0% | 0.5 | +5 → **+5** | All deterministic & acoustic sync gates passed |
-| EP0692 | `[744]` | 隅田川夜樱路线（上集） | `uploaded` | `l1_baseline` | 96.8% | 0.2 | +5 → **+5** | All deterministic & acoustic sync gates passed |
+| EP0687 | `[739]` | 无人能解的冰之陷阱 | `cleaned` | `l1_baseline` | 96.9% | 0.6 | +5 → **+5** | All deterministic & acoustic sync gates passed |
+| EP0688 | `[740]` | 高木刑事捡到3000万日圆 | `cleaned` | `alg2_dsp_dp` | 96.9% | 12.2 | +120 → **-1** | All deterministic & acoustic sync gates passed |
+| EP0689 | `[741]` | 委托人送来的留言 | `cleaned` | `l1_baseline` | 96.9% | 0.4 | +6 → **+6** | All deterministic & acoustic sync gates passed |
+| EP0690 | `[742]` | 工藤优作的未解决事件（上集） | `cleaned` | `l1_baseline` | 96.9% | 0.4 | +8 → **+8** | All deterministic & acoustic sync gates passed |
+| EP0691 | `[743]` | 工藤优作的未解决事件（下集） | `cleaned` | `l1_baseline` | 97.0% | 0.5 | +5 → **+5** | All deterministic & acoustic sync gates passed |
+| EP0692 | `[744]` | 隅田川夜樱路线（上集） | `cleaned` | `l1_baseline` | 96.8% | 0.2 | +5 → **+5** | All deterministic & acoustic sync gates passed |
+| EP0693 | `[745]` | 隅田川夜樱路线（下集） | `uploaded` | `l1_baseline` | 96.7% | 0.2 | +5 → **+5** | All deterministic & acoustic sync gates passed |
+| EP0694 | `[746]` | 老店消失的日式甜点 | `uploaded` | `l1_baseline` | 96.8% | 1.1 | +10 → **+10** | All deterministic & acoustic sync gates passed |
+| EP0695 | `[747]` | 葡萄园、玫瑰花 | `uploaded` | `l1_baseline` | 96.9% | 1.4 | +20 → **+20** | All deterministic & acoustic sync gates passed |
+| EP0696 | `[748]` | 花圃破坏者的阴谋 | `uploaded` | `alg2_dsp_dp` | 96.9% | 2.6 | -273 → **-1** | All deterministic & acoustic sync gates passed |
+| EP0697 | `[749]` | 女校学园的窗户 | `uploaded` | `l1_baseline` | 96.9% | 2.4 | +1 → **+1** | All deterministic & acoustic sync gates passed |
+| EP0698 | `[750]` | 怎么可能！幽浮坠落事件 | `uploaded` | `alg2_dsp_dp` | 96.9% | 2.5 | +120 → **+1** | All deterministic & acoustic sync gates passed |
 
