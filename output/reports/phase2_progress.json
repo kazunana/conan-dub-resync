@@ -1,10 +1,10 @@
 {
-  "updated_at": "2026-12-23T21:52:26.175036+00:00",
+  "updated_at": "2026-12-23T22:03:09.250943+00:00",
   "total_episodes": 800,
-  "completed_or_skipped": 796,
-  "completion_pct": 99.5,
+  "completed_or_skipped": 797,
+  "completion_pct": 99.62,
   "states": {
-    "pending": 3,
+    "pending": 2,
     "downloaded": 0,
     "shifted": 0,
     "applied": 0,
@@ -12,17 +12,17 @@
     "retry_or_review": 0,
     "needs_mbp": 0,
     "uploaded": 1,
-    "cleaned": 796,
+    "cleaned": 797,
     "skipped_no_source": 0
   },
   "tiers": {
     "A": 740,
-    "B": 57,
+    "B": 58,
     "C": 0
   },
   "refinement_methods": {
     "alg2_dsp_dp": 198,
-    "l1_baseline": 599
+    "l1_baseline": 600
   },
   "needs_mbp": [],
   "tier_b_review": [
@@ -492,6 +492,15 @@
       "tier": "B",
       "valid_rate": 0.4072,
       "tw_median_lag_ms": 27.43,
+      "error_reason": null
+    },
+    {
+      "b_ep": 260,
+      "title_cn": "摇晃的餐厅",
+      "state": "uploaded",
+      "tier": "B",
+      "valid_rate": 0.4968,
+      "tw_median_lag_ms": 17.07,
       "error_reason": null
     },
     {
