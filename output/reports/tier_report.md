@@ -1,6 +1,6 @@
 # 柯南全集三档质量分类校对总表（tier_report.md）
 
-> 更新时间：`2026-12-23T10:02:19.244513+00:00` | 已处理 **`596`** 集： **Tier A（优）`559`** / **Tier B（建议抽检）`35`** / **Tier C（异常阻断）`2`**
+> 更新时间：`2026-12-23T10:09:07.417523+00:00` | 已处理 **`602`** 集： **Tier A（优）`565`** / **Tier B（建议抽检）`35`** / **Tier C（异常阻断）`2`**
 
 ## 1. Tier C — 异常阻断 / 待 MBP 排查（2 集）
 | B日集号 | A源 | 标题 | 状态 | 方案 | 有效率 | 回环(ms) | L1→最终直检(ms) | 备注 |
@@ -47,7 +47,7 @@
 | EP0224 | `[243]` | 人鱼失踪记（解决篇） | `cleaned` | `l1_baseline` | 40.8% | 24.1 | +13 → **+13** | valid_rate=40.8% < 50% |
 | EP0437 | `[475]` | 上户彩与新一 四年前的约定 | `cleaned` | `l1_baseline` | 97.0% | 0.4 | +208 → **+208** | direct B台↔B日 acoustic lag=+208ms (possible A台 vs A日 source offset!); direct B台↔B日 drift=+253ms across episode |
 
-## 3. Tier A — 自动达标（559 集）
+## 3. Tier A — 自动达标（565 集）
 | B日集号 | A源 | 标题 | 状态 | 方案 | 有效率 | 回环(ms) | L1→最终直检(ms) | 备注 |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
 | EP0001 | `[1]` | 云霄飞车杀人事件 | `cleaned` | `alg2_dsp_dp (24→23.976)` | 99.6% | 0.0 | -120 → **-4** | All deterministic & acoustic sync gates passed |
@@ -241,7 +241,7 @@
 | EP0222 | `[241]` | 人鱼失踪记（事件篇） | `cleaned` | `l1_baseline` | 67.2% | 31.6 | +8 → **+8** | All deterministic & acoustic sync gates passed |
 | EP0223 | `[242]` | 人鱼失踪记（推理篇） | `cleaned` | `l1_baseline` | 64.1% | 24.7 | +29 → **+29** | All deterministic & acoustic sync gates passed |
 | EP0225 | `[244]` | 生意兴隆的秘密 | `cleaned` | `l1_baseline` | 74.0% | 28.9 | +90 → **+90** | All deterministic & acoustic sync gates passed |
-| EP0226 | `[245]` | 格斗游戏的陷阱（上集） | `uploaded` | `l1_baseline` | 67.6% | 18.4 | +51 → **+51** | All deterministic & acoustic sync gates passed |
+| EP0226 | `[245]` | 格斗游戏的陷阱（上集） | `cleaned` | `l1_baseline` | 67.6% | 18.4 | +51 → **+51** | All deterministic & acoustic sync gates passed |
 | EP0263 | `[282, 283, 284, 285]` | 大阪双重谜案浪花剑客与太阁之城（2小时特别版） | `cleaned` | `alg2_dsp_dp` | 88.5% | 0.2 | +66 → **-0** | All deterministic & acoustic sync gates passed |
 | EP0264 | `[286]` | 法庭的对决 妃VS小五郎（上集） | `cleaned` | `l1_baseline` | 59.0% | 1.3 | +28 → **+28** | All deterministic & acoustic sync gates passed |
 | EP0265 | `[287]` | 法庭的对决 妃VS小五郎（下集） | `cleaned` | `alg2_dsp_dp` | 59.8% | 1.4 | +129 → **+1** | All deterministic & acoustic sync gates passed |
@@ -609,4 +609,10 @@
 | EP0630 | `[681]` | 宣传片拍摄事件（下集） | `cleaned` | `l1_baseline` | 97.0% | 0.0 | +26 → **+26** | All deterministic & acoustic sync gates passed |
 | EP0631 | `[682]` | 花钟见证的真相 | `cleaned` | `l1_baseline` | 99.4% | 0.2 | +45 → **+45** | All deterministic & acoustic sync gates passed |
 | EP0632 | `[683]` | 时间守护者之剑（上集） | `cleaned` | `l1_baseline` | 96.9% | 0.2 | +72 → **+72** | All deterministic & acoustic sync gates passed |
+| EP0633 | `[684]` | 时间守护者之剑（下集） | `uploaded` | `l1_baseline` | 95.9% | 0.4 | +29 → **+29** | All deterministic & acoustic sync gates passed |
+| EP0634 | `[685]` | 犯罪现场是超级小店 | `uploaded` | `l1_baseline` | 98.7% | 0.5 | +30 → **+30** | All deterministic & acoustic sync gates passed |
+| EP0635 | `[686]` | 小心减肥的陷阱 | `uploaded` | `l1_baseline` | 96.9% | 0.2 | +30 → **+30** | All deterministic & acoustic sync gates passed |
+| EP0636 | `[687]` | 世界上最想听的一堂课（上集） | `uploaded` | `l1_baseline` | 94.3% | 0.0 | +52 → **+52** | All deterministic & acoustic sync gates passed |
+| EP0637 | `[688]` | 世界上最想听的一堂课（下集） | `uploaded` | `alg2_dsp_dp` | 93.9% | 0.2 | +7 → **+1** | All deterministic & acoustic sync gates passed |
+| EP0638 | `[689]` | 解开红叶公馆之谜（上集） | `uploaded` | `l1_baseline` | 96.5% | 0.5 | -9 → **-9** | All deterministic & acoustic sync gates passed |
 
