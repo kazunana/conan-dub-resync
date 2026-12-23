@@ -1,11 +1,11 @@
 # 柯南全集三档质量分类校对总表（tier_report.md）
 
-> 更新时间：`2026-12-23T18:37:19.548326+00:00` | 已处理 **`776`** 集： **Tier A（优）`728`** / **Tier B（建议抽检）`48`** / **Tier C（异常阻断）`0`**
+> 更新时间：`2026-12-23T18:48:04.043057+00:00` | 已处理 **`777`** 集： **Tier A（优）`728`** / **Tier B（建议抽检）`49`** / **Tier C（异常阻断）`0`**
 
 ## 1. Tier C — 异常阻断 / 待 MBP 排查（0 集）
 _暂无_
 
-## 2. Tier B — 已上传但建议抽检（48 集）
+## 2. Tier B — 已上传但建议抽检（49 集）
 | B日集号 | A源 | 标题 | 状态 | 方案 | 有效率 | 回环(ms) | L1→最终直检(ms) | 备注 |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
 | EP0010 | `[10]` | 足球选手恐吓事件 | `cleaned` | `alg2_dsp_dp` | 38.4% | 21.8 | +44 → **+5** | valid_rate=38.4% < 50% |
@@ -51,6 +51,7 @@ _暂无_
 | EP0235 | `[254]` | 地下酒窖密室 | `cleaned` | `alg2_dsp_dp` | 37.5% | 64.0 | +80 → **-22** | valid_rate=37.5% < 50%; round-trip median lag=64.0ms > 40ms |
 | EP0236 | `[255]` | 南纪白滨推理之旅（上集） | `cleaned` | `alg2_dsp_dp` | 68.1% | 40.3 | +68 → **+8** | round-trip median lag=40.3ms > 40ms |
 | EP0237 | `[256]` | 南纪白滨推理之旅（下集） | `cleaned` | `l1_baseline` | 73.1% | 41.0 | +46 → **+46** | round-trip median lag=41.0ms > 40ms |
+| EP0239 | `[258]` | 大阪“3K”事件（下集） | `uploaded` | `l1_baseline` | 74.2% | 48.8 | +39 → **+39** | round-trip median lag=48.8ms > 40ms |
 | EP0437 | `[475]` | 上户彩与新一 四年前的约定 | `cleaned` | `l1_baseline` | 97.0% | 0.4 | +208 → **+208** | direct B台↔B日 acoustic lag=+208ms (possible A台 vs A日 source offset!); direct B台↔B日 drift=+253ms across episode |
 | EP0489 | `[534, 535]` | 法庭的对决Ⅲ检察官是目击者（1小时特别版） | `cleaned` | `l1_baseline` | 89.5% | 1.7 | +36 → **+36** | /dur_A - dur_B/ = 351.7s > 350s (verified OP/ED cut: valid=89.5%, rt=1.7ms); shift span=367.6s > 345s (verified cut: valid=89.5%, rt=1.7ms) |
 | EP0602 | `[653]` | 隐藏在网球场的恶魔 | `cleaned` | `alg2_dsp_dp` | 94.8% | 0.1 | +66 → **-1** | /dur_A - dur_B/ = 61.2s > 60s (verified OP/ED cut: valid=94.8%, rt=0.1ms) |
@@ -254,7 +255,7 @@ _暂无_
 | EP0226 | `[245]` | 格斗游戏的陷阱（上集） | `cleaned` | `l1_baseline` | 67.6% | 18.4 | +51 → **+51** | All deterministic & acoustic sync gates passed |
 | EP0231 | `[250]` | 神秘乘客（下集） | `cleaned` | `alg2_dsp_dp` | 70.6% | 36.6 | +6 → **+21** | All deterministic & acoustic sync gates passed |
 | EP0234 | `[253]` | 未消失的证据（下集） | `cleaned` | `l1_baseline` | 73.0% | 34.6 | +28 → **+28** | All deterministic & acoustic sync gates passed |
-| EP0238 | `[257]` | 大阪“3K”事件（上集） | `uploaded` | `alg2_dsp_dp` | 77.9% | 35.0 | +38 → **+1** | All deterministic & acoustic sync gates passed |
+| EP0238 | `[257]` | 大阪“3K”事件（上集） | `cleaned` | `alg2_dsp_dp` | 77.9% | 35.0 | +38 → **+1** | All deterministic & acoustic sync gates passed |
 | EP0263 | `[282, 283, 284, 285]` | 大阪双重谜案浪花剑客与太阁之城（2小时特别版） | `cleaned` | `alg2_dsp_dp` | 88.5% | 0.2 | +66 → **-0** | All deterministic & acoustic sync gates passed |
 | EP0264 | `[286]` | 法庭的对决 妃VS小五郎（上集） | `cleaned` | `l1_baseline` | 59.0% | 1.3 | +28 → **+28** | All deterministic & acoustic sync gates passed |
 | EP0265 | `[287]` | 法庭的对决 妃VS小五郎（下集） | `cleaned` | `alg2_dsp_dp` | 59.8% | 1.4 | +129 → **+1** | All deterministic & acoustic sync gates passed |
