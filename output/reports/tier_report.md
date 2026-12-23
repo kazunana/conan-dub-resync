@@ -1,6 +1,6 @@
 # 柯南全集三档质量分类校对总表（tier_report.md）
 
-> 更新时间：`2026-12-23T14:14:31.802803+00:00` | 已处理 **`714`** 集： **Tier A（优）`675`** / **Tier B（建议抽检）`39`** / **Tier C（异常阻断）`0`**
+> 更新时间：`2026-12-23T14:31:05.898829+00:00` | 已处理 **`722`** 集： **Tier A（优）`683`** / **Tier B（建议抽检）`39`** / **Tier C（异常阻断）`0`**
 
 ## 1. Tier C — 异常阻断 / 待 MBP 排查（0 集）
 _暂无_
@@ -43,12 +43,12 @@ _暂无_
 | EP0218 | `[234]` | 目暮尘封的秘密（下集） | `cleaned` | `l1_baseline` | 47.0% | 29.7 | +32 → **+32** | valid_rate=47.0% < 50% |
 | EP0224 | `[243]` | 人鱼失踪记（解决篇） | `cleaned` | `l1_baseline` | 40.8% | 24.1 | +13 → **+13** | valid_rate=40.8% < 50% |
 | EP0437 | `[475]` | 上户彩与新一 四年前的约定 | `cleaned` | `l1_baseline` | 97.0% | 0.4 | +208 → **+208** | direct B台↔B日 acoustic lag=+208ms (possible A台 vs A日 source offset!); direct B台↔B日 drift=+253ms across episode |
-| EP0489 | `[534, 535]` | 法庭的对决Ⅲ检察官是目击者（1小时特别版） | `uploaded` | `l1_baseline` | 89.5% | 1.7 | +36 → **+36** | /dur_A - dur_B/ = 351.7s > 350s (verified OP/ED cut: valid=89.5%, rt=1.7ms); shift span=367.6s > 345s (verified cut: valid=89.5%, rt=1.7ms) |
-| EP0602 | `[653]` | 隐藏在网球场的恶魔 | `uploaded` | `alg2_dsp_dp` | 94.8% | 0.1 | +66 → **-1** | /dur_A - dur_B/ = 61.2s > 60s (verified OP/ED cut: valid=94.8%, rt=0.1ms) |
-| EP0642 | `[693]` | 纸牌游戏千钧一发（上集） | `uploaded` | `l1_baseline` | 93.3% | 0.2 | +24 → **+24** | /dur_A - dur_B/ = 102.4s > 60s (verified OP/ED cut: valid=93.3%, rt=0.2ms) |
-| EP0724 | `[776]` | 怪盗基德、赤面人鱼（上集） | `uploaded` | `l1_baseline` | 91.1% | 0.8 | +2 → **+2** | /dur_A - dur_B/ = 149.5s > 60s (verified OP/ED cut: valid=91.1%, rt=0.8ms) |
+| EP0489 | `[534, 535]` | 法庭的对决Ⅲ检察官是目击者（1小时特别版） | `cleaned` | `l1_baseline` | 89.5% | 1.7 | +36 → **+36** | /dur_A - dur_B/ = 351.7s > 350s (verified OP/ED cut: valid=89.5%, rt=1.7ms); shift span=367.6s > 345s (verified cut: valid=89.5%, rt=1.7ms) |
+| EP0602 | `[653]` | 隐藏在网球场的恶魔 | `cleaned` | `alg2_dsp_dp` | 94.8% | 0.1 | +66 → **-1** | /dur_A - dur_B/ = 61.2s > 60s (verified OP/ED cut: valid=94.8%, rt=0.1ms) |
+| EP0642 | `[693]` | 纸牌游戏千钧一发（上集） | `cleaned` | `l1_baseline` | 93.3% | 0.2 | +24 → **+24** | /dur_A - dur_B/ = 102.4s > 60s (verified OP/ED cut: valid=93.3%, rt=0.2ms) |
+| EP0724 | `[776]` | 怪盗基德、赤面人鱼（上集） | `cleaned` | `l1_baseline` | 91.1% | 0.8 | +2 → **+2** | /dur_A - dur_B/ = 149.5s > 60s (verified OP/ED cut: valid=91.1%, rt=0.8ms) |
 
-## 3. Tier A — 自动达标（675 集）
+## 3. Tier A — 自动达标（683 集）
 | B日集号 | A源 | 标题 | 状态 | 方案 | 有效率 | 回环(ms) | L1→最终直检(ms) | 备注 |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
 | EP0001 | `[1]` | 云霄飞车杀人事件 | `cleaned` | `alg2_dsp_dp (24→23.976)` | 99.6% | 0.0 | -120 → **-4** | All deterministic & acoustic sync gates passed |
@@ -722,8 +722,16 @@ _暂无_
 | EP0744 | `[797]` | 嫌疑犯是京极真（上集） | `cleaned` | `l1_baseline` | 97.9% | 0.8 | +0 → **+0** | All deterministic & acoustic sync gates passed |
 | EP0745 | `[798]` | 嫌疑犯是京极真（下集） | `cleaned` | `l1_baseline` | 97.0% | 0.8 | -0 → **-0** | All deterministic & acoustic sync gates passed |
 | EP0746 | `[799]` | 怪盗基德VS京极真（上集） | `cleaned` | `l1_baseline` | 97.9% | 0.7 | -13 → **-13** | All deterministic & acoustic sync gates passed |
-| EP0747 | `[800]` | 怪盗基德VS京极真（下集） | `uploaded` | `l1_baseline` | 96.4% | 0.8 | +1 → **+1** | All deterministic & acoustic sync gates passed |
-| EP0748 | `[801]` | 总局刑警恋爱物语（表白） | `uploaded` | `l1_baseline` | 97.3% | 0.8 | +1 → **+1** | All deterministic & acoustic sync gates passed |
-| EP0749 | `[802]` | 总局刑警恋爱物语（真相） | `uploaded` | `l1_baseline` | 96.9% | 0.8 | -15 → **-15** | All deterministic & acoustic sync gates passed |
-| EP0750 | `[803]` | 被大海背叛的男子 | `uploaded` | `l1_baseline` | 96.6% | 0.6 | +2 → **+2** | All deterministic & acoustic sync gates passed |
+| EP0747 | `[800]` | 怪盗基德VS京极真（下集） | `cleaned` | `l1_baseline` | 96.4% | 0.8 | +1 → **+1** | All deterministic & acoustic sync gates passed |
+| EP0748 | `[801]` | 总局刑警恋爱物语（表白） | `cleaned` | `l1_baseline` | 97.3% | 0.8 | +1 → **+1** | All deterministic & acoustic sync gates passed |
+| EP0749 | `[802]` | 总局刑警恋爱物语（真相） | `cleaned` | `l1_baseline` | 96.9% | 0.8 | -15 → **-15** | All deterministic & acoustic sync gates passed |
+| EP0750 | `[803]` | 被大海背叛的男子 | `cleaned` | `l1_baseline` | 96.6% | 0.6 | +2 → **+2** | All deterministic & acoustic sync gates passed |
+| EP0751 | `[804]` | 招财三毛猫事件（上集） | `uploaded` | `l1_baseline` | 96.9% | 0.3 | +4 → **+4** | All deterministic & acoustic sync gates passed |
+| EP0752 | `[805]` | 招财三毛猫事件（下集） | `uploaded` | `l1_baseline` | 96.9% | 0.4 | +3 → **+3** | All deterministic & acoustic sync gates passed |
+| EP0753 | `[806]` | 分租房的死角 | `uploaded` | `l1_baseline` | 97.0% | 0.3 | +5 → **+5** | All deterministic & acoustic sync gates passed |
+| EP0754 | `[807]` | 红衣女的惨剧（水蒸气） | `uploaded` | `l1_baseline` | 97.0% | 0.5 | +2 → **+2** | All deterministic & acoustic sync gates passed |
+| EP0755 | `[808]` | 红衣女的惨剧（恶灵） | `uploaded` | `l1_baseline` | 97.9% | 0.4 | +6 → **+6** | All deterministic & acoustic sync gates passed |
+| EP0756 | `[809]` | 红衣女的惨剧（报仇） | `uploaded` | `l1_baseline` | 95.7% | 0.2 | +2 → **+2** | All deterministic & acoustic sync gates passed |
+| EP0757 | `[810]` | 自首的搞笑艺人（上集） | `uploaded` | `l1_baseline` | 97.9% | 0.3 | +4 → **+4** | All deterministic & acoustic sync gates passed |
+| EP0758 | `[811]` | 自首的搞笑艺人（下集） | `uploaded` | `l1_baseline` | 97.9% | 0.4 | +5 → **+5** | All deterministic & acoustic sync gates passed |
 
