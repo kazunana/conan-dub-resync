@@ -1,11 +1,11 @@
 # 柯南全集三档质量分类校对总表（tier_report.md）
 
-> 更新时间：`2026-12-23T18:48:04.043057+00:00` | 已处理 **`777`** 集： **Tier A（优）`728`** / **Tier B（建议抽检）`49`** / **Tier C（异常阻断）`0`**
+> 更新时间：`2026-12-23T19:00:26.713378+00:00` | 已处理 **`778`** 集： **Tier A（优）`728`** / **Tier B（建议抽检）`50`** / **Tier C（异常阻断）`0`**
 
 ## 1. Tier C — 异常阻断 / 待 MBP 排查（0 集）
 _暂无_
 
-## 2. Tier B — 已上传但建议抽检（49 集）
+## 2. Tier B — 已上传但建议抽检（50 集）
 | B日集号 | A源 | 标题 | 状态 | 方案 | 有效率 | 回环(ms) | L1→最终直检(ms) | 备注 |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
 | EP0010 | `[10]` | 足球选手恐吓事件 | `cleaned` | `alg2_dsp_dp` | 38.4% | 21.8 | +44 → **+5** | valid_rate=38.4% < 50% |
@@ -51,7 +51,8 @@ _暂无_
 | EP0235 | `[254]` | 地下酒窖密室 | `cleaned` | `alg2_dsp_dp` | 37.5% | 64.0 | +80 → **-22** | valid_rate=37.5% < 50%; round-trip median lag=64.0ms > 40ms |
 | EP0236 | `[255]` | 南纪白滨推理之旅（上集） | `cleaned` | `alg2_dsp_dp` | 68.1% | 40.3 | +68 → **+8** | round-trip median lag=40.3ms > 40ms |
 | EP0237 | `[256]` | 南纪白滨推理之旅（下集） | `cleaned` | `l1_baseline` | 73.1% | 41.0 | +46 → **+46** | round-trip median lag=41.0ms > 40ms |
-| EP0239 | `[258]` | 大阪“3K”事件（下集） | `uploaded` | `l1_baseline` | 74.2% | 48.8 | +39 → **+39** | round-trip median lag=48.8ms > 40ms |
+| EP0239 | `[258]` | 大阪“3K”事件（下集） | `cleaned` | `l1_baseline` | 74.2% | 48.8 | +39 → **+39** | round-trip median lag=48.8ms > 40ms |
+| EP0240 | `[259]` | 新干线护送事件（上集） | `uploaded` | `l1_baseline` | 48.9% | 43.8 | +47 → **+47** | valid_rate=48.8% < 50%; round-trip median lag=43.8ms > 40ms |
 | EP0437 | `[475]` | 上户彩与新一 四年前的约定 | `cleaned` | `l1_baseline` | 97.0% | 0.4 | +208 → **+208** | direct B台↔B日 acoustic lag=+208ms (possible A台 vs A日 source offset!); direct B台↔B日 drift=+253ms across episode |
 | EP0489 | `[534, 535]` | 法庭的对决Ⅲ检察官是目击者（1小时特别版） | `cleaned` | `l1_baseline` | 89.5% | 1.7 | +36 → **+36** | /dur_A - dur_B/ = 351.7s > 350s (verified OP/ED cut: valid=89.5%, rt=1.7ms); shift span=367.6s > 345s (verified cut: valid=89.5%, rt=1.7ms) |
 | EP0602 | `[653]` | 隐藏在网球场的恶魔 | `cleaned` | `alg2_dsp_dp` | 94.8% | 0.1 | +66 → **-1** | /dur_A - dur_B/ = 61.2s > 60s (verified OP/ED cut: valid=94.8%, rt=0.1ms) |
