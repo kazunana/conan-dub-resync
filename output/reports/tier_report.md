@@ -1,6 +1,6 @@
 # 柯南全集三档质量分类校对总表（tier_report.md）
 
-> 更新时间：`2026-12-23T09:39:17.848830+00:00` | 已处理 **`593`** 集： **Tier A（优）`557`** / **Tier B（建议抽检）`34`** / **Tier C（异常阻断）`2`**
+> 更新时间：`2026-12-23T09:47:27.944604+00:00` | 已处理 **`594`** 集： **Tier A（优）`557`** / **Tier B（建议抽检）`35`** / **Tier C（异常阻断）`2`**
 
 ## 1. Tier C — 异常阻断 / 待 MBP 排查（2 集）
 | B日集号 | A源 | 标题 | 状态 | 方案 | 有效率 | 回环(ms) | L1→最终直检(ms) | 备注 |
@@ -8,7 +8,7 @@
 | EP0489 | `[534, 535]` | 法庭的对决Ⅲ检察官是目击者（1小时特别版） | `needs_mbp` | `l1_baseline` | 88.9% | 1.8 | +37 → **+37** | /dur_A - dur_B/ = 351.7s > 350s (suspected mapping mismatch); shift divergence span=367.6s > 345s |
 | EP0602 | `[653]` | 隐藏在网球场的恶魔 | `needs_mbp` | `l1_baseline` | 95.9% | 0.1 | +66 → **+66** | /dur_A - dur_B/ = 61.2s > 60s (suspected mapping mismatch) |
 
-## 2. Tier B — 已上传但建议抽检（34 集）
+## 2. Tier B — 已上传但建议抽检（35 集）
 | B日集号 | A源 | 标题 | 状态 | 方案 | 有效率 | 回环(ms) | L1→最终直检(ms) | 备注 |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
 | EP0010 | `[10]` | 足球选手恐吓事件 | `cleaned` | `alg2_dsp_dp` | 38.4% | 21.8 | +44 → **+5** | valid_rate=38.4% < 50% |
@@ -44,6 +44,7 @@
 | EP0204 | `[219]` | 黑色伊卡洛斯之翼（下集） | `cleaned` | `alg2_dsp_dp` | 97.3% | 54.7 | -95 → **-0** | round-trip median lag=54.7ms > 40ms |
 | EP0207 | `[222]` | 无与伦比的名推理 | `cleaned` | `l1_baseline` | 43.7% | 52.3 | -25 → **-25** | valid_rate=43.7% < 50%; round-trip median lag=52.3ms > 40ms |
 | EP0218 | `[234]` | 目暮尘封的秘密（下集） | `cleaned` | `l1_baseline` | 47.0% | 29.7 | +32 → **+32** | valid_rate=47.0% < 50% |
+| EP0224 | `[243]` | 人鱼失踪记（解决篇） | `uploaded` | `l1_baseline` | 40.8% | 24.1 | +13 → **+13** | valid_rate=40.8% < 50% |
 | EP0437 | `[475]` | 上户彩与新一 四年前的约定 | `cleaned` | `l1_baseline` | 97.0% | 0.4 | +208 → **+208** | direct B台↔B日 acoustic lag=+208ms (possible A台 vs A日 source offset!); direct B台↔B日 drift=+253ms across episode |
 
 ## 3. Tier A — 自动达标（557 集）
@@ -238,7 +239,7 @@
 | EP0220 | `[239]` | 满口谎言的委托人（上集） | `cleaned` | `l1_baseline` | 76.0% | 32.8 | +64 → **+64** | All deterministic & acoustic sync gates passed |
 | EP0221 | `[240]` | 满口谎言的委托人（下集） | `cleaned` | `l1_baseline` | 84.1% | 28.5 | +46 → **+46** | All deterministic & acoustic sync gates passed |
 | EP0222 | `[241]` | 人鱼失踪记（事件篇） | `cleaned` | `l1_baseline` | 67.2% | 31.6 | +8 → **+8** | All deterministic & acoustic sync gates passed |
-| EP0223 | `[242]` | 人鱼失踪记（推理篇） | `uploaded` | `l1_baseline` | 64.1% | 24.7 | +29 → **+29** | All deterministic & acoustic sync gates passed |
+| EP0223 | `[242]` | 人鱼失踪记（推理篇） | `cleaned` | `l1_baseline` | 64.1% | 24.7 | +29 → **+29** | All deterministic & acoustic sync gates passed |
 | EP0263 | `[282, 283, 284, 285]` | 大阪双重谜案浪花剑客与太阁之城（2小时特别版） | `cleaned` | `alg2_dsp_dp` | 88.5% | 0.2 | +66 → **-0** | All deterministic & acoustic sync gates passed |
 | EP0264 | `[286]` | 法庭的对决 妃VS小五郎（上集） | `cleaned` | `l1_baseline` | 59.0% | 1.3 | +28 → **+28** | All deterministic & acoustic sync gates passed |
 | EP0265 | `[287]` | 法庭的对决 妃VS小五郎（下集） | `cleaned` | `alg2_dsp_dp` | 59.8% | 1.4 | +129 → **+1** | All deterministic & acoustic sync gates passed |
