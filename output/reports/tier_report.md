@@ -1,6 +1,6 @@
 # 柯南全集三档质量分类校对总表（tier_report.md）
 
-> 更新时间：`2026-12-23T10:44:58.417484+00:00` | 已处理 **`632`** 集： **Tier A（优）`594`** / **Tier B（建议抽检）`35`** / **Tier C（异常阻断）`3`**
+> 更新时间：`2026-12-23T10:51:06.383302+00:00` | 已处理 **`638`** 集： **Tier A（优）`600`** / **Tier B（建议抽检）`35`** / **Tier C（异常阻断）`3`**
 
 ## 1. Tier C — 异常阻断 / 待 MBP 排查（3 集）
 | B日集号 | A源 | 标题 | 状态 | 方案 | 有效率 | 回环(ms) | L1→最终直检(ms) | 备注 |
@@ -48,7 +48,7 @@
 | EP0224 | `[243]` | 人鱼失踪记（解决篇） | `cleaned` | `l1_baseline` | 40.8% | 24.1 | +13 → **+13** | valid_rate=40.8% < 50% |
 | EP0437 | `[475]` | 上户彩与新一 四年前的约定 | `cleaned` | `l1_baseline` | 97.0% | 0.4 | +208 → **+208** | direct B台↔B日 acoustic lag=+208ms (possible A台 vs A日 source offset!); direct B台↔B日 drift=+253ms across episode |
 
-## 3. Tier A — 自动达标（594 集）
+## 3. Tier A — 自动达标（600 集）
 | B日集号 | A源 | 标题 | 状态 | 方案 | 有效率 | 回环(ms) | L1→最终直检(ms) | 备注 |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
 | EP0001 | `[1]` | 云霄飞车杀人事件 | `cleaned` | `alg2_dsp_dp (24→23.976)` | 99.6% | 0.0 | -120 → **-4** | All deterministic & acoustic sync gates passed |
@@ -639,10 +639,16 @@
 | EP0660 | `[712]` | 初恋情人的共同调查（下集） | `cleaned` | `l1_baseline` | 96.8% | 0.2 | +29 → **+29** | All deterministic & acoustic sync gates passed |
 | EP0661 | `[713]` | 小五郎先生是一个好人（上集） | `cleaned` | `l1_baseline` | 97.9% | 0.2 | -6 → **-6** | All deterministic & acoustic sync gates passed |
 | EP0662 | `[714]` | 小五郎先生是一个好人（下集） | `cleaned` | `l1_baseline` | 97.0% | 0.2 | +42 → **+42** | All deterministic & acoustic sync gates passed |
-| EP0663 | `[715]` | 追捕深山锹形虫 | `uploaded` | `l1_baseline` | 97.2% | 0.1 | -7 → **-7** | All deterministic & acoustic sync gates passed |
-| EP0664 | `[716]` | 名犬克尔立大功2 | `uploaded` | `l1_baseline` | 96.9% | 0.4 | -7 → **-7** | All deterministic & acoustic sync gates passed |
-| EP0665 | `[717]` | 令人疑惑的姓名缩写字母“K” | `uploaded` | `l1_baseline` | 97.7% | 0.2 | -6 → **-6** | All deterministic & acoustic sync gates passed |
-| EP0666 | `[718]` | 雨夜的恐吓犯 | `uploaded` | `l1_baseline` | 96.9% | 0.3 | -4 → **-4** | All deterministic & acoustic sync gates passed |
-| EP0667 | `[719]` | 婚礼前夕（上集） | `uploaded` | `l1_baseline` | 96.9% | 0.1 | -4 → **-4** | All deterministic & acoustic sync gates passed |
-| EP0668 | `[720]` | 婚礼前夕（下集） | `uploaded` | `l1_baseline` | 96.9% | 0.1 | +21 → **+21** | All deterministic & acoustic sync gates passed |
+| EP0663 | `[715]` | 追捕深山锹形虫 | `cleaned` | `l1_baseline` | 97.2% | 0.1 | -7 → **-7** | All deterministic & acoustic sync gates passed |
+| EP0664 | `[716]` | 名犬克尔立大功2 | `cleaned` | `l1_baseline` | 96.9% | 0.4 | -7 → **-7** | All deterministic & acoustic sync gates passed |
+| EP0665 | `[717]` | 令人疑惑的姓名缩写字母“K” | `cleaned` | `l1_baseline` | 97.7% | 0.2 | -6 → **-6** | All deterministic & acoustic sync gates passed |
+| EP0666 | `[718]` | 雨夜的恐吓犯 | `cleaned` | `l1_baseline` | 96.9% | 0.3 | -4 → **-4** | All deterministic & acoustic sync gates passed |
+| EP0667 | `[719]` | 婚礼前夕（上集） | `cleaned` | `l1_baseline` | 96.9% | 0.1 | -4 → **-4** | All deterministic & acoustic sync gates passed |
+| EP0668 | `[720]` | 婚礼前夕（下集） | `cleaned` | `l1_baseline` | 96.9% | 0.1 | +21 → **+21** | All deterministic & acoustic sync gates passed |
+| EP0669 | `[721]` | 暗黑之塔的秘宝（上集） | `uploaded` | `l1_baseline` | 97.9% | 0.2 | -6 → **-6** | All deterministic & acoustic sync gates passed |
+| EP0670 | `[722]` | 暗黑之塔的秘宝（下集） | `uploaded` | `l1_baseline` | 98.8% | 0.2 | +13 → **+13** | All deterministic & acoustic sync gates passed |
+| EP0671 | `[723]` | 侦探们的夜想曲（案件） | `uploaded` | `l1_baseline` | 96.9% | 0.3 | +16 → **+16** | All deterministic & acoustic sync gates passed |
+| EP0672 | `[724]` | 侦探们的夜想曲（诱拐） | `uploaded` | `l1_baseline` | 97.0% | 0.4 | +12 → **+12** | All deterministic & acoustic sync gates passed |
+| EP0673 | `[725]` | 侦探们的夜想曲（推理） | `uploaded` | `l1_baseline` | 96.6% | 0.4 | +15 → **+15** | All deterministic & acoustic sync gates passed |
+| EP0674 | `[726]` | 侦探们的夜想曲（波本） | `uploaded` | `l1_baseline` | 97.0% | 0.2 | +15 → **+15** | All deterministic & acoustic sync gates passed |
 
