@@ -1,10 +1,10 @@
 {
-  "updated_at": "2026-12-23T08:15:57.237440+00:00",
+  "updated_at": "2026-12-23T08:26:06.364458+00:00",
   "total_episodes": 800,
-  "completed_or_skipped": 581,
-  "completion_pct": 72.62,
+  "completed_or_skipped": 582,
+  "completion_pct": 72.75,
   "states": {
-    "pending": 216,
+    "pending": 215,
     "downloaded": 0,
     "shifted": 0,
     "applied": 0,
@@ -12,17 +12,17 @@
     "retry_or_review": 0,
     "needs_mbp": 2,
     "uploaded": 1,
-    "cleaned": 581,
+    "cleaned": 582,
     "skipped_no_source": 0
   },
   "tiers": {
     "A": 549,
-    "B": 33,
+    "B": 34,
     "C": 2
   },
   "refinement_methods": {
     "alg2_dsp_dp": 169,
-    "l1_baseline": 413
+    "l1_baseline": 414
   },
   "needs_mbp": [
     {
@@ -179,6 +179,15 @@
       "tier": "B",
       "valid_rate": 0.9793,
       "tw_median_lag_ms": -13.38,
+      "error_reason": null
+    },
+    {
+      "b_ep": 120,
+      "title_cn": "蜂蜜鸡尾酒杀人事件",
+      "state": "uploaded",
+      "tier": "B",
+      "valid_rate": 0.4201,
+      "tw_median_lag_ms": -9.9,
       "error_reason": null
     },
     {
