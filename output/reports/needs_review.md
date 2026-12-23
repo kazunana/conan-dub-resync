@@ -1,6 +1,6 @@
 # 柯南对齐质量复核清单（needs_review.md）
 
-> 更新时间：`2026-12-23T11:53:50.690715+00:00`  |  总计 `691` 集：Tier A `653` / Tier B `35` / Tier C `3`
+> 更新时间：`2026-12-23T11:55:57.082355+00:00`  |  总计 `692` 集：Tier A `653` / Tier B `35` / Tier C `4`
 
 | B日集号 | A源集号 | 标题 | 等级 | 有效率 | 时长差 | 回环延迟(A日→B日) | 直检延迟(B台↔B日) | 异常说明 |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
@@ -42,3 +42,4 @@
 | EP0489 | [534, 535] | 法庭的对决Ⅲ检察官是目击者（1小时特别版） | **Tier C** | 88.9% | 0.000s | 1.75ms | +37ms | |dur_A - dur_B| = 351.7s > 350s (suspected mapping mismatch)；shift divergence span=367.6s > 345s |
 | EP0602 | [653] | 隐藏在网球场的恶魔 | **Tier C** | 95.9% | 0.000s | 0.08ms | +66ms | |dur_A - dur_B| = 61.2s > 60s (suspected mapping mismatch) |
 | EP0642 | [693] | 纸牌游戏千钧一发（上集） | **Tier C** | 92.6% | 0.000s | 0.25ms | +24ms | |dur_A - dur_B| = 102.4s > 60s (suspected mapping mismatch) |
+| EP0724 | [776] | 怪盗基德、赤面人鱼（上集） | **Tier C** | 7.5% | 0.000s | 0.33ms | +1991ms | |dur_A - dur_B| = 149.5s > 60s (suspected mapping mismatch) |
