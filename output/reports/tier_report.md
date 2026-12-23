@@ -1,6 +1,6 @@
 # 柯南全集三档质量分类校对总表（tier_report.md）
 
-> 更新时间：`2026-12-23T08:26:06.364458+00:00` | 已处理 **`585`** 集： **Tier A（优）`549`** / **Tier B（建议抽检）`34`** / **Tier C（异常阻断）`2`**
+> 更新时间：`2026-12-23T08:34:52.115600+00:00` | 已处理 **`586`** 集： **Tier A（优）`550`** / **Tier B（建议抽检）`34`** / **Tier C（异常阻断）`2`**
 
 ## 1. Tier C — 异常阻断 / 待 MBP 排查（2 集）
 | B日集号 | A源 | 标题 | 状态 | 方案 | 有效率 | 回环(ms) | L1→最终直检(ms) | 备注 |
@@ -26,7 +26,7 @@
 | EP0024 | `[25]` | 谜之美少女失忆事件 | `cleaned` | `l1_baseline` | 26.6% | 14.2 | +13 → **+13** | valid_rate=26.6% < 50% |
 | EP0026 | `[27]` | 爱犬约翰杀人事件 | `cleaned` | `alg2_dsp_dp` | 100.0% | 41.3 | +84 → **+35** | round-trip median lag=41.3ms > 40ms |
 | EP0049 | `[50]` | 外交官杀人事件（下集） | `cleaned` | `l1_baseline` | 97.9% | 42.4 | -13 → **-13** | round-trip median lag=42.4ms > 40ms |
-| EP0120 | `[127]` | 蜂蜜鸡尾酒杀人事件 | `uploaded` | `l1_baseline` | 42.0% | 28.0 | -10 → **-10** | valid_rate=42.0% < 50% |
+| EP0120 | `[127]` | 蜂蜜鸡尾酒杀人事件 | `cleaned` | `l1_baseline` | 42.0% | 28.0 | -10 → **-10** | valid_rate=42.0% < 50% |
 | EP0131 | `[141]` | 竞技场无差别胁迫事件（下集） | `cleaned` | `alg2_dsp_dp` | 45.3% | 23.7 | +81 → **+4** | valid_rate=45.3% < 50% |
 | EP0134 | `[144]` | 魔术爱好者杀人事件（解决篇） | `cleaned` | `alg2_dsp_dp` | 67.2% | 20.8 | +142 → **+3** | fragmented segments (total=20, short<20s=5) |
 | EP0135 | `[145]` | 消失的凶器搜查事件 | `cleaned` | `l1_baseline` | 55.5% | 10.7 | +42 → **+42** | fragmented segments (total=23, short<20s=5) |
@@ -46,7 +46,7 @@
 | EP0218 | `[234]` | 目暮尘封的秘密（下集） | `cleaned` | `l1_baseline` | 47.0% | 29.7 | +32 → **+32** | valid_rate=47.0% < 50% |
 | EP0437 | `[475]` | 上户彩与新一 四年前的约定 | `cleaned` | `l1_baseline` | 97.0% | 0.4 | +208 → **+208** | direct B台↔B日 acoustic lag=+208ms (possible A台 vs A日 source offset!); direct B台↔B日 drift=+253ms across episode |
 
-## 3. Tier A — 自动达标（549 集）
+## 3. Tier A — 自动达标（550 集）
 | B日集号 | A源 | 标题 | 状态 | 方案 | 有效率 | 回环(ms) | L1→最终直检(ms) | 备注 |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
 | EP0001 | `[1]` | 云霄飞车杀人事件 | `cleaned` | `alg2_dsp_dp (24→23.976)` | 99.6% | 0.0 | -120 → **-4** | All deterministic & acoustic sync gates passed |
@@ -153,6 +153,7 @@
 | EP0117 | `[123]` | 推理作家失踪事件（下集） | `cleaned` | `l1_baseline` | 80.3% | 30.5 | +56 → **+56** | All deterministic & acoustic sync gates passed |
 | EP0118 | `[124, 125]` | 浪花连续杀人事件（1小时特别篇） | `cleaned` | `l1_baseline` | 64.9% | 28.0 | +27 → **+27** | All deterministic & acoustic sync gates passed |
 | EP0119 | `[126]` | 假面超人杀人事件 | `cleaned` | `l1_baseline` | 81.6% | 25.2 | +33 → **+33** | All deterministic & acoustic sync gates passed |
+| EP0121 | `[128]` | 浴室密室事件（上集） | `uploaded` | `l1_baseline` | 74.4% | 29.7 | +80 → **+80** | All deterministic & acoustic sync gates passed |
 | EP0124 | `[131]` | 谜之狙击者杀人事件（上集） | `cleaned` | `alg2_dsp_dp` | 72.4% | 30.8 | -151 → **+18** | All deterministic & acoustic sync gates passed |
 | EP0125 | `[132]` | 谜之狙击者杀人事件（下集） | `cleaned` | `l1_baseline` | 71.8% | 34.5 | +17 → **+17** | All deterministic & acoustic sync gates passed |
 | EP0126 | `[133]` | 旅行戏团杀人事件（上集） | `cleaned` | `l1_baseline` | 77.7% | 28.8 | +45 → **+45** | All deterministic & acoustic sync gates passed |
