@@ -1,11 +1,11 @@
 # Phase 2 Mac mini 批处理进度快照
 
-> 更新时间：`2026-12-23T08:42:46.471598+00:00` | 进度：**`584 / 800` (73.0%)**
+> 更新时间：`2026-12-23T08:50:53.218493+00:00` | 进度：**`585 / 800` (73.12%)**
 
 ## 状态分布
-- `cleaned`: **584** | `uploaded`: 1 | `verified`: 0 | `pending`: 213
+- `cleaned`: **585** | `uploaded`: 1 | `verified`: 0 | `pending`: 212
 - `retry_or_review`: 0 | `needs_mbp`: **2** | `skipped_no_source`: 0
-- 质量分级：Tier A **`551`** / Tier B `34` / Tier C `2`
+- 质量分级：Tier A **`552`** / Tier B `34` / Tier C `2`
 
 ## 待 MBP 人工/AI 排查队列 (`needs_mbp`)
 | B日集号 | A源集号 | 标题 | 重试次数 | 失败原因 |
