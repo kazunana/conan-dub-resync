@@ -1,6 +1,6 @@
 # 柯南对齐质量复核清单（needs_review.md）
 
-> 更新时间：`2026-12-23T19:17:23.760031+00:00`  |  总计 `780` 集：Tier A `730` / Tier B `50` / Tier C `0`
+> 更新时间：`2026-12-23T19:24:29.581065+00:00`  |  总计 `781` 集：Tier A `730` / Tier B `51` / Tier C `0`
 
 | B日集号 | A源集号 | 标题 | 等级 | 有效率 | 时长差 | 回环延迟(A日→B日) | 直检延迟(B台↔B日) | 异常说明 |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
@@ -49,6 +49,7 @@
 | EP0237 | [256] | 南纪白滨推理之旅（下集） | **Tier B** | 73.1% | 0.000s | 40.96ms | +46ms | round-trip median lag=41.0ms > 40ms |
 | EP0239 | [258] | 大阪“3K”事件（下集） | **Tier B** | 74.2% | 0.000s | 48.75ms | +39ms | round-trip median lag=48.8ms > 40ms |
 | EP0240 | [259] | 新干线护送事件（上集） | **Tier B** | 48.9% | 0.000s | 43.83ms | +47ms | valid_rate=48.8% < 50%；round-trip median lag=43.8ms > 40ms |
+| EP0243 | [262] | 毛利小五郎的冒充者（上集） | **Tier B** | 82.7% | 0.000s | 41.58ms | -4ms | round-trip median lag=41.6ms > 40ms |
 | EP0437 | [475] | 上户彩与新一 四年前的约定 | **Tier B** | 97.0% | 0.000s | 0.42ms | +208ms | direct B台↔B日 acoustic lag=+208ms (possible A台 vs A日 source offset!)；direct B台↔B日 drift=+253ms across episode |
 | EP0489 | [534, 535] | 法庭的对决Ⅲ检察官是目击者（1小时特别版） | **Tier B** | 89.5% | 0.000s | 1.71ms | +36ms | |dur_A - dur_B| = 351.7s > 350s (verified OP/ED cut: valid=89.5%, rt=1.7ms)；shift span=367.6s > 345s (verified cut: valid=89.5%, rt=1.7ms) |
 | EP0602 | [653] | 隐藏在网球场的恶魔 | **Tier B** | 94.8% | 0.000s | 0.08ms | -1ms | |dur_A - dur_B| = 61.2s > 60s (verified OP/ED cut: valid=94.8%, rt=0.1ms) |
