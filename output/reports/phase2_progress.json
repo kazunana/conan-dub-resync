@@ -1,10 +1,10 @@
 {
-  "updated_at": "2026-12-23T09:47:27.944604+00:00",
+  "updated_at": "2026-12-23T09:54:21.479206+00:00",
   "total_episodes": 800,
-  "completed_or_skipped": 591,
-  "completion_pct": 73.88,
+  "completed_or_skipped": 592,
+  "completion_pct": 74.0,
   "states": {
-    "pending": 206,
+    "pending": 205,
     "downloaded": 0,
     "shifted": 0,
     "applied": 0,
@@ -12,17 +12,17 @@
     "retry_or_review": 0,
     "needs_mbp": 2,
     "uploaded": 1,
-    "cleaned": 591,
+    "cleaned": 592,
     "skipped_no_source": 0
   },
   "tiers": {
-    "A": 557,
+    "A": 558,
     "B": 35,
     "C": 2
   },
   "refinement_methods": {
     "alg2_dsp_dp": 170,
-    "l1_baseline": 422
+    "l1_baseline": 423
   },
   "needs_mbp": [
     {
@@ -346,7 +346,7 @@
     {
       "b_ep": 224,
       "title_cn": "人鱼失踪记（解决篇）",
-      "state": "uploaded",
+      "state": "cleaned",
       "tier": "B",
       "valid_rate": 0.4081,
       "tw_median_lag_ms": 13.36,
