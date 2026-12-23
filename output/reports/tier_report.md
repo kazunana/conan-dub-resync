@@ -1,11 +1,11 @@
 # 柯南全集三档质量分类校对总表（tier_report.md）
 
-> 更新时间：`2026-12-23T21:01:51.069891+00:00` | 已处理 **`792`** 集： **Tier A（优）`736`** / **Tier B（建议抽检）`56`** / **Tier C（异常阻断）`0`**
+> 更新时间：`2026-12-23T21:11:39.225787+00:00` | 已处理 **`793`** 集： **Tier A（优）`736`** / **Tier B（建议抽检）`57`** / **Tier C（异常阻断）`0`**
 
 ## 1. Tier C — 异常阻断 / 待 MBP 排查（0 集）
 _暂无_
 
-## 2. Tier B — 已上传但建议抽检（56 集）
+## 2. Tier B — 已上传但建议抽检（57 集）
 | B日集号 | A源 | 标题 | 状态 | 方案 | 有效率 | 回环(ms) | L1→最终直检(ms) | 备注 |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
 | EP0010 | `[10]` | 足球选手恐吓事件 | `cleaned` | `alg2_dsp_dp` | 38.4% | 21.8 | +44 → **+5** | valid_rate=38.4% < 50% |
@@ -58,7 +58,8 @@ _暂无_
 | EP0249 | `[268]` | 偶像们的秘密（上集） | `cleaned` | `l1_baseline` | 25.8% | 52.3 | -9 → **-9** | valid_rate=25.8% < 50%; round-trip median lag=52.3ms > 40ms |
 | EP0250 | `[269]` | 偶像们的秘密（下集） | `cleaned` | `l1_baseline` | 74.0% | 46.3 | +68 → **+68** | round-trip median lag=46.3ms > 40ms |
 | EP0251 | `[270]` | OK牧场的悲剧 | `cleaned` | `alg2_dsp_dp` | 80.5% | 40.8 | +190 → **+6** | round-trip median lag=40.8ms > 40ms |
-| EP0254 | `[273]` | 总局刑警恋爱物语4（下集） | `uploaded` | `alg2_dsp_dp` | 42.3% | 35.2 | +15 → **+1** | valid_rate=42.3% < 50% |
+| EP0254 | `[273]` | 总局刑警恋爱物语4（下集） | `cleaned` | `alg2_dsp_dp` | 42.3% | 35.2 | +15 → **+1** | valid_rate=42.3% < 50% |
+| EP0255 | `[274]` | 松江玉造连句大战14回合（上集） | `uploaded` | `l1_baseline` | 40.7% | 52.0 | +27 → **+27** | valid_rate=40.7% < 50%; round-trip median lag=52.0ms > 40ms |
 | EP0437 | `[475]` | 上户彩与新一 四年前的约定 | `cleaned` | `l1_baseline` | 97.0% | 0.4 | +208 → **+208** | direct B台↔B日 acoustic lag=+208ms (possible A台 vs A日 source offset!); direct B台↔B日 drift=+253ms across episode |
 | EP0489 | `[534, 535]` | 法庭的对决Ⅲ检察官是目击者（1小时特别版） | `cleaned` | `l1_baseline` | 89.5% | 1.7 | +36 → **+36** | /dur_A - dur_B/ = 351.7s > 350s (verified OP/ED cut: valid=89.5%, rt=1.7ms); shift span=367.6s > 345s (verified cut: valid=89.5%, rt=1.7ms) |
 | EP0602 | `[653]` | 隐藏在网球场的恶魔 | `cleaned` | `alg2_dsp_dp` | 94.8% | 0.1 | +66 → **-1** | /dur_A - dur_B/ = 61.2s > 60s (verified OP/ED cut: valid=94.8%, rt=0.1ms) |
