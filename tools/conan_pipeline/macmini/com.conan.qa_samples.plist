@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  macOS launchd LaunchAgent for automatic post-EP1..800 15-episode 720p QA sample rendering.
+  Polls every 300s: exits silently while EP1..800 is still running or after completion.
+-->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.dingyi.conan-qa-samples</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/bin/bash</string>
+        <string>__REPO_ROOT__/tools/conan_pipeline/macmini/run_qa_samples.sh</string>
+    </array>
+
+    <key>WorkingDirectory</key>
+    <string>__REPO_ROOT__</string>
+
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
+        <key>START_EP</key>
+        <string>1</string>
+        <key>END_EP</key>
+        <string>800</string>
+        <key>TIER_A</key>
+        <string>10</string>
+        <key>TIER_B</key>
+        <string>5</string>
+        <key>MIN_FREE_GB</key>
+        <string>10.0</string>
+    </dict>
+
+    <key>RunAtLoad</key>
+    <true/>
+
+    <key>StartInterval</key>
+    <integer>300</integer>
+
+    <key>StandardOutPath</key>
+    <string>__REPO_ROOT__/work/phase2/logs/qa_samples_launchd_stdout.log</string>
+
+    <key>StandardErrorPath</key>
+    <string>__REPO_ROOT__/work/phase2/logs/qa_samples_launchd_stderr.log</string>
+</dict>
+</plist>
