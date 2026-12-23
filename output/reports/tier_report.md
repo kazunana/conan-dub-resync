@@ -1,6 +1,6 @@
 # 柯南全集三档质量分类校对总表（tier_report.md）
 
-> 更新时间：`2026-12-23T05:47:06.412134+00:00` | 已处理 **`569`** 集： **Tier A（优）`534`** / **Tier B（建议抽检）`33`** / **Tier C（异常阻断）`2`**
+> 更新时间：`2026-12-23T05:57:40.583754+00:00` | 已处理 **`570`** 集： **Tier A（优）`535`** / **Tier B（建议抽检）`33`** / **Tier C（异常阻断）`2`**
 
 ## 1. Tier C — 异常阻断 / 待 MBP 排查（2 集）
 | B日集号 | A源 | 标题 | 状态 | 方案 | 有效率 | 回环(ms) | L1→最终直检(ms) | 备注 |
@@ -45,7 +45,7 @@
 | EP0218 | `[234]` | 目暮尘封的秘密（下集） | `cleaned` | `l1_baseline` | 47.0% | 29.7 | +32 → **+32** | valid_rate=47.0% < 50% |
 | EP0437 | `[475]` | 上户彩与新一 四年前的约定 | `cleaned` | `l1_baseline` | 97.0% | 0.4 | +208 → **+208** | direct B台↔B日 acoustic lag=+208ms (possible A台 vs A日 source offset!); direct B台↔B日 drift=+253ms across episode |
 
-## 3. Tier A — 自动达标（534 集）
+## 3. Tier A — 自动达标（535 集）
 | B日集号 | A源 | 标题 | 状态 | 方案 | 有效率 | 回环(ms) | L1→最终直检(ms) | 备注 |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
 | EP0001 | `[1]` | 云霄飞车杀人事件 | `cleaned` | `alg2_dsp_dp (24→23.976)` | 99.6% | 0.0 | -120 → **-4** | All deterministic & acoustic sync gates passed |
@@ -136,7 +136,8 @@
 | EP0101 | `[107]` | 初恋情人回忆事件（下集） | `cleaned` | `l1_baseline` | 84.8% | 26.6 | +40 → **+40** | All deterministic & acoustic sync gates passed |
 | EP0102 | `[108]` | 时代剧演员杀人事件（上集） | `cleaned` | `l1_baseline` | 86.2% | 33.8 | +29 → **+29** | All deterministic & acoustic sync gates passed |
 | EP0103 | `[109]` | 时代剧演员杀人事件（下集） | `cleaned` | `alg2_dsp_dp` | 57.8% | 23.6 | -205 → **+6** | All deterministic & acoustic sync gates passed |
-| EP0104 | `[110]` | 盗贼团谜之别墅事件（上集） | `uploaded` | `l1_baseline` | 76.2% | 25.6 | +35 → **+35** | All deterministic & acoustic sync gates passed |
+| EP0104 | `[110]` | 盗贼团谜之别墅事件（上集） | `cleaned` | `l1_baseline` | 76.2% | 25.6 | +35 → **+35** | All deterministic & acoustic sync gates passed |
+| EP0105 | `[111]` | 盗贼团谜之别墅事件（下集） | `uploaded` | `alg2_dsp_dp` | 58.6% | 27.2 | +108 → **+9** | All deterministic & acoustic sync gates passed |
 | EP0124 | `[131]` | 谜之狙击者杀人事件（上集） | `cleaned` | `alg2_dsp_dp` | 72.4% | 30.8 | -151 → **+18** | All deterministic & acoustic sync gates passed |
 | EP0125 | `[132]` | 谜之狙击者杀人事件（下集） | `cleaned` | `l1_baseline` | 71.8% | 34.5 | +17 → **+17** | All deterministic & acoustic sync gates passed |
 | EP0126 | `[133]` | 旅行戏团杀人事件（上集） | `cleaned` | `l1_baseline` | 77.7% | 28.8 | +45 → **+45** | All deterministic & acoustic sync gates passed |
