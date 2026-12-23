@@ -1,6 +1,6 @@
 # 柯南全集三档质量分类校对总表（tier_report.md）
 
-> 更新时间：`2026-12-23T11:54:37.912926+00:00` | 已处理 **`691`** 集： **Tier A（优）`653`** / **Tier B（建议抽检）`35`** / **Tier C（异常阻断）`3`**
+> 更新时间：`2026-12-23T11:55:18.740628+00:00` | 已处理 **`691`** 集： **Tier A（优）`653`** / **Tier B（建议抽检）`35`** / **Tier C（异常阻断）`3`**
 
 ## 1. Tier C — 异常阻断 / 待 MBP 排查（3 集）
 | B日集号 | A源 | 标题 | 状态 | 方案 | 有效率 | 回环(ms) | L1→最终直检(ms) | 备注 |
@@ -699,9 +699,9 @@
 | EP0720 | `[772]` | 火与水的神秘旅行（阿苏篇） | `cleaned` | `alg2_dsp_dp` | 97.9% | 0.5 | +106 → **-1** | All deterministic & acoustic sync gates passed |
 | EP0721 | `[773]` | 火与水的神秘旅行（熊本篇） | `cleaned` | `l1_baseline` | 97.8% | 0.2 | +7 → **+7** | All deterministic & acoustic sync gates passed |
 | EP0722 | `[774]` | 又甜又冷的宅急便（上集） | `cleaned` | `l1_baseline` | 97.8% | 0.2 | +7 → **+7** | All deterministic & acoustic sync gates passed |
-| EP0723 | `[775]` | 又甜又冷的宅急便（下集） | `uploaded` | `l1_baseline` | 96.9% | 0.4 | +4 → **+4** | All deterministic & acoustic sync gates passed |
-| EP0725 | `[777]` | 怪盗基德、赤面人鱼（下集） | `uploaded` | `l1_baseline` | 96.5% | 4.3 | +22 → **+22** | All deterministic & acoustic sync gates passed |
-| EP0726 | `[778]` | 幸福讯息招来不幸 | `uploaded` | `l1_baseline` | 96.9% | 1.0 | +2 → **+2** | All deterministic & acoustic sync gates passed |
-| EP0727 | `[779]` | 装满水果的宝箱（上集） | `uploaded` | `l1_baseline` | 97.9% | 0.9 | +32 → **+32** | All deterministic & acoustic sync gates passed |
-| EP0728 | `[780]` | 装满水果的宝箱（下集） | `uploaded` | `l1_baseline` | 96.9% | 0.8 | +1 → **+1** | All deterministic & acoustic sync gates passed |
+| EP0723 | `[775]` | 又甜又冷的宅急便（下集） | `cleaned` | `l1_baseline` | 96.9% | 0.4 | +4 → **+4** | All deterministic & acoustic sync gates passed |
+| EP0725 | `[777]` | 怪盗基德、赤面人鱼（下集） | `cleaned` | `l1_baseline` | 96.5% | 4.3 | +22 → **+22** | All deterministic & acoustic sync gates passed |
+| EP0726 | `[778]` | 幸福讯息招来不幸 | `cleaned` | `l1_baseline` | 96.9% | 1.0 | +2 → **+2** | All deterministic & acoustic sync gates passed |
+| EP0727 | `[779]` | 装满水果的宝箱（上集） | `cleaned` | `l1_baseline` | 97.9% | 0.9 | +32 → **+32** | All deterministic & acoustic sync gates passed |
+| EP0728 | `[780]` | 装满水果的宝箱（下集） | `cleaned` | `l1_baseline` | 96.9% | 0.8 | +1 → **+1** | All deterministic & acoustic sync gates passed |
 
