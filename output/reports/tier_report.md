@@ -1,6 +1,6 @@
 # 柯南全集三档质量分类校对总表（tier_report.md）
 
-> 更新时间：`2026-12-23T13:06:12.835412+00:00` | 已处理 **`704`** 集： **Tier A（优）`665`** / **Tier B（建议抽检）`35`** / **Tier C（异常阻断）`4`**
+> 更新时间：`2026-12-23T13:50:11.311085+00:00` | 已处理 **`710`** 集： **Tier A（优）`671`** / **Tier B（建议抽检）`35`** / **Tier C（异常阻断）`4`**
 
 ## 1. Tier C — 异常阻断 / 待 MBP 排查（4 集）
 | B日集号 | A源 | 标题 | 状态 | 方案 | 有效率 | 回环(ms) | L1→最终直检(ms) | 备注 |
@@ -49,7 +49,7 @@
 | EP0224 | `[243]` | 人鱼失踪记（解决篇） | `cleaned` | `l1_baseline` | 40.8% | 24.1 | +13 → **+13** | valid_rate=40.8% < 50% |
 | EP0437 | `[475]` | 上户彩与新一 四年前的约定 | `cleaned` | `l1_baseline` | 97.0% | 0.4 | +208 → **+208** | direct B台↔B日 acoustic lag=+208ms (possible A台 vs A日 source offset!); direct B台↔B日 drift=+253ms across episode |
 
-## 3. Tier A — 自动达标（665 集）
+## 3. Tier A — 自动达标（671 集）
 | B日集号 | A源 | 标题 | 状态 | 方案 | 有效率 | 回环(ms) | L1→最终直检(ms) | 备注 |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
 | EP0001 | `[1]` | 云霄飞车杀人事件 | `cleaned` | `alg2_dsp_dp (24→23.976)` | 99.6% | 0.0 | -120 → **-4** | All deterministic & acoustic sync gates passed |
@@ -711,10 +711,16 @@
 | EP0732 | `[784]` | 现场的邻居是前男友（下集） | `cleaned` | `l1_baseline` | 96.9% | 1.0 | +32 → **+32** | All deterministic & acoustic sync gates passed |
 | EP0733 | `[785]` | 喜宴、2声枪声 | `cleaned` | `l1_baseline` | 97.8% | 1.4 | +27 → **+27** | All deterministic & acoustic sync gates passed |
 | EP0734 | `[786, 787]` | 茱蒂的回忆、赏花的陷阱（1小时特别版） | `cleaned` | `l1_baseline` | 87.4% | 0.6 | -45 → **-45** | All deterministic & acoustic sync gates passed |
-| EP0735 | `[788]` | 有暗号的邀请函 | `uploaded` | `l1_baseline` | 96.9% | 1.4 | +0 → **+0** | All deterministic & acoustic sync gates passed |
-| EP0736 | `[789]` | 毛利小五郎像的秘密 | `uploaded` | `l1_baseline` | 96.9% | 1.2 | -1 → **-1** | All deterministic & acoustic sync gates passed |
-| EP0737 | `[790]` | 充满疑惑的步道 | `uploaded` | `l1_baseline` | 96.9% | 0.9 | +2 → **+2** | All deterministic & acoustic sync gates passed |
-| EP0738 | `[791]` | 小五郎在BAR（上集） | `uploaded` | `l1_baseline` | 97.8% | 0.8 | +2 → **+2** | All deterministic & acoustic sync gates passed |
-| EP0739 | `[792]` | 小五郎在BAR（下集） | `uploaded` | `l1_baseline` | 96.9% | 0.8 | +5 → **+5** | All deterministic & acoustic sync gates passed |
-| EP0740 | `[793]` | 小兰也昏倒的浴室（上集） | `uploaded` | `l1_baseline` | 98.1% | 0.8 | +0 → **+0** | All deterministic & acoustic sync gates passed |
+| EP0735 | `[788]` | 有暗号的邀请函 | `cleaned` | `l1_baseline` | 96.9% | 1.4 | +0 → **+0** | All deterministic & acoustic sync gates passed |
+| EP0736 | `[789]` | 毛利小五郎像的秘密 | `cleaned` | `l1_baseline` | 96.9% | 1.2 | -1 → **-1** | All deterministic & acoustic sync gates passed |
+| EP0737 | `[790]` | 充满疑惑的步道 | `cleaned` | `l1_baseline` | 96.9% | 0.9 | +2 → **+2** | All deterministic & acoustic sync gates passed |
+| EP0738 | `[791]` | 小五郎在BAR（上集） | `cleaned` | `l1_baseline` | 97.8% | 0.8 | +2 → **+2** | All deterministic & acoustic sync gates passed |
+| EP0739 | `[792]` | 小五郎在BAR（下集） | `cleaned` | `l1_baseline` | 96.9% | 0.8 | +5 → **+5** | All deterministic & acoustic sync gates passed |
+| EP0740 | `[793]` | 小兰也昏倒的浴室（上集） | `cleaned` | `l1_baseline` | 98.1% | 0.8 | +0 → **+0** | All deterministic & acoustic sync gates passed |
+| EP0741 | `[794]` | 小兰也昏倒的浴室（下集） | `uploaded` | `l1_baseline` | 96.9% | 1.0 | +1 → **+1** | All deterministic & acoustic sync gates passed |
+| EP0742 | `[795]` | 与J联盟球员的约定 | `uploaded` | `l1_baseline` | 97.0% | 1.0 | +0 → **+0** | All deterministic & acoustic sync gates passed |
+| EP0743 | `[796]` | 2次的巧合 | `uploaded` | `l1_baseline` | 97.0% | 1.4 | -35 → **-35** | All deterministic & acoustic sync gates passed |
+| EP0744 | `[797]` | 嫌疑犯是京极真（上集） | `uploaded` | `l1_baseline` | 97.9% | 0.8 | +0 → **+0** | All deterministic & acoustic sync gates passed |
+| EP0745 | `[798]` | 嫌疑犯是京极真（下集） | `uploaded` | `l1_baseline` | 97.0% | 0.8 | -0 → **-0** | All deterministic & acoustic sync gates passed |
+| EP0746 | `[799]` | 怪盗基德VS京极真（上集） | `uploaded` | `l1_baseline` | 97.9% | 0.7 | -13 → **-13** | All deterministic & acoustic sync gates passed |
 
