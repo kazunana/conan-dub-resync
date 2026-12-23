@@ -1,11 +1,11 @@
 # 柯南全集三档质量分类校对总表（tier_report.md）
 
-> 更新时间：`2026-12-23T20:07:44.034115+00:00` | 已处理 **`786`** 集： **Tier A（优）`734`** / **Tier B（建议抽检）`52`** / **Tier C（异常阻断）`0`**
+> 更新时间：`2026-12-23T20:17:02.586339+00:00` | 已处理 **`787`** 集： **Tier A（优）`734`** / **Tier B（建议抽检）`53`** / **Tier C（异常阻断）`0`**
 
 ## 1. Tier C — 异常阻断 / 待 MBP 排查（0 集）
 _暂无_
 
-## 2. Tier B — 已上传但建议抽检（52 集）
+## 2. Tier B — 已上传但建议抽检（53 集）
 | B日集号 | A源 | 标题 | 状态 | 方案 | 有效率 | 回环(ms) | L1→最终直检(ms) | 备注 |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
 | EP0010 | `[10]` | 足球选手恐吓事件 | `cleaned` | `alg2_dsp_dp` | 38.4% | 21.8 | +44 → **+5** | valid_rate=38.4% < 50% |
@@ -55,6 +55,7 @@ _暂无_
 | EP0240 | `[259]` | 新干线护送事件（上集） | `cleaned` | `l1_baseline` | 48.9% | 43.8 | +47 → **+47** | valid_rate=48.8% < 50%; round-trip median lag=43.8ms > 40ms |
 | EP0243 | `[262]` | 毛利小五郎的冒充者（上集） | `cleaned` | `l1_baseline` | 82.7% | 41.6 | -4 → **-4** | round-trip median lag=41.6ms > 40ms |
 | EP0246 | `[265]` | 网中谜（上集） | `cleaned` | `l1_baseline` | 37.7% | 30.2 | +43 → **+43** | valid_rate=37.7% < 50% |
+| EP0249 | `[268]` | 偶像们的秘密（上集） | `uploaded` | `l1_baseline` | 25.8% | 52.3 | -9 → **-9** | valid_rate=25.8% < 50%; round-trip median lag=52.3ms > 40ms |
 | EP0437 | `[475]` | 上户彩与新一 四年前的约定 | `cleaned` | `l1_baseline` | 97.0% | 0.4 | +208 → **+208** | direct B台↔B日 acoustic lag=+208ms (possible A台 vs A日 source offset!); direct B台↔B日 drift=+253ms across episode |
 | EP0489 | `[534, 535]` | 法庭的对决Ⅲ检察官是目击者（1小时特别版） | `cleaned` | `l1_baseline` | 89.5% | 1.7 | +36 → **+36** | /dur_A - dur_B/ = 351.7s > 350s (verified OP/ED cut: valid=89.5%, rt=1.7ms); shift span=367.6s > 345s (verified cut: valid=89.5%, rt=1.7ms) |
 | EP0602 | `[653]` | 隐藏在网球场的恶魔 | `cleaned` | `alg2_dsp_dp` | 94.8% | 0.1 | +66 → **-1** | /dur_A - dur_B/ = 61.2s > 60s (verified OP/ED cut: valid=94.8%, rt=0.1ms) |
@@ -264,7 +265,7 @@ _暂无_
 | EP0244 | `[263]` | 毛利小五郎的冒充者（下集） | `cleaned` | `alg2_dsp_dp` | 77.7% | 31.8 | +155 → **+14** | All deterministic & acoustic sync gates passed |
 | EP0245 | `[264]` | 向日葵馆的枪声 | `cleaned` | `l1_baseline` | 73.2% | 34.6 | +51 → **+51** | All deterministic & acoustic sync gates passed |
 | EP0247 | `[266]` | 网中谜（下集） | `cleaned` | `l1_baseline` | 77.8% | 37.5 | +42 → **+42** | All deterministic & acoustic sync gates passed |
-| EP0248 | `[267]` | 疗养森林的不在场证明 | `uploaded` | `l1_baseline` | 81.5% | 39.8 | +26 → **+26** | All deterministic & acoustic sync gates passed |
+| EP0248 | `[267]` | 疗养森林的不在场证明 | `cleaned` | `l1_baseline` | 81.5% | 39.8 | +26 → **+26** | All deterministic & acoustic sync gates passed |
 | EP0263 | `[282, 283, 284, 285]` | 大阪双重谜案浪花剑客与太阁之城（2小时特别版） | `cleaned` | `alg2_dsp_dp` | 88.5% | 0.2 | +66 → **-0** | All deterministic & acoustic sync gates passed |
 | EP0264 | `[286]` | 法庭的对决 妃VS小五郎（上集） | `cleaned` | `l1_baseline` | 59.0% | 1.3 | +28 → **+28** | All deterministic & acoustic sync gates passed |
 | EP0265 | `[287]` | 法庭的对决 妃VS小五郎（下集） | `cleaned` | `alg2_dsp_dp` | 59.8% | 1.4 | +129 → **+1** | All deterministic & acoustic sync gates passed |
