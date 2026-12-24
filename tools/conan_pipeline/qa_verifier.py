@@ -90,6 +90,9 @@ class EpisodeQAResult:
     tw_drift_ms: Optional[float] = None
     tw_confident_count: int = 0
     tw_anchors: List[Dict[str, Any]] = field(default_factory=list)
+    tail_max_abs_lag_ms: Optional[float] = None
+    tail_dead_silence_sec: float = 0.0
+    fallback_ranges: List[List[float]] = field(default_factory=list)
     # Source check: A台 vs A日 duration difference
     dur_a_tw: float = 0.0
     dur_a_jp_vs_tw_diff: float = 0.0
@@ -295,6 +298,14 @@ def _select_anchor_times(
             kind = "op_ed" if (t < 110.0 or t > dur_b - 130.0) else "grid"
             anchors.append((float(t), kind))
 
+    # Dedicated head (opening intro) & tail (post-ED / Next Episode Preview / Hint) anchors
+    if dur_b >= 90.0:
+        anchors.append((8.0, "head"))
+        for off in (32.0, 18.0, 10.0, 6.0):
+            t_tail = dur_b - off
+            if t_tail > 40.0:
+                anchors.append((float(t_tail), "tail"))
+
     # Add anchors right after each segment jump on timeline B
     for seg in segments[1:]:
         b_jump = seg.start + seg.shift
@@ -303,11 +314,11 @@ def _select_anchor_times(
             t_post = min(dur_b - 18.0, b_jump + 14.0)
             anchors.append((float(t_post), "boundary"))
 
-    # Deduplicate anchors closer than 12s
+    # Deduplicate anchors closer than 12s (always keep explicit boundary/head/tail anchors)
     anchors.sort(key=lambda x: x[0])
     deduped: List[Tuple[float, str]] = []
     for t, k in anchors:
-        if not deduped or abs(t - deduped[-1][0]) >= 12.0 or k == "boundary":
+        if not deduped or abs(t - deduped[-1][0]) >= 12.0 or k in ("boundary", "head", "tail"):
             deduped.append((t, k))
     return deduped
 
@@ -370,6 +381,7 @@ def verify_episode(
         dur_a_tw=round(dur_a_tw, 3),
         dur_a_jp_vs_tw_diff=round(abs(dur_a_jp - dur_a_tw), 3),
         segments=[[round(s.start, 3), round(s.end, 3), round(s.shift, 3)] for s in shift_data.segments],
+        fallback_ranges=[[round(s, 3), round(e, 3)] for s, e in shift_data.fallback_ranges],
         audio_path=b_tw_out_path,
         shift_path=shift_file,
         subtitle_ass=subtitle_ass,
@@ -432,12 +444,15 @@ def verify_episode(
     tw_list: List[AnchorCheck] = []
     win_frames = int(28.0 * fps)
     half_f = win_frames // 2
+    edge_half_f = int(6.0 * fps)  # crisp 12s window for head intro & tail preview/hint
 
     for t_c, kind in anchors:
         cf = int(t_c * fps)
-        lo = max(0, cf - half_f)
-        hi = min(feat_b_jp.shape[1], feat_b_tw.shape[1], cf + half_f)
-        if hi - lo < int(10.0 * fps):
+        hf = edge_half_f if kind in ("head", "tail") else half_f
+        min_f = int(4.5 * fps) if kind in ("head", "tail") else int(10.0 * fps)
+        lo = max(0, cf - hf)
+        hi = min(feat_b_jp.shape[1], feat_b_tw.shape[1], cf + hf)
+        if hi - lo < min_f:
             continue
         lag_s, pk, zs = _multicue_envelope_lag(
             feat_b_jp[:, lo:hi], feat_b_tw[:, lo:hi], fps, max_lag_sec=2.5
@@ -452,7 +467,9 @@ def verify_episode(
             confident=conf,
         ))
     res.tw_anchors = [asdict(a) for a in tw_list]
-    conf_tw = [a for a in tw_list if a.confident]
+    # Body stats exclude head/tail edge probes so body median/drift stays clean and comparable
+    body_tw = [a for a in tw_list if a.confident and a.kind not in ("head", "tail")]
+    conf_tw = body_tw or [a for a in tw_list if a.confident]
     res.tw_confident_count = len(conf_tw)
     if conf_tw:
         lags = [a.lag_ms for a in conf_tw]
@@ -465,6 +482,25 @@ def verify_episode(
             first_med = float(np.median([a.lag_ms for a in conf_tw[:mid]]))
             second_med = float(np.median([a.lag_ms for a in conf_tw[mid:]]))
             res.tw_drift_ms = round(second_med - first_med, 2)
+
+    tail_conf = [abs(a.lag_ms) for a in tw_list if a.confident and a.kind == "tail"]
+    if tail_conf:
+        res.tail_max_abs_lag_ms = round(float(max(tail_conf)), 2)
+
+    # Detect dead-silence holes in the final 55s (where B日 is audible but output B台 is silent)
+    if dur_b > 60.0:
+        dead_sec = 0.0
+        t_scan_start = max(0.0, dur_b - 55.0)
+        for sec_i in range(int(t_scan_start), int(dur_b)):
+            i0 = sec_i * SAMPLE_RATE_QA
+            i1 = min(len(sig_b_jp), len(sig_b_tw), (sec_i + 1) * SAMPLE_RATE_QA)
+            if i1 - i0 < SAMPLE_RATE_QA // 2:
+                continue
+            r_jp = float(np.sqrt(np.mean(sig_b_jp[i0:i1] ** 2)))
+            r_tw = float(np.sqrt(np.mean(sig_b_tw[i0:i1] ** 2)))
+            if r_jp >= 0.015 and r_tw < 0.002:
+                dead_sec += 1.0
+        res.tail_dead_silence_sec = round(dead_sec, 1)
 
     # 4. Tier A / B / C Quality Gate Classification (AGENTS.md §7 & docs/02 §6)
     reasons_c: List[str] = []
@@ -533,6 +569,14 @@ def verify_episode(
         if res.dur_a_jp_vs_tw_diff > 15.0 * max(1, len(a_eps)):
             reasons_b.append(
                 f"|dur(A日) - dur(A台)| = {res.dur_a_jp_vs_tw_diff:.1f}s > {15 * max(1, len(a_eps))}s"
+            )
+        if res.tail_dead_silence_sec >= 3.0:
+            reasons_b.append(
+                f"tail dead silence detected ({res.tail_dead_silence_sec:.1f}s silent while B日 audible)"
+            )
+        if res.tail_max_abs_lag_ms is not None and res.tail_max_abs_lag_ms > 350.0:
+            reasons_b.append(
+                f"tail/preview acoustic lag={res.tail_max_abs_lag_ms:.0f}ms > 350ms"
             )
         short_segs = [s for s in shift_data.segments if (s.end - s.start) < 20.0]
         max_clean_segs = 22 * max(1, len(a_eps))

@@ -83,15 +83,18 @@ def _build_kept_source_slices(
     shift_data: ShiftData,
     src_duration: Optional[float],
     target_duration: Optional[float],
+    fallback_ranges: Optional[Sequence[Tuple[float, float]]] = None,
 ) -> List[TimelineAction]:
     """Build exact kept source slices using the SAME timeline planner as audio."""
     est_src_dur = src_duration or shift_data.src_duration
     if not est_src_dur or est_src_dur <= 0:
         est_src_dur = max((s.end for s in shift_data.segments), default=3600.0) + 60.0
+    eff_fb = fallback_ranges if fallback_ranges is not None else shift_data.fallback_ranges
     actions = plan_audio_timeline(
         shift_data.segments,
         src_duration=est_src_dur,
         target_duration=target_duration,
+        fallback_ranges=eff_fb,
     )
     return [a for a in actions if a.kind == "slice"]
 
@@ -616,4 +619,495 @@ def diff_against_reference_ass(
         "coverage_ratio": round(coverage, 4),
         "unmatched_ref_count": total_ref - matched,
         "missing_samples": missing_samples,
+    }
+
+
+# ----------------------------------------------------------------------
+# Deterministic Subtitle Calibration (OCR Lag Removal, Dropout Rescue,
+# and B-side Fallback Preview Splicing — Zero AI/LLM)
+# ----------------------------------------------------------------------
+
+def _group_utterance_bursts(
+    spans: Sequence[Tuple[float, float]],
+    gap_threshold: float = 0.55,
+) -> List[Tuple[float, float, List[int]]]:
+    """Group consecutive subtitle spans separated by ``< gap_threshold`` into utterance bursts.
+
+    Each burst is ``(burst_start, burst_end, [event_indices...])``.
+    Comparing burst onsets between OCR and ASR/REF is completely invariant to
+    different line-splitting styles (e.g., OCR splitting one ASR sentence into
+    2-3 short lines).
+    """
+    if not spans:
+        return []
+    ordered = sorted(enumerate(spans), key=lambda x: (x[1][0], x[1][1]))
+    bursts: List[Tuple[float, float, List[int]]] = []
+    cur_s, cur_e = ordered[0][1]
+    cur_idxs = [ordered[0][0]]
+    for idx, (s, e) in ordered[1:]:
+        if s <= cur_e + gap_threshold:
+            cur_e = max(cur_e, e)
+            cur_idxs.append(idx)
+        else:
+            bursts.append((cur_s, cur_e, cur_idxs))
+            cur_s, cur_e = s, e
+            cur_idxs = [idx]
+    bursts.append((cur_s, cur_e, cur_idxs))
+    return bursts
+
+
+def _estimate_burst_lag_sec(
+    ocr_spans: Sequence[Tuple[float, float]],
+    anchor_spans: Sequence[Tuple[float, float]],
+    *,
+    min_lag: float = -0.45,
+    max_lag: float = 1.40,
+    min_matches: int = 12,
+) -> Tuple[Optional[float], int, Optional[float]]:
+    """Estimate robust global lag ``dt = ocr_start - anchor_start`` (seconds).
+
+    Positive ``dt`` means OCR cues appear LATE relative to the anchor and must
+    be shifted earlier by ``-dt``.  Returns ``(median_lag, match_count, mad_sec)``.
+    """
+    ocr_bursts = _group_utterance_bursts(ocr_spans)
+    anc_bursts = _group_utterance_bursts(anchor_spans)
+    if not ocr_bursts or not anc_bursts:
+        return None, 0, None
+
+    diffs: List[float] = []
+    j = 0
+    n_anc = len(anc_bursts)
+    for os_, oe_, _ in ocr_bursts:
+        while j < n_anc and anc_bursts[j][0] < os_ - max_lag - 0.5:
+            j += 1
+        best_dt: Optional[float] = None
+        best_score = float("inf")
+        for k in range(max(0, j - 1), min(n_anc, j + 5)):
+            as_, ae_, _ = anc_bursts[k]
+            dt = os_ - as_
+            if dt < min_lag or dt > max_lag:
+                continue
+            # Require actual temporal overlap between the bursts (after rough tolerance)
+            if min(oe_, ae_) + 0.6 < max(os_, as_):
+                continue
+            score = abs(dt)
+            if score < best_score:
+                best_score = score
+                best_dt = dt
+        if best_dt is not None:
+            diffs.append(best_dt)
+
+    if len(diffs) < min_matches:
+        return None, len(diffs), None
+
+    diffs.sort()
+    mid = len(diffs) // 2
+    med = diffs[mid] if len(diffs) % 2 == 1 else 0.5 * (diffs[mid - 1] + diffs[mid])
+    abs_dev = sorted(abs(d - med) for d in diffs)
+    mad = abs_dev[len(abs_dev) // 2]
+    return float(med), len(diffs), float(mad)
+
+
+def _estimate_vad_lag_sec(
+    ocr_spans: Sequence[Tuple[float, float]],
+    audio_path: str,
+    *,
+    max_shift_sec: float = 1.2,
+) -> Optional[float]:
+    """Fallback lag estimator: cross-correlate subtitle activity curve against speech-band audio energy."""
+    import subprocess
+    import numpy as np
+
+    if not ocr_spans or not audio_path or not os.path.exists(audio_path):
+        return None
+    try:
+        sr = 8000
+        cmd = [
+            "ffmpeg", "-v", "error", "-i", audio_path,
+            "-af", "highpass=f=220,lowpass=f=3400",
+            "-ac", "1", "-ar", str(sr), "-f", "f32le", "pipe:1",
+        ]
+        raw = subprocess.run(cmd, capture_output=True, check=True, timeout=60).stdout
+        sig = np.frombuffer(raw, dtype=np.float32)
+        if len(sig) < sr * 30:
+            return None
+        hop = int(0.05 * sr)  # 20 Hz frame grid (50ms resolution)
+        n_frames = len(sig) // hop
+        frames = sig[: n_frames * hop].reshape(n_frames, hop)
+        rms = np.sqrt(np.mean(frames ** 2, axis=1))
+        thr = float(np.percentile(rms, 45))
+        speech = (rms > max(thr, 0.008)).astype(np.float32)
+        # Positive onset derivative highlights start of speech lines
+        speech_onset = np.maximum(0.0, np.diff(speech, prepend=0.0))
+
+        sub_act = np.zeros(n_frames, dtype=np.float32)
+        sub_onset = np.zeros(n_frames, dtype=np.float32)
+        fps = 20.0
+        for s, e in ocr_spans:
+            i0 = max(0, min(n_frames - 1, int(round(s * fps))))
+            i1 = max(i0 + 1, min(n_frames, int(round(e * fps))))
+            sub_act[i0:i1] = 1.0
+            sub_onset[i0] = 1.0
+
+        # Smooth slightly (150ms kernel)
+        kernel = np.array([0.25, 0.5, 0.25], dtype=np.float32)
+        s_env = np.convolve(speech_onset, kernel, mode="same")
+        t_env = np.convolve(sub_onset, kernel, mode="same")
+
+        max_k = int(round(max_shift_sec * fps))
+        best_k = 0
+        best_val = -1.0
+        # Evaluate lag k > 0 meaning OCR is LATE by k frames (shift OCR earlier by k)
+        for k in range(-int(0.4 * fps), max_k + 1):
+            if k >= 0:
+                val = float(np.dot(t_env[k:], s_env[: n_frames - k])) + 0.3 * float(np.dot(sub_act[k:], speech[: n_frames - k]))
+            else:
+                kk = -k
+                val = float(np.dot(t_env[: n_frames - kk], s_env[kk:])) + 0.3 * float(np.dot(sub_act[: n_frames - kk], speech[kk:]))
+            if val > best_val:
+                best_val = val
+                best_k = k
+        return float(best_k / fps)
+    except Exception:
+        return None
+
+
+def _is_likely_op_ed_asr_hallucination(ev_start: float, ev_end: float, dur_b: float, text: str) -> bool:
+    """Filter obvious Whisper singing hallucinations during OP/ED when supplementing OCR gaps."""
+    dur = ev_end - ev_start
+    if dur > 8.5 or dur < 0.2:
+        return True
+    if not text or len(text.strip()) <= 1:
+        return True
+    # Common Japanese/English romaji Whisper lyric artifacts during OP/ED windows
+    in_op = 16.0 <= ev_start <= 112.0
+    in_ed = dur_b > 600.0 and (dur_b - 135.0) <= ev_start <= (dur_b - 48.0)
+    if (in_op or in_ed) and (dur > 5.0 or re.search(r"[A-Za-z]{4,}", text)):
+        return True
+    return False
+
+
+def calibrate_subtitles_deterministic(
+    aligned_ass_path: str,
+    output_ass_path: str,
+    *,
+    output_srt_path: Optional[str] = None,
+    asr_aligned_srt_path: Optional[str] = None,
+    ref_ass_path: Optional[str] = None,
+    b_tw_audio_path: Optional[str] = None,
+    fallback_ranges: Sequence[Tuple[float, float]] = (),
+    is_ocr_source: bool = True,
+    target_duration: Optional[float] = None,
+    local_snap_window: float = 0.40,
+) -> Dict:
+    """Calibrate aligned Taiwanese subtitles deterministically (Zero AI/LLM).
+
+    Performs four targeted fixes:
+      1. **Global OCR Lag Removal**: measures utterance-burst onset lag against
+         same-source ``asr_aligned_srt`` (primary), Netflix ``ref_ass`` (secondary),
+         or ``B台`` speech-onset VAD (fallback) and removes the systematic
+         ``+0.35s ~ +0.80s`` frame-sampling lag of ``SubtitleOCR``.
+      2. **Fine Local Burst Onset Snapping**: snaps individual OCR utterance
+         bursts within ``±local_snap_window`` onto the matched ASR/REF speech onset
+         without altering Taiwanese dub text.
+      3. **OCR Dropout Rescue & Gap Supplement**: when OCR has severe dropouts
+         (e.g. ``EP0437`` 85 cues / ``EP0473`` 32 cues) or ``>= 12s`` dialogue
+         blankouts, fills uncovered spoken intervals from ``asr_aligned_srt``.
+      4. **B-side Fallback Preview Splicing**: inside ``fallback_ranges`` (where
+         audio switched to ``B日`` Japanese original), drops mismatched ``A台``
+         cues and splices in frame-accurate dialogue lines from ``ref_ass``.
+    """
+    script = AssScript.from_file(aligned_ass_path)
+    default_style = "Default"
+    for ln in script.header:
+        if ln.strip().lower().startswith("style:"):
+            parts = ln.split(":", 1)[1].split(",")
+            if parts and parts[0].strip():
+                default_style = parts[0].strip()
+                break
+
+    # Separate non-dialogue comments/headers vs dialogue events
+    other_events = [ev for ev in script.events if ev.kind.lower() != "dialogue"]
+    work_items: List[Dict] = []
+    for ev in script.events:
+        if ev.kind.lower() != "dialogue":
+            continue
+        txt = _extract_plain_text_from_ass_rest(ev.rest)
+        if not txt:
+            continue
+        work_items.append({
+            "ev": ev,
+            "start": float(ev.start),
+            "end": float(ev.end),
+            "text": txt,
+            "origin": "ocr" if is_ocr_source else "asr",
+        })
+
+    # Load optional anchors: aligned ASR SRT & Netflix REF ASS
+    asr_events: List[SrtEvent] = []
+    if asr_aligned_srt_path and os.path.exists(asr_aligned_srt_path):
+        try:
+            asr_events = [
+                e for e in SrtScript.from_file(asr_aligned_srt_path).events
+                if e.text.strip() and e.end > e.start + 0.05
+            ]
+        except Exception:
+            asr_events = []
+
+    ref_events: List[Tuple[float, float, str]] = []
+    if ref_ass_path and os.path.exists(ref_ass_path):
+        try:
+            ref_script = AssScript.from_file(ref_ass_path)
+            cands = [
+                (ev.start, ev.end, _extract_plain_text_from_ass_rest(ev.rest))
+                for ev in ref_script.events
+                if ev.kind.lower() == "dialogue" and _extract_plain_text_from_ass_rest(ev.rest)
+            ]
+            # Ignore danmaku files masquerading as .ass (>2500 events)
+            if len(cands) <= 2500:
+                ref_events = cands
+        except Exception:
+            ref_events = []
+
+    dur_b = float(target_duration or 0.0)
+    if dur_b <= 0:
+        all_ends = [it["end"] for it in work_items] + [e.end for e in asr_events] + [r[1] for r in ref_events]
+        dur_b = max(all_ends, default=1500.0)
+
+    # 1. Global OCR lag estimation & removal
+    global_lag_sec = 0.0
+    anchor_source = "none"
+    matched_bursts = 0
+    burst_mad_sec: Optional[float] = None
+    ocr_spans = [(it["start"], it["end"]) for it in work_items if it["origin"] == "ocr"]
+
+    if is_ocr_source and len(ocr_spans) >= 12:
+        # Try ASR first (same Taiwanese audio!), then REF, then B台 VAD
+        if len(asr_events) >= 20:
+            med, cnt, mad = _estimate_burst_lag_sec(
+                ocr_spans, [(e.start, e.end) for e in asr_events]
+            )
+            if med is not None and mad is not None and mad <= 0.40:
+                global_lag_sec = max(-0.25, min(1.00, med))
+                anchor_source = "asr_srt"
+                matched_bursts = cnt
+                burst_mad_sec = round(mad, 3)
+
+        if anchor_source == "none" and len(ref_events) >= 20:
+            med, cnt, mad = _estimate_burst_lag_sec(
+                ocr_spans, [(r[0], r[1]) for r in ref_events]
+            )
+            if med is not None and mad is not None and mad <= 0.45:
+                global_lag_sec = max(-0.25, min(1.00, med))
+                anchor_source = "ref_ass"
+                matched_bursts = cnt
+                burst_mad_sec = round(mad, 3)
+
+        if anchor_source == "none" and b_tw_audio_path:
+            vad_lag = _estimate_vad_lag_sec(ocr_spans, b_tw_audio_path)
+            if vad_lag is not None and -0.25 <= vad_lag <= 1.00:
+                global_lag_sec = vad_lag
+                anchor_source = "b_tw_vad"
+
+        if abs(global_lag_sec) >= 0.05:
+            for it in work_items:
+                if it["origin"] != "ocr":
+                    continue
+                new_s = max(0.0, it["start"] - global_lag_sec)
+                new_e = max(new_s + 0.15, it["end"] - global_lag_sec)
+                if target_duration:
+                    new_e = min(new_e, target_duration)
+                it["start"] = new_s
+                it["end"] = new_e
+
+    # 2. Fine local burst-onset snapping (against ASR preferred, else REF)
+    local_snapped_bursts = 0
+    anchor_spans = (
+        [(e.start, e.end) for e in asr_events]
+        if len(asr_events) >= 20
+        else ([(r[0], r[1]) for r in ref_events] if len(ref_events) >= 20 else [])
+    )
+    if is_ocr_source and anchor_spans and local_snap_window > 0:
+        ocr_indices = [i for i, it in enumerate(work_items) if it["origin"] == "ocr"]
+        ocr_sub_spans = [(work_items[i]["start"], work_items[i]["end"]) for i in ocr_indices]
+        ocr_bursts = _group_utterance_bursts(ocr_sub_spans, gap_threshold=0.50)
+        anc_bursts = _group_utterance_bursts(anchor_spans, gap_threshold=0.50)
+
+        j = 0
+        n_anc = len(anc_bursts)
+        for b_idx, (bs, be, local_idxs) in enumerate(ocr_bursts):
+            while j < n_anc and anc_bursts[j][0] < bs - local_snap_window - 0.5:
+                j += 1
+            best_dt: Optional[float] = None
+            best_abs = local_snap_window + 1.0
+            for k in range(max(0, j - 1), min(n_anc, j + 4)):
+                as_, ae_, _ = anc_bursts[k]
+                dt = bs - as_
+                if abs(dt) <= local_snap_window and min(be, ae_) + 0.3 >= max(bs, as_):
+                    if abs(dt) < best_abs:
+                        best_abs = abs(dt)
+                        best_dt = dt
+            if best_dt is not None and abs(best_dt) >= 0.08:
+                # Ensure snapping this burst won't collide with adjacent bursts
+                prev_end = ocr_bursts[b_idx - 1][1] if b_idx > 0 else 0.0
+                next_start = ocr_bursts[b_idx + 1][0] if b_idx + 1 < len(ocr_bursts) else dur_b
+                if bs - best_dt >= prev_end - 0.02 and be - best_dt <= next_start + 0.02:
+                    for li in local_idxs:
+                        wi = work_items[ocr_indices[li]]
+                        wi["start"] = max(0.0, wi["start"] - best_dt)
+                        wi["end"] = max(wi["start"] + 0.15, wi["end"] - best_dt)
+                        if target_duration:
+                            wi["end"] = min(wi["end"], target_duration)
+                    local_snapped_bursts += 1
+
+    # 3. Severe OCR dropout rescue & long-gap supplement from same-source ASR SRT
+    asr_supplemented = 0
+    dropout_rescued = False
+    if is_ocr_source and len(asr_events) >= 120:
+        n_ocr = len(work_items)
+        severe_dropout = (n_ocr < 150) or (n_ocr < 0.45 * len(asr_events))
+        if severe_dropout:
+            dropout_rescued = True
+
+        existing_spans = [(it["start"], it["end"]) for it in work_items]
+
+        def _overlaps_existing(s: float, e: float, tol: float = 0.65) -> bool:
+            return any(es <= e + tol and ee >= s - tol for es, ee in existing_spans)
+
+        def _in_fallback(s: float, e: float) -> bool:
+            mid_t = 0.5 * (s + e)
+            return any(fs <= mid_t <= fe for fs, fe in fallback_ranges)
+
+        # Build long OCR gap intervals (>= 12s without any OCR cue) for targeted supplement
+        long_gaps: List[Tuple[float, float]] = []
+        if not severe_dropout:
+            sorted_ex = sorted(existing_spans)
+            prev_t = 0.0
+            for es, ee in sorted_ex:
+                if es - prev_t >= 12.0:
+                    long_gaps.append((prev_t + 0.5, es - 0.5))
+                prev_t = max(prev_t, ee)
+            if dur_b - prev_t >= 12.0:
+                long_gaps.append((prev_t + 0.5, dur_b))
+
+        for ae in asr_events:
+            if _in_fallback(ae.start, ae.end):
+                continue
+            if _is_likely_op_ed_asr_hallucination(ae.start, ae.end, dur_b, ae.text):
+                continue
+            if _overlaps_existing(ae.start, ae.end):
+                continue
+            if not severe_dropout:
+                mid_t = 0.5 * (ae.start + ae.end)
+                if not any(gs <= mid_t <= ge for gs, ge in long_gaps):
+                    continue
+                # If REF exists, verify there is actually dialogue around this gap (prevents OP/ED singing noise)
+                if ref_events and not any(rs <= ae.end + 1.5 and re_ >= ae.start - 1.5 for rs, re_, _ in ref_events):
+                    continue
+            safe_txt = ae.text.replace("\r\n", "\n").replace("\n", "\\N")
+            work_items.append({
+                "ev": AssEvent(
+                    kind="Dialogue",
+                    layer="0",
+                    start=ae.start,
+                    end=ae.end,
+                    rest=f"{default_style},,0,0,0,,{safe_txt}",
+                ),
+                "start": float(ae.start),
+                "end": float(ae.end),
+                "text": ae.text.strip(),
+                "origin": "asr_supplement",
+            })
+            existing_spans.append((ae.start, ae.end))
+            asr_supplemented += 1
+
+    # 4. Inside B日 fallback audio ranges: drop mismatched A台 cues & splice REF dialogue lines
+    ref_fallback_spliced = 0
+    if fallback_ranges:
+        kept_items: List[Dict] = []
+        for it in work_items:
+            mid_t = 0.5 * (it["start"] + it["end"])
+            if any(fs <= mid_t <= fe for fs, fe in fallback_ranges):
+                continue
+            kept_items.append(it)
+        work_items = kept_items
+
+        if ref_events:
+            for rs, re_, rtxt in ref_events:
+                mid_t = 0.5 * (rs + re_)
+                if not any(fs <= mid_t <= fe for fs, fe in fallback_ranges):
+                    continue
+                safe_txt = rtxt.replace("\r\n", "\n").replace("\n", "\\N")
+                work_items.append({
+                    "ev": AssEvent(
+                        kind="Dialogue",
+                        layer="0",
+                        start=rs,
+                        end=re_,
+                        rest=f"{default_style},,0,0,0,,{safe_txt}",
+                    ),
+                    "start": float(rs),
+                    "end": float(re_),
+                    "text": rtxt.strip(),
+                    "origin": "ref_fallback",
+                })
+                ref_fallback_spliced += 1
+
+    # 5. Final sort, overlap cleanup, and post-calibration offset verification
+    work_items.sort(key=lambda it: (it["start"], it["end"]))
+    final_dialogue_events: List[AssEvent] = []
+    for idx, it in enumerate(work_items):
+        s = max(0.0, it["start"])
+        e = it["end"]
+        if target_duration is not None and target_duration > 0:
+            if s >= target_duration - 0.05:
+                continue
+            e = min(e, target_duration)
+        if idx + 1 < len(work_items):
+            nxt_s = work_items[idx + 1]["start"]
+            if e > nxt_s and (e - nxt_s) <= 0.35 and nxt_s > s + 0.15:
+                e = nxt_s
+        if e <= s + 0.05:
+            continue
+        ev = it["ev"]
+        final_dialogue_events.append(
+            AssEvent(kind=ev.kind, layer=ev.layer, start=s, end=e, rest=ev.rest)
+        )
+
+    post_med_ms: Optional[float] = None
+    if anchor_spans and final_dialogue_events:
+        post_lag, _, _ = _estimate_burst_lag_sec(
+            [(e.start, e.end) for e in final_dialogue_events], anchor_spans, min_matches=8
+        )
+        if post_lag is not None:
+            post_med_ms = round(post_lag * 1000.0, 1)
+
+    all_events = other_events + final_dialogue_events
+    all_events.sort(key=lambda e: (e.start, e.end))
+    os.makedirs(os.path.dirname(os.path.abspath(output_ass_path)), exist_ok=True)
+    AssScript(header=script.header, events=all_events).save_to_file(output_ass_path)
+
+    if output_srt_path:
+        os.makedirs(os.path.dirname(os.path.abspath(output_srt_path)), exist_ok=True)
+        srt_out: List[SrtEvent] = []
+        seq = 1
+        for ev in final_dialogue_events:
+            txt = _extract_plain_text_from_ass_rest(ev.rest)
+            if not txt:
+                continue
+            srt_out.append(SrtEvent(index=seq, start=ev.start, end=ev.end, text=txt))
+            seq += 1
+        SrtScript(events=srt_out).save_to_file(output_srt_path)
+
+    return {
+        "anchor_source": anchor_source,
+        "global_lag_removed_ms": round(global_lag_sec * 1000.0, 1),
+        "matched_bursts": matched_bursts,
+        "burst_mad_ms": round(burst_mad_sec * 1000.0, 1) if burst_mad_sec is not None else None,
+        "local_snapped_bursts": local_snapped_bursts,
+        "dropout_rescued": dropout_rescued,
+        "asr_supplemented": asr_supplemented,
+        "ref_fallback_spliced": ref_fallback_spliced,
+        "final_events": len(final_dialogue_events),
+        "post_calibration_median_offset_ms": post_med_ms,
     }

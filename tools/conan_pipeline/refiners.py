@@ -381,8 +381,9 @@ def write_refined_shift_file(
     method: str,
     valid_count: int = 0,
     total_count: int = 0,
+    fallback_ranges: Optional[Sequence[Tuple[float, float]]] = None,
 ) -> str:
-    """Write a standard Sushi-compatible shift file with speed_ratio metadata header."""
+    """Write a standard Sushi-compatible shift file with speed_ratio & fallback metadata."""
     os.makedirs(os.path.dirname(os.path.abspath(shift_path)), exist_ok=True)
     base_txt = format_shift_file(
         list(segments),
@@ -393,6 +394,10 @@ def write_refined_shift_file(
         total_count=total_count,
     )
     header_extra = f"# refined_method: {method}\n# speed_ratio: {speed_ratio:.9f}\n"
+    if fallback_ranges:
+        fb_str = ", ".join(f"{float(s):.3f}-{float(e):.3f}" for s, e in fallback_ranges if e > s)
+        if fb_str:
+            header_extra += f"# fallback_ranges: {fb_str}\n"
     with open(shift_path, "w", encoding="utf-8") as fh:
         fh.write(header_extra + base_txt)
     return shift_path
@@ -406,8 +411,16 @@ def apply_refined_audio(
     target_duration: float,
     speed_ratio: float = 1.0,
     bitrate: str = "192k",
-) -> None:
-    """Apply ``speed_ratio`` (via lossless PCM ``atempo``) + ``shift_file`` in one final encode."""
+    fallback_audio_path: Optional[str] = None,
+    fallback_min_gap_sec: float = 1.5,
+    fallback_ranges: Optional[Sequence[Tuple[float, float]]] = None,
+) -> Any:
+    """Apply ``speed_ratio`` (via lossless PCM ``atempo``) + ``shift_file`` in one final encode.
+
+    When *fallback_audio_path* (``B日`` Japanese audio) is given, any missing
+    ``A台`` gap >= *fallback_min_gap_sec* or explicit *fallback_ranges* is
+    seamlessly filled with crossfaded ``B日`` audio instead of dead silence.
+    """
     os.makedirs(os.path.dirname(os.path.abspath(output_audio_path)), exist_ok=True)
     if abs(speed_ratio - 1.0) <= 1e-6:
         src_arg: Any = list(a_tw_paths) if len(a_tw_paths) > 1 else a_tw_paths[0]
@@ -417,10 +430,13 @@ def apply_refined_audio(
             output_audio_path,
             target_duration=target_duration,
             audio_bitrate=bitrate,
+            fallback_audio_path=fallback_audio_path,
+            fallback_min_gap_sec=fallback_min_gap_sec,
+            fallback_ranges=fallback_ranges,
         )
         if not res.success:
             raise RuntimeError(f"apply_shift failed: {res.error}")
-        return
+        return res
 
     with tempfile.TemporaryDirectory(prefix="conan_atempo_") as td:
         stretched_wavs: List[str] = []
@@ -443,9 +459,13 @@ def apply_refined_audio(
             output_audio_path,
             target_duration=target_duration,
             audio_bitrate=bitrate,
+            fallback_audio_path=fallback_audio_path,
+            fallback_min_gap_sec=fallback_min_gap_sec,
+            fallback_ranges=fallback_ranges,
         )
         if not res.success:
             raise RuntimeError(f"apply_shift (atempo={speed_ratio}) failed: {res.error}")
+        return res
 
 
 # ----------------------------------------------------------------------

@@ -474,6 +474,111 @@ class TestPlanAudioTimeline:
         assert actions[0].kind == "silence"
         assert actions[0].duration == pytest.approx(4.0)
 
+    def test_fallback_ranges_carve_out_slice_and_silence(self):
+        segs = [ShiftSegment(0.0, 10.0, 0.0)]
+        actions = plan_audio_timeline(
+            segs,
+            src_duration=10.0,
+            target_duration=15.0,
+            fallback_ranges=[(8.0, 15.0)],
+        )
+        assert [a.kind for a in actions] == ["slice", "fallback"]
+        assert actions[0].dst_start == pytest.approx(0.0)
+        assert actions[0].dst_end == pytest.approx(8.0)
+        assert actions[0].src_start == pytest.approx(0.0)
+        assert actions[0].src_end == pytest.approx(8.0)
+        assert actions[1].dst_start == pytest.approx(8.0)
+        assert actions[1].dst_end == pytest.approx(15.0)
+
+
+@pytest.mark.skipif(not FFMPEG_AVAILABLE, reason="ffmpeg/ffprobe not available")
+class TestAudioFallbackFill:
+    def _gen_tone_wav(self, path, freq: float, duration: float):
+        subprocess.run(
+            [
+                "ffmpeg", "-y", "-v", "error",
+                "-f", "lavfi",
+                "-i", f"sine=frequency={freq}:sample_rate=48000:duration={duration}",
+                "-ac", "2", "-ar", "48000", "-c:a", "pcm_s16le",
+                path,
+            ],
+            check=True,
+            capture_output=True,
+        )
+
+    def _window_rms(self, wav_path: str, start_sec: float, dur_sec: float) -> float:
+        import struct
+        import wave
+
+        with wave.open(wav_path, "rb") as wf:
+            sr = wf.getframerate()
+            wf.setpos(int(start_sec * sr))
+            raw = wf.readframes(int(dur_sec * sr))
+            samples = struct.unpack(f"<{len(raw) // 2}h", raw)
+            return (sum(s * s for s in samples) / max(1, len(samples))) ** 0.5 / 32768.0
+
+    def test_tail_gap_auto_fills_from_b_jp_fallback(self, tmp_path):
+        src_wav = str(tmp_path / "a_tw.wav")
+        fb_wav = str(tmp_path / "b_jp.wav")
+        out_wav = str(tmp_path / "out.wav")
+        self._gen_tone_wav(src_wav, freq=440.0, duration=4.0)
+        self._gen_tone_wav(fb_wav, freq=880.0, duration=8.0)
+
+        shift_path = tmp_path / "ep_shift.txt"
+        shift_path.write_text(
+            "# A日时长: 4.000s, B日时长: 8.000s\n"
+            "0.000 4.000 0.000\n",
+            encoding="utf-8",
+        )
+        res = apply_shift(
+            src_wav,
+            str(shift_path),
+            out_wav,
+            target_duration=8.0,
+            fallback_audio_path=fb_wav,
+            fallback_min_gap_sec=1.5,
+        )
+        assert res.success, res.error
+        assert len(res.fallback_ranges) == 1
+        assert res.fallback_ranges[0] == pytest.approx((4.0, 8.0), abs=0.05)
+        # Both body [1..3s] and fallback tail [5..7s] must have full signal energy (zero dead silence)
+        assert self._window_rms(out_wav, 1.0, 2.0) > 0.04
+        assert self._window_rms(out_wav, 5.0, 2.0) > 0.04
+
+    def test_explicit_fallback_ranges_header_overrides_bad_tail(self, tmp_path):
+        src_wav = str(tmp_path / "a_tw.wav")
+        fb_wav = str(tmp_path / "b_jp.wav")
+        out_wav = str(tmp_path / "out_override.wav")
+        # Silent A_tw tail vs audible B_jp tail
+        subprocess.run(
+            [
+                "ffmpeg", "-y", "-v", "error",
+                "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo",
+                "-t", "6.0", "-c:a", "pcm_s16le", src_wav,
+            ],
+            check=True,
+            capture_output=True,
+        )
+        self._gen_tone_wav(fb_wav, freq=660.0, duration=6.0)
+        shift_path = tmp_path / "ep_fb_header.txt"
+        shift_path.write_text(
+            "# fallback_ranges: 3.000-6.000\n"
+            "# A日时长: 6.000s, B日时长: 6.000s\n"
+            "0.000 6.000 0.000\n",
+            encoding="utf-8",
+        )
+        res = apply_shift(
+            src_wav,
+            str(shift_path),
+            out_wav,
+            target_duration=6.0,
+            fallback_audio_path=fb_wav,
+        )
+        assert res.success, res.error
+        assert res.fallback_ranges == [(3.0, 6.0)]
+        assert self._window_rms(out_wav, 0.5, 2.0) < 0.001
+        assert self._window_rms(out_wav, 3.5, 2.0) > 0.04
+
 
 @pytest.mark.skipif(not FFMPEG_AVAILABLE, reason="ffmpeg/ffprobe not available")
 class TestVideoShift:

@@ -37,9 +37,14 @@ from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 from sushibee.core.shift_applier import apply_shift
 from sushibee.core.shift_calculator import ShiftCalculator, SushiConfig
 from sushibee.core.transcoder import Transcoder
+from sushibee.models.config import parse_shift_file
 from sushibee.utils.ffmpeg import probe_duration
 from sushibee.utils.file_naming import format_shift_file
 
+from conan_pipeline.edge_aligner import (
+    refine_edges_a_jp_to_b_jp,
+    refine_tail_tw_segments,
+)
 from conan_pipeline.qa_verifier import EpisodeQAResult, save_qa_reports, verify_episode
 from conan_pipeline.refiners import (
     RefinedPlan,
@@ -50,6 +55,7 @@ from conan_pipeline.refiners import (
 )
 from conan_pipeline.run_episode import _calculate_split_shifts, _independent_window_jp_align
 from conan_pipeline.subtitle_danmaku import (
+    calibrate_subtitles_deterministic,
     diff_against_reference_ass,
     sync_ass_parts,
     sync_srt_parts,
@@ -522,11 +528,43 @@ class Phase2Engine:
         with open(shift_path, "w", encoding="utf-8") as fh:
             fh.write(content)
 
+        # Stage 1.5: Dedicated Head (intro/OP) & Tail (post-ED/preview/hint) GCC-PHAT
+        # refinement + backwards-jump sanitization + Netflix-only fallback gap detection
+        edge_note = ""
+        try:
+            edge_res = refine_edges_a_jp_to_b_jp(a_jp_audio, b_jp_audio, shift_path)
+            if (
+                edge_res.head_modified
+                or edge_res.tail_modified
+                or edge_res.sanitized_dropped > 0
+                or edge_res.fallback_ranges
+            ):
+                seg_tuples = edge_res.segments
+                body_txt = format_shift_file(
+                    segments=seg_tuples,
+                    episode=f"{rec.b_ep:04d}",
+                    src_duration=src_dur,
+                    dst_duration=dst_dur,
+                    valid_count=valid_count,
+                    total_count=total_count,
+                )
+                extra_hdr = f"# edge_refine: {edge_res.summary}\n"
+                if edge_res.fallback_ranges:
+                    fb_str = ", ".join(f"{s:.3f}-{e:.3f}" for s, e in edge_res.fallback_ranges if e > s)
+                    if fb_str:
+                        extra_hdr += f"# fallback_ranges: {fb_str}\n"
+                with open(shift_path, "w", encoding="utf-8") as fh:
+                    fh.write(extra_hdr + body_txt)
+                edge_note = f", edge=[{edge_res.summary}]"
+                logger.info("[%s] Edge refine applied: %s", ep_tag, edge_res.summary)
+        except Exception as exc:
+            logger.warning("[%s] Edge refine skipped due to error: %s", ep_tag, exc)
+
         v_rate = round(valid_count / total_count, 4) if total_count > 0 else 0.0
         return self.ledger.transition(
             rec.b_ep,
             "shifted",
-            detail=f"shift calculated (attempt={attempt}, segs={len(seg_tuples)}, valid={v_rate*100:.1f}%)",
+            detail=f"shift calculated (attempt={attempt}, segs={len(seg_tuples)}, valid={v_rate*100:.1f}%{edge_note})",
             shift_path=shift_path,
             valid_rate=v_rate,
             dur_a=round(src_dur, 3),
@@ -559,22 +597,27 @@ class Phase2Engine:
         for p in (audio_out, sub_ass_out, dm_tw_out):
             os.makedirs(os.path.dirname(p), exist_ok=True)
 
-        # 1. Audio (single high-quality AAC encode, optional atempo)
-        apply_refined_audio(
+        # 1. Audio (single high-quality AAC encode, optional atempo + B日 fallback fill for missing gaps)
+        apply_res = apply_refined_audio(
             manifest["a_tw_audio"],
             active_shift_file,
             audio_out,
             target_duration=dur_b,
             speed_ratio=speed_ratio,
             bitrate=self.cfg.audio_bitrate,
+            fallback_audio_path=manifest.get("b_jp_audio"),
+            fallback_min_gap_sec=1.5,
         )
+        fb_ranges = list(getattr(apply_res, "fallback_ranges", []) or [])
 
-        # 2. Taiwanese Subtitles (OCR ASS preferred, SRT fallback)
+        # 2. Taiwanese Subtitles (OCR ASS preferred + deterministic lag calibration / ASR dropout rescue / REF fallback splicing)
         sub_stats_dict = None
         actual_sub_ass = None
         actual_sub_srt = None
         ocr_list = manifest.get("a_tw_ocr_ass") or []
         srt_list = manifest.get("a_tw_srt") or []
+        b_ref_ass = manifest.get("b_ref_ass")
+
         if ocr_list and len(ocr_list) == len(rec.a_eps):
             st = sync_ass_parts(
                 ocr_list,
@@ -588,8 +631,38 @@ class Phase2Engine:
                 dedupe_ocr=True,
                 speed_ratio=speed_ratio,
             )
+            cal_stats = None
+            with tempfile.TemporaryDirectory(prefix=f"sub_cal_{ep_tag}_") as cal_td:
+                aligned_asr_srt = None
+                if srt_list and len(srt_list) == len(rec.a_eps):
+                    aligned_asr_srt = os.path.join(cal_td, f"{ep_tag}_asr.srt")
+                    sync_srt_parts(
+                        srt_list,
+                        active_shift_file,
+                        aligned_asr_srt,
+                        part_durations=a_tw_durs,
+                        src_duration=dur_a_tw,
+                        target_duration=dur_b,
+                        speed_ratio=speed_ratio,
+                    )
+                cal_stats = calibrate_subtitles_deterministic(
+                    sub_ass_out,
+                    sub_ass_out,
+                    output_srt_path=sub_srt_out,
+                    asr_aligned_srt_path=aligned_asr_srt,
+                    ref_ass_path=b_ref_ass if (b_ref_ass and os.path.exists(b_ref_ass)) else None,
+                    b_tw_audio_path=audio_out,
+                    fallback_ranges=fb_ranges,
+                    is_ocr_source=True,
+                    target_duration=dur_b,
+                )
             actual_sub_ass, actual_sub_srt = sub_ass_out, sub_srt_out
-            sub_stats_dict = {"source": "ocr_ass", "total_in": st.total_input_events, "kept": st.kept_events}
+            sub_stats_dict = {
+                "source": "ocr_ass",
+                "total_in": st.total_input_events,
+                "kept": cal_stats["final_events"] if cal_stats else st.kept_events,
+                "calibration": cal_stats,
+            }
         elif srt_list and len(srt_list) == len(rec.a_eps):
             st = sync_srt_parts(
                 srt_list,
@@ -601,10 +674,25 @@ class Phase2Engine:
                 output_ass_path=sub_ass_out,
                 speed_ratio=speed_ratio,
             )
+            cal_stats = None
+            if fb_ranges and b_ref_ass and os.path.exists(b_ref_ass):
+                cal_stats = calibrate_subtitles_deterministic(
+                    sub_ass_out,
+                    sub_ass_out,
+                    output_srt_path=sub_srt_out,
+                    ref_ass_path=b_ref_ass,
+                    fallback_ranges=fb_ranges,
+                    is_ocr_source=False,
+                    target_duration=dur_b,
+                )
             actual_sub_ass, actual_sub_srt = sub_ass_out, sub_srt_out
-            sub_stats_dict = {"source": "srt", "total_in": st.total_input_events, "kept": st.kept_events}
+            sub_stats_dict = {
+                "source": "srt",
+                "total_in": st.total_input_events,
+                "kept": cal_stats["final_events"] if cal_stats else st.kept_events,
+                "calibration": cal_stats,
+            }
 
-        b_ref_ass = manifest.get("b_ref_ass")
         if sub_stats_dict and actual_sub_ass and b_ref_ass and os.path.exists(b_ref_ass):
             sub_stats_dict["ref_diff"] = diff_against_reference_ass(actual_sub_ass, b_ref_ass)
 
@@ -659,10 +747,13 @@ class Phase2Engine:
         manifest = json.loads(rec.local_assets_json or "{}")
         assert rec.shift_path is not None
         out = self._apply_media_outputs(rec, manifest, rec.shift_path, speed_ratio=1.0)
+        manifest["l1_sub_stats"] = out["sub_stats"]
+        manifest["l1_dm_stats"] = out["dm_stats"]
         return self.ledger.transition(
             rec.b_ep,
             "applied",
             detail="applied L1 shift to audio, subtitles, danmaku",
+            local_assets_json=json.dumps(manifest, ensure_ascii=False),
             audio_path=out["audio_out"],
             sub_ass_path=out["sub_ass_out"],
             sub_srt_path=out["sub_srt_out"],
@@ -690,13 +781,22 @@ class Phase2Engine:
         dur_b = probe_duration(manifest["b_jp_audio"])
         dur_a_tw = sum(probe_duration(p) for p in manifest["a_tw_audio"])
         assert rec.shift_path is not None
+        base_fb_ranges = list(parse_shift_file(rec.shift_path).fallback_ranges)
+        # Also apply tail A台↔B日 cross-language micro-alignment on top of plan segments
+        eff_segs, eff_fb_ranges, _ = refine_tail_tw_segments(
+            manifest["a_tw_audio"],
+            manifest["b_jp_audio"],
+            plan.segments,
+            speed_ratio=plan.speed_ratio,
+            fallback_ranges=base_fb_ranges,
+        )
 
         with tempfile.TemporaryDirectory(prefix=f"p2_eval_{ep_tag}_") as td:
             cand_shift = os.path.join(td, f"{ep_tag}_{plan.method}_shift.txt")
             cand_audio = os.path.join(td, f"{ep_tag}_{plan.method}.m4a")
             write_refined_shift_file(
                 cand_shift,
-                plan.segments,
+                eff_segs,
                 episode=f"{rec.b_ep:04d}",
                 src_duration=dur_a_tw,
                 dst_duration=dur_b,
@@ -704,6 +804,7 @@ class Phase2Engine:
                 method=plan.method,
                 valid_count=plan.confident_count,
                 total_count=len(plan.samples),
+                fallback_ranges=eff_fb_ranges,
             )
             apply_refined_audio(
                 manifest["a_tw_audio"],
@@ -712,6 +813,8 @@ class Phase2Engine:
                 target_duration=dur_b,
                 speed_ratio=plan.speed_ratio,
                 bitrate=self.cfg.audio_bitrate,
+                fallback_audio_path=manifest.get("b_jp_audio"),
+                fallback_min_gap_sec=1.5,
             )
             cand_qa = verify_episode(
                 b_ep=rec.b_ep,
@@ -738,7 +841,7 @@ class Phase2Engine:
         tw_shift_path = os.path.join(self.cfg.output_root, "shifts", f"{ep_tag}_shift_tw.txt")
         write_refined_shift_file(
             tw_shift_path,
-            plan.segments,
+            eff_segs,
             episode=f"{rec.b_ep:04d}",
             src_duration=dur_a_tw,
             dst_duration=dur_b,
@@ -746,6 +849,7 @@ class Phase2Engine:
             method=plan.method,
             valid_count=plan.confident_count,
             total_count=len(plan.samples),
+            fallback_ranges=eff_fb_ranges,
         )
         out = self._apply_media_outputs(rec, manifest, tw_shift_path, speed_ratio=plan.speed_ratio)
         plot_out = (
@@ -801,6 +905,8 @@ class Phase2Engine:
             b_tw_out_path=rec.audio_path,
             shift_file=rec.shift_path,
             plot_output_path=plot_out,
+            subtitle_stats=manifest.get("l1_sub_stats"),
+            danmaku_stats=manifest.get("l1_dm_stats"),
             subtitle_ass=rec.sub_ass_path,
             subtitle_srt=rec.sub_srt_path,
             danmaku_tw=rec.dm_tw_path,
@@ -844,6 +950,56 @@ class Phase2Engine:
                             promoted1 = self._try_promote_plan(rec, manifest, plan1, qa)
                             if promoted1 is not None:
                                 qa, tw_shift_path = promoted1
+
+            # Dedicated tail A台↔B日 micro-alignment pass if preview/hint still drifts > 180ms or has dead silence
+            if (qa.tail_max_abs_lag_ms is not None and qa.tail_max_abs_lag_ms > 180.0) or qa.tail_dead_silence_sec >= 2.0:
+                active_sf = tw_shift_path or rec.shift_path
+                sd_cur = parse_shift_file(active_sf)
+                cur_spd = float(qa.refinement_speed_ratio or 1.0)
+                t_segs, t_fb, n_adj = refine_tail_tw_segments(
+                    manifest["a_tw_audio"],
+                    manifest["b_jp_audio"],
+                    [(s.start, s.end, s.shift) for s in sd_cur.segments],
+                    speed_ratio=cur_spd,
+                    fallback_ranges=sd_cur.fallback_ranges,
+                )
+                if n_adj > 0:
+                    dur_b_v = probe_duration(manifest["b_jp_audio"])
+                    dur_atw_v = sum(probe_duration(p) for p in manifest["a_tw_audio"])
+                    tail_sf = os.path.join(self.cfg.output_root, "shifts", f"{ep_tag}_shift_tw.txt")
+                    write_refined_shift_file(
+                        tail_sf,
+                        t_segs,
+                        episode=f"{rec.b_ep:04d}",
+                        src_duration=dur_atw_v,
+                        dst_duration=dur_b_v,
+                        speed_ratio=cur_spd,
+                        method=(qa.refinement_method or "l1_baseline") + "+tail_tw",
+                        fallback_ranges=t_fb,
+                    )
+                    out_t = self._apply_media_outputs(rec, manifest, tail_sf, speed_ratio=cur_spd)
+                    qa_t = verify_episode(
+                        b_ep=rec.b_ep,
+                        a_eps=rec.a_eps,
+                        title=rec.title_cn,
+                        a_jp_paths=manifest["a_jp_audio"],
+                        a_tw_paths=manifest["a_tw_audio"],
+                        b_jp_path=manifest["b_jp_audio"],
+                        b_tw_out_path=out_t["audio_out"],
+                        shift_file=rec.shift_path,
+                        plot_output_path=plot_out,
+                        subtitle_stats=out_t["sub_stats"],
+                        danmaku_stats=out_t["dm_stats"],
+                        subtitle_ass=out_t["sub_ass_out"],
+                        subtitle_srt=out_t["sub_srt_out"],
+                        danmaku_tw=out_t["dm_tw_out"],
+                        danmaku_jp=out_t["dm_jp_out"],
+                    )
+                    qa_t.refinement_method = (qa.refinement_method or "l1_baseline") + "+tail_tw"
+                    qa_t.refinement_speed_ratio = cur_spd
+                    qa_t.l1_tw_median_lag_ms = l1_med
+                    qa = qa_t
+                    tw_shift_path = tail_sf
 
         with self._report_lock:
             save_qa_reports([qa], os.path.join(self.cfg.output_root, "reports"))

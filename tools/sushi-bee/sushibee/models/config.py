@@ -72,6 +72,7 @@ class ShiftData:
     valid_ratio: Optional[str] = None  # e.g. "2965/2986 (99.3%)"
     num_segments: Optional[int] = None
     speed_ratio: Optional[float] = None  # optional NTSC/atempo speed factor
+    fallback_ranges: List[Tuple[float, float]] = field(default_factory=list)  # B-side [start, end] fallback audio intervals
 
     def __post_init__(self) -> None:
         if len(self.segments) > 1:
@@ -170,6 +171,7 @@ def parse_shift_file(path: str) -> ShiftData:
     valid_ratio = None
     num_segments_meta = None
     speed_ratio = None
+    fallback_ranges: List[Tuple[float, float]] = []
 
     with open(path, encoding="utf-8-sig") as fh:
         for raw_line in fh:
@@ -211,6 +213,12 @@ def parse_shift_file(path: str) -> ShiftData:
                         val = float(m.group(1))
                         if math.isfinite(val) and val > 0:
                             speed_ratio = val
+                elif "fallback_ranges" in low:
+                    for m in re.finditer(r"(\d+(?:\.\d+)?)\s*-\s*(\d+(?:\.\d+)?)", line):
+                        fb_s = float(m.group(1))
+                        fb_e = float(m.group(2))
+                        if math.isfinite(fb_s) and math.isfinite(fb_e) and fb_e > fb_s:
+                            fallback_ranges.append((fb_s, fb_e))
                 elif "偏移值" in line or "shift" in low:
                     if title is None:
                         title = line.lstrip("#").strip()
@@ -232,6 +240,15 @@ def parse_shift_file(path: str) -> ShiftData:
         raise ValueError(f"Shift file contains no valid data: {path}")
 
     segments.sort(key=lambda s: (s.start, s.end))
+    if fallback_ranges:
+        fallback_ranges.sort()
+        merged_fb: List[Tuple[float, float]] = []
+        for fb_s, fb_e in fallback_ranges:
+            if merged_fb and fb_s <= merged_fb[-1][1] + 1e-3:
+                merged_fb[-1] = (merged_fb[-1][0], max(merged_fb[-1][1], fb_e))
+            else:
+                merged_fb.append((fb_s, fb_e))
+        fallback_ranges = merged_fb
 
     return ShiftData(
         segments=segments,
@@ -241,4 +258,5 @@ def parse_shift_file(path: str) -> ShiftData:
         valid_ratio=valid_ratio,
         num_segments=num_segments_meta,
         speed_ratio=speed_ratio,
+        fallback_ranges=fallback_ranges,
     )
