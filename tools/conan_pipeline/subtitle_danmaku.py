@@ -799,21 +799,32 @@ def calibrate_subtitles_deterministic(
     is_ocr_source: bool = True,
     target_duration: Optional[float] = None,
     local_snap_window: float = 0.40,
+    end_linger_sec: float = 0.22,
+    min_readable_dur_sec: float = 0.90,
+    min_cue_gap_sec: float = 0.04,
 ) -> Dict:
     """Calibrate aligned Taiwanese subtitles deterministically (Zero AI/LLM).
 
-    Performs four targeted fixes:
-      1. **Global OCR Lag Removal**: measures utterance-burst onset lag against
-         same-source ``asr_aligned_srt`` (primary), Netflix ``ref_ass`` (secondary),
-         or ``B台`` speech-onset VAD (fallback) and removes the systematic
-         ``+0.35s ~ +0.80s`` frame-sampling lag of ``SubtitleOCR``.
-      2. **Fine Local Burst Onset Snapping**: snaps individual OCR utterance
-         bursts within ``±local_snap_window`` onto the matched ASR/REF speech onset
-         without altering Taiwanese dub text.
-      3. **OCR Dropout Rescue & Gap Supplement**: when OCR has severe dropouts
+    Performs five targeted fixes:
+      1. **Asymmetric Start vs End OCR Lag Removal**: measures utterance-burst
+         onset lag against same-source ``asr_aligned_srt`` (primary), Netflix
+         ``ref_ass`` (secondary), or ``B台`` speech-onset VAD (fallback).
+         Hardsubs in Detective Conan appear ``+0.35s ~ +0.55s`` late relative to
+         voice onset, but disappear right around voice end (``+0.00s ~ +0.08s``).
+         Therefore ``global_lag_sec`` (when positive) is subtracted from ``start``
+         ONLY while preserving original ``end`` (clamped cleanly before the next
+         cue's ``start``), eliminating premature subtitle disappearance!
+      2. **Fine Local Burst Onset & Tail Snapping**: snaps individual OCR
+         utterance burst starts within ``±local_snap_window`` onto the matched
+         ASR/REF speech onset, and snaps burst tails forward when the spoken
+         ASR/REF utterance extends slightly past OCR fade-out.
+      3. **Natural Readability Linger**: adds up to ``end_linger_sec`` (and
+         enforces ``min_readable_dur_sec`` when room exists) without colliding
+         with the following cue (maintaining ``>= min_cue_gap_sec`` separation).
+      4. **OCR Dropout Rescue & Gap Supplement**: when OCR has severe dropouts
          (e.g. ``EP0437`` 85 cues / ``EP0473`` 32 cues) or ``>= 12s`` dialogue
          blankouts, fills uncovered spoken intervals from ``asr_aligned_srt``.
-      4. **B-side Fallback Preview Splicing**: inside ``fallback_ranges`` (where
+      5. **B-side Fallback Preview Splicing**: inside ``fallback_ranges`` (where
          audio switched to ``B日`` Japanese original), drops mismatched ``A台``
          cues and splices in frame-accurate dialogue lines from ``ref_ass``.
     """
@@ -910,18 +921,26 @@ def calibrate_subtitles_deterministic(
                 anchor_source = "b_tw_vad"
 
         if abs(global_lag_sec) >= 0.05:
+            # Asymmetric shift: hardsubs appear late by global_lag_sec (+0.35..0.55s)
+            # but disappear right around voice end (~0.00..0.08s), so when global_lag_sec > 0
+            # pull ONLY `start` earlier while preserving `end` (later clamped cleanly before
+            # the next cue's start).  Only shift `end` when global_lag_sec < 0 (early OCR).
             for it in work_items:
                 if it["origin"] != "ocr":
                     continue
                 new_s = max(0.0, it["start"] - global_lag_sec)
-                new_e = max(new_s + 0.15, it["end"] - global_lag_sec)
+                if global_lag_sec > 0.0:
+                    new_e = max(new_s + 0.20, it["end"])
+                else:
+                    new_e = max(new_s + 0.20, it["end"] - global_lag_sec)
                 if target_duration:
                     new_e = min(new_e, target_duration)
                 it["start"] = new_s
                 it["end"] = new_e
 
-    # 2. Fine local burst-onset snapping (against ASR preferred, else REF)
+    # 2. Fine local burst-onset & burst-tail snapping (against ASR preferred, else REF)
     local_snapped_bursts = 0
+    tail_extended_bursts = 0
     anchor_spans = (
         [(e.start, e.end) for e in asr_events]
         if len(asr_events) >= 20
@@ -939,6 +958,7 @@ def calibrate_subtitles_deterministic(
             while j < n_anc and anc_bursts[j][0] < bs - local_snap_window - 0.5:
                 j += 1
             best_dt: Optional[float] = None
+            best_anc_end: Optional[float] = None
             best_abs = local_snap_window + 1.0
             for k in range(max(0, j - 1), min(n_anc, j + 4)):
                 as_, ae_, _ = anc_bursts[k]
@@ -947,18 +967,37 @@ def calibrate_subtitles_deterministic(
                     if abs(dt) < best_abs:
                         best_abs = abs(dt)
                         best_dt = dt
+                        best_anc_end = ae_
+            prev_end = ocr_bursts[b_idx - 1][1] if b_idx > 0 else 0.0
+            next_start = ocr_bursts[b_idx + 1][0] if b_idx + 1 < len(ocr_bursts) else dur_b
+
             if best_dt is not None and abs(best_dt) >= 0.08:
-                # Ensure snapping this burst won't collide with adjacent bursts
-                prev_end = ocr_bursts[b_idx - 1][1] if b_idx > 0 else 0.0
-                next_start = ocr_bursts[b_idx + 1][0] if b_idx + 1 < len(ocr_bursts) else dur_b
-                if bs - best_dt >= prev_end - 0.02 and be - best_dt <= next_start + 0.02:
+                # Shift starts within the burst (preserving last cue's end when pulling earlier
+                # so the burst tail doesn't vanish prematurely!)
+                if bs - best_dt >= prev_end - 0.02 and (be - min(0.0, best_dt)) <= next_start + 0.02:
+                    last_li = local_idxs[-1]
                     for li in local_idxs:
                         wi = work_items[ocr_indices[li]]
                         wi["start"] = max(0.0, wi["start"] - best_dt)
-                        wi["end"] = max(wi["start"] + 0.15, wi["end"] - best_dt)
+                        if li != last_li or best_dt < 0.0:
+                            wi["end"] = max(wi["start"] + 0.20, wi["end"] - best_dt)
+                        else:
+                            wi["end"] = max(wi["start"] + 0.20, wi["end"])
                         if target_duration:
                             wi["end"] = min(wi["end"], target_duration)
                     local_snapped_bursts += 1
+
+            # If matched ASR/REF utterance finishes slightly AFTER this OCR burst's last cue
+            # (by 0.08s..0.75s) and there is clean room before next_start, extend the last cue's end!
+            if best_anc_end is not None and local_idxs:
+                last_wi = work_items[ocr_indices[local_idxs[-1]]]
+                tail_shortfall = best_anc_end - last_wi["end"]
+                if 0.08 <= tail_shortfall <= 0.75:
+                    max_allowed_end = min(dur_b, next_start - min_cue_gap_sec)
+                    ext_end = min(best_anc_end, max_allowed_end)
+                    if ext_end > last_wi["end"] + 0.05:
+                        last_wi["end"] = ext_end
+                        tail_extended_bursts += 1
 
     # 3. Severe OCR dropout rescue & long-gap supplement from same-source ASR SRT
     asr_supplemented = 0
@@ -1053,20 +1092,40 @@ def calibrate_subtitles_deterministic(
                 })
                 ref_fallback_spliced += 1
 
-    # 5. Final sort, overlap cleanup, and post-calibration offset verification
+    # 5. Natural readability linger, overlap cleanup, and post-calibration verification
     work_items.sort(key=lambda it: (it["start"], it["end"]))
+    linger_applied = 0
     final_dialogue_events: List[AssEvent] = []
     for idx, it in enumerate(work_items):
         s = max(0.0, it["start"])
         e = it["end"]
+        max_end = float(target_duration) if (target_duration is not None and target_duration > 0) else dur_b
+        if idx + 1 < len(work_items):
+            nxt_s = max(0.0, work_items[idx + 1]["start"])
+            # Prevent overlap with the following cue (preserving clean min_cue_gap_sec)
+            ceil_e = max(s + 0.15, nxt_s - min_cue_gap_sec)
+            if e > ceil_e:
+                e = ceil_e
+            else:
+                # Apply gentle readability linger + minimum readable duration for OCR cues
+                if it["origin"] == "ocr" and end_linger_sec > 0:
+                    target_e = max(e + end_linger_sec, s + min_readable_dur_sec)
+                    new_e = min(target_e, ceil_e, max_end)
+                    if new_e > e + 0.01:
+                        e = new_e
+                        linger_applied += 1
+        else:
+            if it["origin"] == "ocr" and end_linger_sec > 0:
+                target_e = max(e + end_linger_sec, s + min_readable_dur_sec)
+                new_e = min(target_e, max_end)
+                if new_e > e + 0.01:
+                    e = new_e
+                    linger_applied += 1
+
         if target_duration is not None and target_duration > 0:
             if s >= target_duration - 0.05:
                 continue
             e = min(e, target_duration)
-        if idx + 1 < len(work_items):
-            nxt_s = work_items[idx + 1]["start"]
-            if e > nxt_s and (e - nxt_s) <= 0.35 and nxt_s > s + 0.15:
-                e = nxt_s
         if e <= s + 0.05:
             continue
         ev = it["ev"]
@@ -1105,6 +1164,8 @@ def calibrate_subtitles_deterministic(
         "matched_bursts": matched_bursts,
         "burst_mad_ms": round(burst_mad_sec * 1000.0, 1) if burst_mad_sec is not None else None,
         "local_snapped_bursts": local_snapped_bursts,
+        "tail_extended_bursts": tail_extended_bursts,
+        "linger_applied": linger_applied,
         "dropout_rescued": dropout_rescued,
         "asr_supplemented": asr_supplemented,
         "ref_fallback_spliced": ref_fallback_spliced,

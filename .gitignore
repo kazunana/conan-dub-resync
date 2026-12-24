@@ -15,7 +15,9 @@ work/*
 # Downloaded raw datasets and large media (NEVER commit copyrighted media/subtitles)
 data/downloads/
 data/ocr-subtitles
+data/vision-ocr-subtitles/
 data/sample-inputs/
+tools/conan_pipeline/vision_ocr/.bin/
 tools/legacy-sushi-mbp/
 *.mp4
 *.mkv

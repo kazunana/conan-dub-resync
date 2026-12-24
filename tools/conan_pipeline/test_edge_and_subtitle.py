@@ -180,6 +180,54 @@ class TestSubtitleDeterministicCalibration:
         assert "下一集 名侦探柯南" in texts
         # First OCR cue should now start right at 10.00s instead of 10.48s!
         assert cal.events[0].start == pytest.approx(10.0, abs=0.05)
+        # Asymmetric end preservation: burst end must NOT be pulled 0.48s earlier than spoken end (13.2s)!
+        # Cue 0 (10.00..11.88) clamps cleanly before Cue 1 (11.60), and Cue 1 finishes >= spoken end 13.20s!
+        assert cal.events[0].end <= cal.events[1].start - 0.03
+        assert cal.events[1].end >= 13.20
+        assert cal.events[1].end <= 13.90
+
+    def test_asymmetric_end_preservation_and_readability_linger(self, tmp_path):
+        # Spoken dialogue: 10.00..12.60 (next line at 14.00)
+        # Hardsub OCR appears +0.45s late (10.45), disappears right at voice end (12.55)
+        ocr_events = []
+        asr_events = []
+        for k in range(20):
+            t0 = 10.0 + k * 6.0
+            asr_events.append(SrtEvent(k + 1, t0, t0 + 2.60, f"完整对话{k}"))
+            ocr_events.append(
+                AssEvent("Dialogue", "0", t0 + 0.45, t0 + 2.55, f"Default,,0,0,0,,完整对话{k}")
+            )
+        # Also include a very short rapid cue (0.40s OCR -> should extend to >= 0.90s when room exists)
+        asr_events.append(SrtEvent(21, 140.0, 140.8, "嗯！"))
+        ocr_events.append(AssEvent("Dialogue", "0", 140.45, 140.85, "Default,,0,0,0,,嗯！"))
+
+        in_ass = str(tmp_path / "ocr_asym.ass")
+        asr_srt = str(tmp_path / "asr_asym.srt")
+        out_ass = str(tmp_path / "cal_asym.ass")
+        AssScript(header=_sample_ass_header(), events=ocr_events).save_to_file(in_ass)
+        SrtScript(events=asr_events).save_to_file(asr_srt)
+
+        stats = calibrate_subtitles_deterministic(
+            in_ass,
+            out_ass,
+            asr_aligned_srt_path=asr_srt,
+            is_ocr_source=True,
+            target_duration=200.0,
+        )
+        assert stats["global_lag_removed_ms"] == pytest.approx(450.0, abs=15.0)
+        assert stats["linger_applied"] >= 15
+
+        cal = AssScript.from_file(out_ass)
+        # Cue 0: starts right at 10.00s, ends at >= 12.60s (NOT cut off at 12.10s!)
+        assert cal.events[0].start == pytest.approx(10.0, abs=0.05)
+        assert 12.60 <= cal.events[0].end <= 13.05
+        # Short cue at 140.00s: readable duration >= 0.90s
+        short_ev = cal.events[-1]
+        assert short_ev.start == pytest.approx(140.0, abs=0.08)
+        assert (short_ev.end - short_ev.start) >= 0.88
+        # Zero overlaps anywhere
+        for a, b in zip(cal.events, cal.events[1:]):
+            assert a.end <= b.start + 1e-6
 
     def test_severe_ocr_dropout_auto_rescued_from_asr(self, tmp_path):
         # Like EP0437: OCR has only 20 cues while ASR has 150 spoken cues

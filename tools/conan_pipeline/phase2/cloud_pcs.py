@@ -100,6 +100,7 @@ class ResolvedRemoteAssets:
     a_jp_mp3: List[str] = field(default_factory=list)
     a_jp_danmaku: List[str] = field(default_factory=list)
     a_tw_mp3: List[str] = field(default_factory=list)
+    a_tw_mp4: List[str] = field(default_factory=list)
     a_tw_srt: List[str] = field(default_factory=list)
     a_tw_danmaku: List[str] = field(default_factory=list)
 
@@ -423,6 +424,10 @@ class BaiduPCSClient:
                 atw_fb = _find_entry_by_prefix(a_tw_full_entries, a_ep, ".mp3")
                 if atw_fb:
                     res.a_tw_mp3.append(f"{DIR_A_TW_FULL}/{atw_fb.name}")
+
+            atw_mp4 = _find_entry_by_prefix(a_tw_full_entries, a_ep, ".mp4")
+            if atw_mp4:
+                res.a_tw_mp4.append(f"{DIR_A_TW_FULL}/{atw_mp4.name}")
 
             atw_srt = _find_entry_by_prefix(a_tw_audio_entries, a_ep, ".srt")
             if atw_srt:
