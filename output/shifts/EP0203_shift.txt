@@ -1,16 +1,15 @@
-# edge_refine: head refined (1 plateau(s)); tail refined (3 plateau(s)); B-jp fallback 3 gap(s) (14.5s)
-# fallback_ranges: 0.000-6.000, 1387.025-1392.025, 1438.025-1441.525
+# edge_refine: tail refined (3 plateau(s)); B-jp fallback 1 gap(s) (3.5s)
+# fallback_ranges: 1438.025-1441.525
 # EP0203 shift values
 # src duration: 1476.928s, dst duration: 1453.525s
 # valid: 1456/2953 (49.3%)
-# segments: 9
+# segments: 8
 # format: start_sec end_sec shift_sec
-5.036 93.036 0.964
-113.844 337.444 11.156
+0.000 113.844 0.964
+113.844 337.454 11.156
 337.454 544.435 11.359
-544.445 764.453 11.571
-764.463 969.958 11.763
-969.968 1171.940 11.984
-1171.950 1374.847 12.178
-1379.713 1425.713 12.312
+544.445 764.463 11.571
+764.463 969.968 11.763
+969.968 1171.936 11.984
+1171.946 1425.713 12.182
 1459.201 1471.201 -17.676
