@@ -1,24 +1,23 @@
 {
-  "updated_at": "2026-12-25T16:01:19.774963+00:00",
+  "updated_at": "2026-12-25T21:04:10.333266+00:00",
   "counts": {
-    "pending": 0,
+    "pending": 533,
     "retry": 0,
-    "done": 100,
-    "failed": 0,
-    "delegated_monster": 700
+    "done": 267,
+    "failed": 0
   },
   "total": 800,
   "tiers": {
-    "A": 20,
-    "B": 80,
-    "C": 0
+    "A": 120,
+    "B": 146,
+    "C": 1
   },
-  "vision_ocr_episodes": 100,
-  "b_jp_fallback_episodes": 100,
+  "vision_ocr_episodes": 267,
+  "b_jp_fallback_episodes": 232,
   "fallback_breakdown_sec": {
-    "head": 1156.56,
-    "body": 115.82,
-    "tail": 2940.23
+    "head": 2101.89,
+    "body": 1670.03,
+    "tail": 5621.78
   },
   "failed_episodes": []
 }
